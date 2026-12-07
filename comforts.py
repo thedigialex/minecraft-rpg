@@ -212,6 +212,7 @@ def build(h, skills):
         "return 1",
     ])
     fn("way/pay", [
+        "function rpg:pet/travel_out",
         f"execute unless entity @s[gamemode=creative] run xp add @s -{WAY_COST_LEVELS} levels",
         f"scoreboard players set @s rpg.wcd {WAY_COOLDOWN}",
         "particle minecraft:reverse_portal ~ ~1 ~ 0.3 0.8 0.3 0.05 60",
@@ -223,6 +224,7 @@ def build(h, skills):
         "execute at @s run particle minecraft:reverse_portal ~ ~1 ~ 0.3 0.8 0.3 0.05 60",
         "execute at @s run playsound minecraft:entity.enderman.teleport player @a[distance=..16] ~ ~ ~ 0.8 1.2",
         "title @s actionbar " + snbt([{"text": "✦ ", "color": "aqua"}, {"nbt": "wt.label", "storage": "rpg:tmp", "color": "aqua"}]),
+        "execute if score @s rpg.pback matches 1 run function rpg:pet/travel_in",
     ])
     fn("way/tp", ["$execute in minecraft:overworld positioned $(x) $(y) $(z) run tp @s ~ ~ ~1 180 0"])  # one block south, facing the stone
     fn("way/cooling", [

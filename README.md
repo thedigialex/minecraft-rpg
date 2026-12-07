@@ -10,6 +10,7 @@ A data pack and resource pack that turn Minecraft Java into a light RPG. No mods
 - **Copper-golem minions** that work stations for you and level up through copper, iron, gold, diamond and netherite.
 - **16 new structures** across the Overworld: class shrines, ruins, a wizard tower, a hunter's lodge, market stalls, bandit camps, graveyards and smaller details.
 - **Waystones** for fast travel, plus a craftable **Home Waystone** and `/trigger home`.
+- **Pets:** tame almost any non-human mob with honey and summon it to fight beside you.
 - **Well Rested** bonus XP after sleeping, and **floating damage numbers** on skill hits.
 - Everything opens from the pause menu: press Esc and click **⚔ RPG Menu**.
 
@@ -339,6 +340,20 @@ The names are `warrior_shrine`, `mage_shrine`, `hunter_shrine`, `ancient_ruins`,
   `/function rpg:admin/give_home` gives one.
 - **Well Rested:** sleeping in a bed gives +50% skill XP and class XP for the next 10 minutes of play. XP messages show "☾ rested" while it lasts, and chat tells you when it wears off.
 - **Damage numbers:** class skill hits show the damage dealt floating above the target. Colours: purple magic, aqua frost, yellow lightning, gold explosions, green arrows, white physical.
+
+## Pets
+
+Almost any non-human mob can become a pet: animals, spiders, creepers, blazes, ghasts, golems, fish and more. Humans and human-like mobs can't (zombies, skeletons, villagers, illagers, piglins, witches, vexes), and neither can bosses (Ender Dragon, Wither, Warden, Elder Guardian), copper golems, creakings or tadpoles.
+
+- **Taming:** weaken the mob below 30% health, then look at it and tap right-click with a **honey bottle**. Each try uses one bottle. The chance is 30%, +4% per Combat level, +25% if it's below 10% health. If it works, you get a **Pet Charm** that looks like the mob's spawn egg.
+- **Summon / dismiss:** right-click the charm. One pet can be out at a time; summoning another sends the first one back. Sneak + right-click the charm to see its level, XP, health and damage. Whoever holds a charm can summon that pet, so you can trade pets with friends.
+- **Fighting:** your pet follows you, attacks what you attack, and defends you when something hits you. Your class skills don't hurt it.
+- **Healing:** tap right-click on your pet with a honey bottle to heal half its health. A dismissed pet heals fully after resting for a minute.
+- **Fainting and reviving:** a pet that dies faints and returns to its charm. It recovers on its own after 3 minutes. **Royal Jelly** (2 honey bottles + a glistering melon slice, shapeless; the recipe unlocks when you tame your first pet) revives and fully heals your most recent pet at once.
+- **Levels:** pets gain XP from kills made while they're out, by you or by them, and level up to 20. Each level adds 5% health and 4% damage. Base health and damage come from the mob itself, so an iron golem hits much harder than a rabbit.
+- **Travel:** your pet comes with you through waystones and `/trigger home`. If you log off or get far away, it goes back to its charm.
+
+Testing: `/function rpg:admin/give_pet_items` gives 8 honey bottles and 2 Royal Jelly.
 
 ## Animations
 

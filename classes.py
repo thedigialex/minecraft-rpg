@@ -701,7 +701,8 @@ def build(h):
         "execute store result storage rpg:tmp amt float 0.1 run scoreboard players get #d rpg.tmp",
         "$data modify storage rpg:tmp type set value \"$(type)\"",
     ])
-    fn("class/hit", ["execute store result score #hb rpg.tmp run data get entity @s Health 10",
+    fn("class/hit", ["execute if entity @s[tag=rpg.ally] run return 0",
+                     "execute store result score #hb rpg.tmp run data get entity @s Health 10",
                      "$damage @s $(amt) $(type) by @e[tag=rpg.caster,limit=1]",
                      "function rpg:dmgnum/show"])
 

@@ -10,6 +10,7 @@ What's done, what might come next, and what's known to be rough. Ideas and bug r
 - Recipe books hidden in vanilla chests.
 - 16 generated structures, mage wands.
 - Waystones, Home Waystone, Well Rested, floating damage numbers.
+- Pets, first version: tame with honey, Pet Charms, summon/dismiss, healing, fainting and Royal Jelly, levels 1–20.
 
 ## Future plans (may or may not happen)
 
@@ -30,8 +31,8 @@ A **bounty board** in villages and at camps with daily jobs ("kill 10 spiders", 
 ### 5. Story
 A storyline that ties the bosses together: lore books, tablets in ruins and villager dialogue that slowly reveal who the bosses are and why they're here. Each boss is a chapter; beating one points you toward the next. The ending unlocks a final boss and a special reward.
 
-### 6. Pets
-Companions that follow you, level up with you and help out: a fox that finds treasure, a cat that warns about creepers, an owl (parrot) that marks nearby ores, a wolf that fights. Pets would get names, a happiness meter and their own small skill tree. This would build on the Hunter's wolf pack and the minion code.
+### 6. More for pets
+The first version is in (see the README). Next: a special ability per mob family (spiders web enemies, blazes throw fire, bears roar), a Pets page in the RPG menu, renaming, a second pet slot, and utility pets (a fox that finds treasure, a parrot that marks nearby ores).
 
 ### 7. Dinosaurs
 Rare "lost world" areas with dinosaurs built from display-entity models (like the Sky Mount): small raptors that hunt in packs, big plant-eating herds, and a T-rex as a world boss. Some could be tamed and ridden, and fossils dug up with Excavation could be revived at a lab station.
@@ -52,4 +53,5 @@ Rare "lost world" areas with dinosaurs built from display-entity models (like th
 - Waystones that generated before the waystone update can't be clicked. New ones can, and `/function rpg:admin/waystone` builds a working one.
 - The recipe-book chest loot replaces some vanilla chest tables, so another data pack that also changes those tables will conflict with it.
 - Damage numbers only show for class skills, not ordinary sword swings or bow shots.
-- Waystone clicks, the Home Waystone and Well Rested were tested with scripted stand-ins, not yet in a full multiplayer session.
+- Waystone clicks, the Home Waystone, Well Rested and pets were tested with scripted stand-ins, not yet in a full multiplayer session.
+- A pet is its mob riding an invisible wolf, so it moves like a wolf, and some mobs may not animate their legs while it walks.

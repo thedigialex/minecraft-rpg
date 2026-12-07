@@ -18,6 +18,7 @@ import lore
 import mage
 import minions
 import mounts
+import pets
 import specs
 import structures
 import talent_ui
@@ -366,6 +367,7 @@ def build():
           "function rpg:warrior/load",
           "function rpg:kit/load",
           "function rpg:comforts/load",
+          "function rpg:pet/load",
           "function rpg:spec/load",
           "scoreboard objectives add rpg.hudv dummy",
           "scoreboard objectives add rpg.fxt dummy",
@@ -376,6 +378,7 @@ def build():
     # ---- tick
     fn("tick", [
         "execute as @e[type=player] at @s run function rpg:player/tick",
+        "execute as @e[type=minecraft:wolf,tag=rpg.pbrain] at @s run function rpg:pet/brain_tick",
         "scoreboard players add #timer rpg.tmp 1",
         "execute if score #timer rpg.tmp matches 10.. run function rpg:slow",
         "function rpg:class/fx/tick",
@@ -392,6 +395,7 @@ def build():
         # Green Thumb's aura pulses every other cycle
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players add #aura2 rpg.tmp 1",
         "execute if score #aura2 rpg.tmp matches 2.. run scoreboard players set #aura2 rpg.tmp 0",
+        "function rpg:pet/slow",
         "execute as @e[type=player] at @s run function rpg:player/slow",
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players set #aura rpg.tmp 0",
     ])
@@ -415,6 +419,7 @@ def build():
         *[f"function rpg:gather/placed_{s}" for s in placed],
         "execute if score @s rpg.fish matches 1.. run function rpg:skills/fishing/catch",
         "execute if score @s rpg.bred matches 1.. run function rpg:skills/farming/bred",
+        "execute if score @s rpg.kills matches 1.. if score @s rpg.puid matches 1.. run function rpg:pet/owner_kill",
         "execute if score @s rpg.kills matches 1.. run function rpg:skills/combat/kill",
         "execute if entity @s[gamemode=creative] run function rpg:player/creative",
         "function rpg:class/vxp",
@@ -455,6 +460,7 @@ def build():
         "function rpg:lore/check",
         "execute if score @s rpg.class matches 1.. run function rpg:class/slow",
         "function rpg:comforts/slow",
+        "execute if score @s rpg.puid matches 1.. run function rpg:pet/player_check",
         "execute if score @s rpg.sw_cd matches 1.. run scoreboard players remove @s rpg.sw_cd 10",
         "execute if score @s rpg.mining.lvl matches 5.. if items entity @s weapon.mainhand minecraft:wooden_pickaxe[!minecraft:custom_data~{rpg_tierup:1b}] run item modify entity @s weapon.mainhand rpg:tierup_wood",
         "execute unless score @s rpg.mining.lvl matches 5.. if items entity @s weapon.mainhand minecraft:wooden_pickaxe[minecraft:custom_data~{rpg_tierup:1b}] run item modify entity @s weapon.mainhand rpg:tierdown_wood",
@@ -922,6 +928,7 @@ def build():
         "kill @e[tag=rpg.consec]",
         "function rpg:kit/uninstall",
         "function rpg:comforts/uninstall",
+        "function rpg:pet/uninstall",
         "execute as @a run attribute @s minecraft:block_break_speed modifier remove rpg:skill_speed",
         "execute as @a run attribute @s minecraft:luck modifier remove rpg:skill_luck",
         "execute as @a run attribute @s minecraft:attack_damage modifier remove rpg:combat_damage",
@@ -1016,6 +1023,7 @@ def build():
     structures.build(helpers)
     fx.build(helpers)
     comforts.build(helpers, SKILLS)
+    pets.build(helpers)
     kit.build(helpers)  # last: collects what the skill modules registered
     fn("admin/give_books", ["loot give @s loot rpg:items/handbook",
                             *[f"loot give @s loot rpg:items/lore_{b}" for b in classes.LORE_BOOKS]])
