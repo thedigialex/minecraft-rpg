@@ -319,16 +319,19 @@ def write_resourcepack(rp):
 
 
 def write_starters(folder):
-    """The code-drawn models as Blockbench files to start editing from."""
-    os.makedirs(folder, exist_ok=True)
-    palette_texture().save(os.path.join(folder, "dino_palette.png"))
+    """The code-drawn models as Blockbench files to start editing from, laid out like a resource pack
+    (assets/rpg/...) because that's how Blockbench finds a model's texture."""
+    shutil.rmtree(folder, ignore_errors=True)
+    models = os.path.join(folder, "assets", "rpg", "models", "item")
+    tex = os.path.join(folder, "assets", "rpg", "textures", "item")
+    os.makedirs(models)
+    os.makedirs(tex)
+    palette_texture().save(os.path.join(tex, "dino_palette.png"))
     for sp in SPECIES:
         for part, boxes, _ in parts(sp):
-            m = model_json(boxes)
-            m["textures"] = {"p": "dino_palette", "particle": "dino_palette"}
-            with open(os.path.join(folder, f"{sp}_{part}.json"), "w", encoding="utf-8", newline="\n") as fh:
-                json.dump(m, fh, indent=1)
-    print(f"starter models in {folder}")
+            with open(os.path.join(models, f"{sp}_{part}.json"), "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(model_json(boxes), fh, indent=1)
+    print(f"starter models in {models}")
 
 
 def preview(path):

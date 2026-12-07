@@ -378,8 +378,8 @@ Testing: `/function rpg:admin/give_dino_eggs` gives one egg of each kind, and `/
 
 Each dinosaur is a body model plus one model per leg. The legs are separate so they can swing. A model saved as `art/dino_models/<species>_<part>.json` replaces the built-in part. The build prints `custom dinosaur models: ...` so you can see which of your files it used. Delete your file to go back to the original.
 
-1. Run `python dinos.py starter`. It writes the current models to `art/dino_models/starter/` (for example `trex_body.json` and `trex_leg0.json`) with their colour texture, `dino_palette.png`.
-2. In [Blockbench](https://www.blockbench.net/) (free), choose **File → Open Model** and pick a starter file. If the texture shows as missing, drag `dino_palette.png` onto the Textures panel. You can also paint your own texture: Blockbench can create one, or use **Create Texture** with a template.
+1. Run `python dinos.py starter`. It writes the current models to `art/dino_models/starter/assets/rpg/models/item/` (for example `trex_body.json` and `trex_leg0.json`), laid out like a resource pack so Blockbench finds their colour texture.
+2. In [Blockbench](https://www.blockbench.net/) (free), choose **File → Open Model** and pick a starter file. You can also paint your own texture: Blockbench can create one, or use **Create Texture** with a template.
 3. Edit it. Keep these rules or the model will sit in the wrong place:
    - **Body:** stands on the floor grid (y = 0), centred on the grid's middle (x 8, z 8), with the **head toward north** (-z, the side the compass marker in the bottom left calls N).
    - **Legs:** the **hip is at (8, 0, 8)** and the leg hangs down **below** the floor. The leg swings around that point. Where each hip sits on the body is set in `dinos.py` (the `"legs"` entries, in the same pixels as the body: x/z measured from the centre, y from the floor).
