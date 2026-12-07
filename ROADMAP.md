@@ -12,7 +12,7 @@ What's done, what might come next, and what's known to be rough. Ideas and bug r
 - Waystones, Home Waystone, Well Rested, floating damage numbers.
 - Pets, first version: tame with honey, Pet Charms, summon/dismiss, healing, fainting and Royal Jelly, levels 1–20.
 - Dinosaurs, first version: raptor, triceratops, stegosaurus and a T-Rex world boss in jungles, savannas and badlands; tameable, and hatchable from eggs.
-- Great structures with mini-bosses: Ruined Castle (The Hollow King), Crypt (Morvath the Lich), Arcane Academy (Archmagus Seren) and Bandit Fortress (Warlord Krell).
+- Great structures with mini-bosses: Ruined Castle (The Hollow King), Crypt (Morvath the Lich), Arcane Academy (Archmagus Seren) and Bandit Fortress (Warlord Krell), Sun Temple (Sehkara), Jungle Ziggurat (The Vine Warden), Frost Giant's Hall (Jarnvald) and Witch Coven (Mother Grimsel).
 - Nursery: mount and dinosaur eggs, a fuelled Incubator, babies that follow you and grow when fed; the Sky Horn crafted from a goat horn and a class emblem.
 
 ## Future plans (may or may not happen)
@@ -20,7 +20,7 @@ What's done, what might come next, and what's known to be rough. Ideas and bug r
 This is a wish list, not a promise. Things get built when there's time, roughly in this order.
 
 ### 1. Bosses
-The first four mini-bosses guard the great structures (see the README). Next: full bosses: big named enemies with a boss bar, attack phases (for example, summons adds at half health, enrages near the end) and their own loot tables. Each boss drops something you can't get anywhere else: a unique weapon, a wand, or a trophy. Bosses would scale with the number of nearby players so friends can team up.
+Eight mini-bosses guard the great structures (see the README). Next: full bosses: big named enemies with a boss bar, attack phases (for example, summons adds at half health, enrages near the end) and their own loot tables. Each boss drops something you can't get anywhere else: a unique weapon, a wand, or a trophy. Bosses would scale with the number of nearby players so friends can team up.
 
 ### 2. Dungeons
 Multi-room structures that generate underground or in the Nether and End, built from jigsaw pieces so every run is a little different. They'd have traps, locked doors opened by keys found deeper inside, mob spawner rooms, and a boss room at the end. A dungeon resets for each new player who enters it, so everyone gets the loot.

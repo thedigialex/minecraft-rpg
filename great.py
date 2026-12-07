@@ -555,6 +555,336 @@ def bandit_fortress(t):
         guard(t, x, 1, 13, "vindicator", mainhand="iron_axe")
 
 
+# ---------------------------------------------------------------- sun temple (33 x 37)
+
+def sun_temple(t):
+    clear(t, 33, 37, 24, t.pick("sand", "sand", "sand", "sandstone"))
+    body = t.pick("sandstone", "sandstone", "smooth_sandstone")
+    for i, (lo, hi) in enumerate(((3, 29), (5, 27), (7, 25), (9, 23), (11, 21))):  # stepped tiers, 3 tall
+        y0 = 1 + 3 * i
+        t.fill(lo, y0, lo, hi, y0 + 2, hi, body)
+        for x, z in perimeter(lo, lo, hi, hi):
+            t.set(x, y0 + 1, z, "chiseled_sandstone" if (x + z) % 4 == 0 else "orange_terracotta")
+            t.set(x, y0 + 2, z, "cut_sandstone")
+
+    # grand stair up the south face to the summit shrine
+    for y in range(1, 16):
+        z = 37 - y
+        if y > 1:
+            t.fill(14, 1, z, 18, y - 1, z, "smooth_sandstone")
+        t.fill(15, y, z, 17, y, z, "sandstone_stairs[facing=north,half=bottom]")
+        t.set(14, y, z, "cut_sandstone")
+        t.set(18, y, z, "cut_sandstone")
+    for x, z in ((12, 12), (20, 12), (12, 20), (20, 20)):
+        t.fill(x, 16, z, x, 19, z, "chiseled_sandstone")
+    t.fill(11, 20, 11, 21, 20, 21, "cut_sandstone")
+    t.fill(13, 21, 13, 19, 21, 19, "smooth_sandstone_slab[type=bottom]")
+    t.set(16, 21, 16, "gold_block")
+    t.set(16, 16, 16, "chiseled_sandstone")
+    t.chest(16, 16, 17, "temple_vault", facing="south")
+    t.set(15, 16, 16, "gold_block")
+    t.set(17, 16, 16, "gold_block")
+    t.set(16, 19, 16, "lantern[hanging=true]")
+
+    # the pillared hall inside, entered from the east and west
+    t.fill(8, 0, 8, 24, 0, 24, t.pick("smooth_sandstone", "cut_sandstone"))
+    t.fill(8, 1, 8, 24, 8, 24, "air")
+    for lo, hi in ((3, 7), (25, 29)):
+        t.fill(lo, 0, 15, hi, 0, 17, "cut_sandstone")
+        t.fill(lo, 1, 15, hi, 4, 17, "air")
+    for px in (10, 21):
+        for pz in (10, 21):
+            t.fill(px, 1, pz, px + 1, 8, pz + 1, "cut_sandstone")
+            t.fill(px, 1, pz, px + 1, 1, pz + 1, "chiseled_sandstone")
+            t.fill(px, 8, pz, px + 1, 8, pz + 1, "chiseled_sandstone")
+    t.set(13, 8, 16, "lantern[hanging=true]")
+    t.set(19, 8, 16, "lantern[hanging=true]")
+    t.fill(13, 1, 9, 19, 1, 10, "smooth_sandstone")
+    t.chest(14, 2, 9, "temple_vault", facing="south")
+    t.chest(18, 2, 9, "temple_vault", facing="south")
+    t.set(16, 2, 9, "gold_block")
+    t.spawner(9, 1, 23, "husk")
+    t.spawner(23, 1, 23, "husk")
+    for x, z in ((12, 19), (20, 19), (16, 22)):
+        t.mob(x, 1, z, "husk")
+    boss_spot(t, 16, 1, 15, "temple")
+
+    # obelisks, a crumbling outer wall, desert scrub
+    for x in (8, 24):
+        t.fill(x, 1, 33, x, 6, 33, "cut_sandstone")
+        t.set(x, 1, 33, "chiseled_sandstone")
+        t.set(x, 7, 33, "gold_block")
+    for x, z in perimeter(0, 0, 32, 36):
+        if not (13 <= x <= 19 and z == 36) and t.r.random() < 0.6:
+            t.set(x, 1, z, "sandstone_wall")
+    for x in range(1, 32):
+        for z in range(1, 36):
+            if t.blocks[(x, 1, z)][0] == "air" and t.blocks[(x, 0, z)][0] == "sand" and t.r.random() < 0.02:
+                t.set(x, 1, z, "dead_bush")
+
+
+# ---------------------------------------------------------------- jungle ziggurat (31 x 31)
+
+def jungle_ziggurat(t):
+    clear(t, 31, 31, 24, t.pick("grass_block", "grass_block", "moss_block", "coarse_dirt", "podzol"))
+    stone = t.pick("mossy_stone_bricks", "mossy_stone_bricks", "stone_bricks", "cracked_stone_bricks", "mossy_cobblestone")
+    tiers = ((2, 28, 1), (5, 25, 5), (8, 22, 9))  # four-tall terraces
+    for lo, hi, y0 in tiers:
+        t.fill(lo, y0, lo, hi, y0 + 3, hi, stone)
+        for x, z in perimeter(lo, lo, hi, hi):
+            if (x + z) % 6 == 0:
+                t.set(x, y0 + 1, z, "chiseled_stone_bricks")
+
+    # stair cut into the south face, from the ground to the top terrace
+    for y in range(1, 13):
+        z = 31 - y
+        if y > 1:
+            t.fill(13, 1, z, 17, y - 1, z, stone)
+        t.fill(14, y, z, 16, y, z, "mossy_stone_brick_stairs[facing=north,half=bottom]")
+        t.set(13, y, z, "stone_bricks")
+        t.set(17, y, z, "stone_bricks")
+        t.fill(14, y + 1, z, 16, y + 3, z, "air")
+
+    # temple house on the summit; a ladder shaft drops from it into the hidden hall
+    for y in range(13, 18):
+        for x, z in perimeter(11, 9, 19, 17):
+            t.set(x, y, z, "chiseled_stone_bricks" if x in (11, 19) and z in (9, 17) else stone())
+    t.fill(12, 13, 10, 18, 17, 16, "air")
+    t.fill(15, 13, 17, 15, 15, 17, "air")
+    t.set(11, 15, 13, "air")
+    t.set(19, 15, 13, "air")
+    t.fill(10, 18, 8, 20, 18, 18, stone)
+    t.fill(12, 19, 10, 18, 19, 16, "mossy_stone_brick_slab[type=bottom]")
+    t.set(15, 19, 13, "chiseled_stone_bricks")
+    t.chest(13, 13, 11, "ziggurat_vault", facing="south")
+    t.chest(17, 13, 11, "ziggurat_vault", facing="south")
+    t.set(12, 13, 15, "gold_block")
+    t.set(18, 13, 15, "gold_block")
+    t.set(15, 17, 13, "lantern[hanging=true]")
+
+    # the serpent hall inside the bottom two terraces
+    t.fill(8, 0, 8, 22, 0, 22, stone)
+    t.fill(8, 1, 8, 22, 7, 22, "air")
+    for z in (12, 18):
+        t.fill(9, 0, z, 21, 0, z, "water[level=0]")
+    for x, z in ((11, 11), (19, 11), (11, 19), (19, 19)):
+        t.fill(x, 1, z, x, 7, z, "chiseled_stone_bricks")
+    t.fill(15, 1, 9, 15, 7, 9, stone)
+    for y in range(1, 13):
+        t.set(15, y, 10, "ladder[facing=south]")
+    for x, z in ((9, 9), (21, 9), (9, 21), (21, 21)):
+        t.set(x, 1, z, "soul_lantern[hanging=false]")
+    t.spawner(9, 1, 15, "cave_spider")
+    t.spawner(21, 1, 15, "cave_spider")
+    guard(t, 12, 1, 16, "bogged", mainhand="bow")
+    guard(t, 18, 1, 16, "bogged", mainhand="bow")
+    boss_spot(t, 15, 1, 15, "ziggurat")
+
+    # overgrowth: vines on the faces, leaves and moss on the terraces, ferns around
+    for lo, hi, y0 in tiers:
+        for y in range(y0, y0 + 4):
+            for i in range(lo, hi + 1):
+                for (x, z, side) in ((i, hi + 1, "north"), (i, lo - 1, "south"), (lo - 1, i, "east"), (hi + 1, i, "west")):
+                    if side == "north" and 13 <= x <= 17:
+                        continue
+                    if t.blocks.get((x, y, z), ("air",))[0] == "air" and t.r.random() < 0.12:
+                        t.set(x, y, z, f"vine[{side}=true]")
+    for (lo, hi, y0), (ilo, ihi, _) in zip(tiers, tiers[1:] + ((11, 19, 13),)):
+        for x, z in [(x, z) for x in range(lo, hi + 1) for z in range(lo, hi + 1)
+                     if not (ilo <= x <= ihi and ilo <= z <= ihi) and not (13 <= x <= 17 and z > ihi)]:
+            r = t.r.random()
+            if r < 0.08:
+                t.set(x, y0 + 4, z, "jungle_leaves[persistent=true]")
+            elif r < 0.2:
+                t.set(x, y0 + 4, z, "moss_carpet")
+    for x in range(31):
+        for z in range(31):
+            if t.blocks[(x, 1, z)][0] == "air" and t.blocks[(x, 0, z)][0] == "grass_block" and t.r.random() < 0.08:
+                t.set(x, 1, z, "fern")
+
+
+# ---------------------------------------------------------------- frost giant's hall (35 x 31)
+
+def frost_hall(t):
+    clear(t, 35, 31, 20, t.pick("grass_block[snowy=true]", "grass_block[snowy=true]", "snow_block"))
+
+    # the longhouse
+    t.fill(6, 0, 9, 28, 0, 21, "cobblestone")
+    t.fill(7, 0, 10, 27, 0, 20, "spruce_planks")
+    for y in range(1, 9):
+        for x, z in perimeter(6, 9, 28, 21):
+            post = (x in (6, 10, 14, 18, 22, 26, 28) and z in (9, 21)) or (x in (6, 28) and z in (9, 13, 17, 21))
+            if y == 1:
+                b = "cobblestone"
+            elif post:
+                b = "spruce_log[axis=y]"
+            elif y == 8:
+                b = f"stripped_spruce_log[axis={'x' if z in (9, 21) else 'z'}]"
+            else:
+                b = "spruce_planks"
+            t.set(x, y, z, b)
+    t.gable_roof(5, 29, 8, 22, 9, "spruce_stairs", "spruce_slab", "spruce_planks")
+    t.fill(6, 9, 9, 28, 9, 9, "spruce_planks")
+    t.fill(6, 9, 21, 28, 9, 21, "spruce_planks")
+    t.fill(6, 1, 14, 6, 5, 16, "air")
+    for z in (13, 17):
+        t.set(4, 1, z, "campfire[lit=true]")
+    for x in range(0, 6):
+        for z in range(14, 17):
+            t.set(x, 0, z, "cobblestone")
+
+    # inside: pillars, a cold blue hearth, tables, weapon racks, the throne
+    for x in (9, 13, 17, 21, 25):
+        for z in (11, 19):
+            t.fill(x, 1, z, x, 11, z, "spruce_log[axis=y]")
+    t.fill(11, 0, 14, 21, 0, 16, "cobblestone")
+    t.fill(13, 0, 15, 19, 0, 15, "packed_ice")
+    for x in (12, 16, 20):
+        t.set(x, 1, 15, "soul_campfire[lit=true]")
+    for x in (12, 20):
+        t.fill(x, 9, 15, x, 15, 15, "iron_chain[axis=y]")
+        t.set(x, 8, 15, "soul_lantern[hanging=true]")
+    for x in range(9, 14):
+        t.set(x, 1, 12, "spruce_fence")
+        t.set(x, 2, 12, "spruce_pressure_plate")
+        t.set(x, 1, 13, "spruce_stairs[facing=south,half=bottom]")
+    for x in (10, 14, 18):
+        t.display(x, 1, 20, 180.0, head="iron_helmet", chest="iron_chestplate", mainhand="iron_axe")
+    t.fill(24, 1, 13, 26, 1, 17, "polished_diorite")
+    t.set(26, 2, 15, "spruce_stairs[facing=east,half=bottom]")
+    for z in (12, 18):
+        t.fill(24, 1, z, 24, 6, z, "packed_ice")
+    for z in (13, 17):
+        t.set(27, 5, z, "blue_wall_banner[facing=west]")
+    t.chest(27, 1, 12, "frost_hoard", facing="west")
+    t.chest(27, 1, 18, "frost_hoard", facing="west")
+    for x, z in ((10, 17), (22, 13), (8, 15)):
+        guard(t, x, 1, z, "stray", mainhand="bow")
+    boss_spot(t, 18, 1, 17, "frost")
+
+    # storehouse
+    for y in range(1, 4):
+        for x, z in perimeter(9, 1, 15, 6):
+            t.set(x, y, z, "spruce_log[axis=y]" if x in (9, 15) and z in (1, 6) else "spruce_planks")
+    t.fill(8, 4, 0, 16, 4, 7, "spruce_slab[type=bottom]")
+    t.door(12, 1, 6, "south", "spruce")
+    for x in (10, 11, 14):
+        t.set(x, 1, 2, "barrel[facing=up]")
+    t.chest(13, 1, 2, "camp", facing="south", kind="barrel")
+
+    # open forge
+    for x in (20, 26):
+        for z in (24, 29):
+            t.fill(x, 1, z, x, 3, z, "spruce_log[axis=y]")
+    t.fill(19, 4, 23, 27, 4, 30, "spruce_slab[type=bottom]")
+    t.fill(20, 0, 24, 26, 0, 29, "cobblestone")
+    t.set(22, 1, 25, "anvil[facing=east]")
+    t.set(24, 1, 25, "blast_furnace[facing=south]")
+    t.set(25, 1, 28, "grindstone[face=floor,facing=north]")
+    t.set(21, 1, 28, "smithing_table")
+
+    # frozen pond, runestones, then snow over the bare ground
+    for x in range(29, 34):
+        for z in range(1, 8):
+            if (x - 31) ** 2 + (z - 4) ** 2 <= 8:
+                t.set(x, 0, z, "blue_ice" if t.r.random() < 0.15 else "ice")
+    for z in (4, 26):
+        t.fill(2, 1, z, 2, 2, z, "chiseled_stone_bricks")
+        t.set(2, 3, z, "stone_brick_wall")
+    for x in range(35):
+        for z in range(31):
+            if t.blocks[(x, 1, z)][0] == "air" and t.blocks[(x, 0, z)][0] in ("grass_block[snowy=true]", "snow_block") \
+                    and t.r.random() < 0.7:
+                t.set(x, 1, z, "snow[layers=1]")
+
+
+# ---------------------------------------------------------------- witch coven (33 x 33, on stilts)
+
+COVEN_DEPTH = 3  # template y of the surface layer; platforms stand 4 above it
+
+
+def witch_coven(t):
+    P = COVEN_DEPTH + 4
+
+    def stilt(x, z):
+        t.fill(x, 0, z, x, P - 1, z, "spruce_log[axis=y]")
+
+    def platform(x1, z1, x2, z2):
+        t.fill(x1, P, z1, x2, P, z2, "spruce_planks")
+        for x in sorted(set(range(x1, x2 + 1, 3)) | {x2}):
+            stilt(x, z1)
+            stilt(x, z2)
+        for z in sorted(set(range(z1, z2 + 1, 3)) | {z2}):
+            stilt(x1, z)
+            stilt(x2, z)
+
+    def hut(x1, z1, x2, z2, h, door):
+        t.fill(x1 - 1, P + 1, z1 - 1, x2 + 1, P + h + 8, z2 + 1, "air")  # no swamp trees through the roof
+        platform(x1 - 1, z1 - 1, x2 + 1, z2 + 1)
+        for y in range(P + 1, P + h + 1):
+            for x, z in perimeter(x1, z1, x2, z2):
+                t.set(x, y, z, "oak_log[axis=y]" if x in (x1, x2) and z in (z1, z2) else "spruce_planks")
+        t.gable_roof(x1 - 1, x2 + 1, z1 - 1, z2 + 1, P + h + 1, "dark_oak_stairs", "dark_oak_slab", "spruce_planks")
+        t.fill(x1, P + h + 1, z1, x2, P + h + 1, z1, "spruce_planks")
+        t.fill(x1, P + h + 1, z2, x2, P + h + 1, z2, "spruce_planks")
+        dx, dz = door
+        t.fill(dx, P + 1, dz, dx, P + 2, dz, "air")
+        t.set(x1 - 1, P + 1, z1 - 1, "lantern[hanging=false]")
+        t.set(x2 + 1, P + 1, z2 + 1, "lantern[hanging=false]")
+
+    def walkway(x1, z1, x2, z2, along_x):
+        t.fill(x1, P, z1, x2, P, z2, "spruce_planks")
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                if (z in (z1, z2)) if along_x else (x in (x1, x2)):
+                    t.set(x, P + 1, z, "spruce_fence")
+        t.fill(x1, P + 2, z1, x2, P + 4, z2, "air")
+        stilt((x1 + x2) // 2, (z1 + z2) // 2)
+
+    # the coven hall in the middle, four huts around it
+    hut(11, 11, 21, 21, 5, (16, 11))
+    for dx, dz in ((16, 21), (11, 16), (21, 16)):
+        t.fill(dx, P + 1, dz, dx, P + 2, dz, "air")
+    huts = [((13, 1, 19, 5), (16, 5), (16, P + 1, 3)), ((13, 27, 19, 31), (16, 27), (16, P + 1, 29)),
+            ((1, 13, 5, 19), (5, 16), (3, P + 1, 16)), ((27, 13, 31, 19), (27, 16), (29, P + 1, 16))]
+    for (x1, z1, x2, z2), door, (wx, wy, wz) in huts:
+        hut(x1, z1, x2, z2, 3, door)
+        t.set(x1 + 1, P + 1, z1 + 1, "brewing_stand")
+        t.set(x2 - 1, P + 1, z1 + 1, "water_cauldron[level=3]")
+        t.chest(x2 - 1, P + 1, z2 - 1, "coven_stores", kind="barrel", facing="up")
+        t.set(x1 + 1, P + 1, z2 - 1, t.r.choice(["potted_red_mushroom", "potted_brown_mushroom", "potted_fern", "potted_dead_bush"]))
+        t.mob(wx, wy, wz, "witch")
+    walkway(15, 7, 17, 9, False)
+    walkway(15, 23, 17, 25, False)
+    walkway(7, 15, 9, 17, True)
+    walkway(23, 15, 25, 17, True)
+
+    # ladders up from the water
+    stilt(11, 29)
+    for y in range(1, P + 1):
+        t.set(12, y, 29, "ladder[facing=east]")
+    stilt(3, 11)
+    for y in range(1, P + 1):
+        t.set(3, y, 12, "ladder[facing=south]")
+
+    # inside the hall: cauldrons, brewing, stores, a hanging lantern over the circle
+    for x, z in ((13, 13), (19, 13), (13, 19), (19, 19)):
+        t.set(x, P + 1, z, "water_cauldron[level=3]")
+    t.set(16, P + 1, 13, "brewing_stand")
+    t.set(16, P + 1, 19, "brewing_stand")
+    t.chest(13, P + 1, 16, "coven_stores", facing="east")
+    t.chest(19, P + 1, 16, "coven_stores", facing="west")
+    for x in (12, 20):
+        t.fill(x, P + 1, 12, x, P + 3, 12, "bookshelf")
+    for x, pot in ((14, "potted_red_mushroom"), (18, "potted_brown_mushroom")):
+        t.set(x, P + 1, 20, pot)
+    t.fill(16, P + 6, 16, 16, P + 11, 16, "iron_chain[axis=y]")
+    t.set(16, P + 5, 16, "lantern[hanging=true]")
+    for x, z in ((15, 7), (17, 7), (15, 25), (17, 25)):
+        t.set(x, P + 2, z, "skeleton_skull[rotation=0]")
+    boss_spot(t, 16, P + 1, 15, "coven")
+
+
 # ---------------------------------------------------------------- registration with structures.py
 
 GREAT = {  # name -> (builder, variants, group, biome tag, start depth, terrain adaptation)
@@ -562,6 +892,10 @@ GREAT = {  # name -> (builder, variants, group, biome tag, start depth, terrain 
     "crypt": (crypt, 2, "great", "great_crypt", -(CRYPT_DEPTH + 1), "none"),
     "arcane_academy": (arcane_academy, 2, "great", "great_academy", -1, "beard_box"),
     "bandit_fortress": (bandit_fortress, 2, "great", "great_fortress", -1, "beard_box"),
+    "sun_temple": (sun_temple, 2, "great", "great_temple", -1, "beard_box"),
+    "jungle_ziggurat": (jungle_ziggurat, 2, "great", "great_ziggurat", -1, "beard_box"),
+    "frost_hall": (frost_hall, 2, "great", "great_frost", -1, "beard_box"),
+    "witch_coven": (witch_coven, 2, "great", "great_coven", -(COVEN_DEPTH + 1), "none"),
 }
 BIOMES = {
     "great_castle": ["plains", "sunflower_plains", "meadow", "windswept_hills", "windswept_forest", "snowy_plains", "forest",
@@ -572,11 +906,19 @@ BIOMES = {
                       "dappled_forest"],
     "great_fortress": ["taiga", "snowy_taiga", "savanna", "savanna_plateau", "windswept_savanna", "badlands",
                        "wooded_badlands", "grove", "old_growth_spruce_taiga"],
+    "great_temple": ["desert", "badlands", "eroded_badlands", "wooded_badlands"],
+    "great_ziggurat": ["jungle", "bamboo_jungle", "sparse_jungle"],
+    "great_frost": ["snowy_plains", "snowy_taiga", "ice_spikes", "grove", "snowy_slopes"],
+    "great_coven": ["swamp", "mangrove_swamp"],
 }
 MONSTERS = {"castle_keep": [("skeleton", 3), ("zombie", 2)],
             "crypt": [("zombie", 3), ("skeleton", 3), ("stray", 1)],
             "arcane_academy": [("witch", 3), ("vindicator", 1)],
-            "bandit_fortress": [("pillager", 4), ("vindicator", 1)]}
+            "bandit_fortress": [("pillager", 4), ("vindicator", 1)],
+            "sun_temple": [("husk", 4), ("spider", 1)],
+            "jungle_ziggurat": [("spider", 3), ("cave_spider", 1), ("bogged", 1)],
+            "frost_hall": [("stray", 3), ("zombie", 1)],
+            "witch_coven": [("witch", 2), ("slime", 2)]}
 EMBLEMS = [table(f"emblem_{c}") for c in ("warrior", "mage", "hunter")]
 SEALS = [table(f"seal_{c}_1") for c in ("warrior", "mage", "hunter")]
 BOOK = {"type": "minecraft:item", "name": "minecraft:book", "weight": 10, "modifier": {"type": "minecraft:enchant_randomly"}}
@@ -616,12 +958,30 @@ LOOT = {
                             item("iron_horse_armor", w=3), item("golden_horse_armor", w=2), item("crossbow", w=3), lo=4, hi=6),
                        pool(EMBLEMS, chance=0.35), pool([table("mount_egg_griffin"), table("mount_egg_hawk")], chance=0.2),
                        pool([table("tome")], chance=0.15)],
+    "temple_vault": [some(item("gold_ingot", 4, 10), item("gold_block", w=3), item("emerald", 2, 6), item("diamond", 1, 3, w=5),
+                          item("golden_apple", w=4), item("enchanted_golden_apple", w=1), item("golden_horse_armor", w=2), lo=4, hi=6),
+                     pool([BOOK], chance=0.5), pool(SEALS, chance=0.25), pool([table("mount_egg_griffin")], chance=0.1),
+                     pool([table("tome")], chance=0.15)],
+    "ziggurat_vault": [some(item("emerald", 4, 10), item("gold_ingot", 2, 6), item("diamond", 1, 2, w=4), item("cocoa_beans", 3, 9),
+                            item("bamboo", 4, 12), item("golden_apple", w=3), lo=4, hi=6),
+                       pool([BOOK], chance=0.5), pool([table("dino_egg_random")], chance=0.35),
+                       pool([table("mount_egg_hawk")], chance=0.2), pool(SEALS, chance=0.2), pool([table("tome")], chance=0.2)],
+    "frost_hoard": [some(item("iron_ingot", 4, 10), item("diamond", 1, 3, w=4), item("emerald", 2, 6), item("iron_axe", w=3),
+                         item("diamond_axe", w=1), item("cooked_mutton", 2, 6), item("goat_horn", w=2), lo=4, hi=6),
+                    pool([BOOK], chance=0.5), pool([table("emblem_warrior")], chance=0.3),
+                    pool([table("mount_egg_griffin")], chance=0.15), pool([table("tome")], chance=0.15)],
+    "coven_stores": [some(item("nether_wart", 2, 6), item("redstone", 3, 9), item("glowstone_dust", 2, 6), item("spider_eye", 1, 4),
+                          item("fermented_spider_eye", 1, 2), item("sugar", 2, 6), item("rabbit_foot", w=2), item("glass_bottle", 2, 6),
+                          item("slime_ball", 1, 4)),
+                     pool([table("emblem_mage")], chance=0.3), ELEMENTAL_WAND, pool([table("seal_mage_1")], chance=0.1),
+                     pool([table("tome")], chance=0.15)],
 }
+
 
 
 def register(s):
     s.STRUCTURES.update(GREAT)
-    s.GROUPS["great"] = (40, 16, 70114553)  # about one great structure every ~640 blocks
+    s.GROUPS["great"] = (36, 14, 70114553)  # about one great structure every ~580 blocks
     s.BIOMES.update(BIOMES)
     s.LOOT.update(LOOT)
     s.DANGER_MONSTERS.update(MONSTERS)
@@ -686,7 +1046,65 @@ BOSSES = {
                   'summon minecraft:ravager ~ ~ ~ {Tags:[' + ADD_TAG + ']}'],
         "phase_adds": 0,
     },
+    "temple": {
+        "name": "Sehkara, the Sun Queen", "color": "yellow", "bar": "yellow", "mob": "husk", "hp": 210, "armor": 8,
+        "scale": 1.3, "wake": 14, "cd": 11, "cd2": 7, "gear": {"head": "golden_helmet", "mainhand": "golden_sword"},
+        "awake": "wakes beneath the sands", "rage": "The Sun Queen calls the scarab swarm!",
+        "add": 'summon minecraft:husk ~ ~ ~ {Tags:[' + ADD_TAG + ']}',
+        "ability": ["title @a[distance=..24] actionbar {\"text\":\"Sandstorm!\",\"color\":\"yellow\"}",
+                    "particle minecraft:white_ash ~ ~1 ~ 6 2 6 0.02 200",
+                    "playsound minecraft:entity.husk.ambient hostile @a[distance=..24] ~ ~ ~ 1 0.6",
+                    "effect give @a[distance=..10,gamemode=!spectator,gamemode=!creative] minecraft:blindness 3 0",
+                    "effect give @a[distance=..10,gamemode=!spectator,gamemode=!creative] minecraft:slowness 3 1"],
+        "adds": 2,
+        "phase": ["effect give @s minecraft:strength infinite 0 true",
+                  *['summon minecraft:silverfish ~ ~ ~ {Tags:[' + ADD_TAG + ']}'] * 4],
+        "phase_adds": 0,
+    },
+    "ziggurat": {
+        "name": "The Vine Warden", "color": "green", "bar": "green", "mob": "bogged", "hp": 190, "armor": 8,
+        "scale": 1.35, "wake": 10, "cd": 10, "cd2": 7, "gear": {"head": "moss_block", "mainhand": "bow"},
+        "awake": "uncoils from the roots", "rage": "Thorns burst from the walls!",
+        "add": 'summon minecraft:cave_spider ~ ~ ~ {Tags:[' + ADD_TAG + ']}',
+        "ability": ["title @a[distance=..24] actionbar {\"text\":\"Strangling vines!\",\"color\":\"green\"}",
+                    "particle minecraft:spore_blossom_air ~ ~1 ~ 5 1 5 0 80",
+                    "playsound minecraft:entity.spider.ambient hostile @a[distance=..24] ~ ~ ~ 1 0.5",
+                    "effect give @a[distance=..8,gamemode=!spectator,gamemode=!creative] minecraft:poison 4 0",
+                    "effect give @a[distance=..8,gamemode=!spectator,gamemode=!creative] minecraft:slowness 3 2"],
+        "adds": 2, "phase": ["effect give @s minecraft:resistance infinite 0 true", "effect give @s minecraft:speed infinite 0 true"],
+        "phase_adds": 3,
+    },
+    "frost": {
+        "name": "Jarnvald the Frostbound", "color": "aqua", "bar": "white", "mob": "zombie", "hp": 240, "armor": 12,
+        "scale": 1.8, "wake": 16, "cd": 11, "cd2": 7, "gear": {"head": "blue_ice", "mainhand": "mace"},
+        "awake": "rises from his frozen throne", "rage": "Jarnvald roars and the air freezes!",
+        "add": 'summon minecraft:stray ~ ~ ~ {Tags:[' + ADD_TAG + '],equipment:{mainhand:{id:"minecraft:bow",count:1}}}',
+        "ability": ["title @a[distance=..24] actionbar {\"text\":\"Frost Nova!\",\"color\":\"aqua\"}",
+                    "particle minecraft:snowflake ~ ~1 ~ 4 1 4 0.05 120",
+                    "playsound minecraft:entity.player.hurt_freeze hostile @a[distance=..24] ~ ~ ~ 1 0.6",
+                    "effect give @a[distance=..8,gamemode=!spectator,gamemode=!creative] minecraft:slowness 4 2",
+                    "tag @s add rpg.bcast",
+                    "execute as @a[distance=..8,gamemode=!spectator,gamemode=!creative] run damage @s 4 minecraft:freeze by @e[tag=rpg.bcast,limit=1]",
+                    "tag @s remove rpg.bcast"],
+        "adds": 2, "phase": ["effect give @s minecraft:strength infinite 0 true", "effect give @s minecraft:speed infinite 0 true"],
+        "phase_adds": 2,
+    },
+    "coven": {
+        "name": "Mother Grimsel", "color": "dark_green", "bar": "pink", "mob": "witch", "hp": 160, "armor": 4,
+        "scale": 1.2, "wake": 12, "cd": 9, "cd2": 6, "gear": {},
+        "awake": "cackles over her cauldron", "rage": "Mother Grimsel calls her sisters!",
+        "add": 'summon minecraft:slime ~ ~1 ~ {Tags:[' + ADD_TAG + '],Size:0}',
+        "ability": ["title @a[distance=..24] actionbar {\"text\":\"Hex!\",\"color\":\"dark_green\"}",
+                    "particle minecraft:witch ~ ~1 ~ 3 1 3 0.1 80",
+                    "playsound minecraft:entity.witch.celebrate hostile @a[distance=..24] ~ ~ ~ 1 0.8",
+                    "effect give @a[distance=..8,gamemode=!spectator,gamemode=!creative] minecraft:weakness 6 0",
+                    "effect give @a[distance=..8,gamemode=!spectator,gamemode=!creative] minecraft:poison 3 0"],
+        "adds": 2,
+        "phase": ["effect give @s minecraft:speed infinite 0 true", *['summon minecraft:witch ~ ~ ~ {Tags:[' + ADD_TAG + ']}'] * 2],
+        "phase_adds": 0,
+    },
 }
+
 
 
 def relic(base, name, color, lore, comps, w=10):
@@ -724,7 +1142,33 @@ BOSS_LOOT = {
                              ench(sharpness=4, unbreaking=3))], chance=0.5),
                  some(item("emerald", 8, 16), item("gold_ingot", 3, 8), lo=2, hi=2),
                  pool(EMBLEMS, chance=0.4), pool([table("mount_egg_griffin"), table("mount_egg_hawk")], chance=0.3)],
+    "temple": [pool([relic("diamond_sword", "Sunfang", "yellow", ["Forged in the Sun Queen's light."],
+                           ench(sharpness=4, fire_aspect=2, unbreaking=3))]),
+               pool([relic("golden_helmet", "Sun Crown", "yellow", ["Warm even in the dark."],
+                           ench(fire_protection=4, unbreaking=3))], chance=0.5),
+               some(item("gold_ingot", 6, 14), item("emerald", 3, 8), lo=2, hi=2),
+               pool(SEALS, chance=0.3), pool([table("mount_egg_griffin")], chance=0.2)],
+    "ziggurat": [pool([relic("trident", "Serpent's Fang", "green", ["Pulled from the Vine Warden's roots."],
+                             ench(loyalty=3, impaling=4, unbreaking=3))]),
+                 some(item("emerald", 6, 12), item("diamond", 1, 3), lo=2, hi=2),
+                 pool([table("dino_egg_random")], chance=0.5), pool([table("mount_egg_hawk")], chance=0.25),
+                 pool(SEALS, chance=0.3)],
+    "frost": [pool([relic("mace", "Frostbreaker", "aqua", ["Jarnvald's hammer. Heavier than it looks."],
+                          ench(density=4, unbreaking=3))]),
+              pool([relic("diamond_boots", "Frostward Boots", "aqua", ["Walk where the giant walked."],
+                          ench(frost_walker=2, feather_falling=4, unbreaking=3))], chance=0.5),
+              some(item("iron_ingot", 6, 12), item("goat_horn", w=3), lo=2, hi=2),
+              pool(EMBLEMS, chance=0.3), pool([table("mount_egg_griffin")], chance=0.25)],
+    "coven": [pool([relic("potion", "Coven Elixir", "dark_green", ["Strength, speed and regeneration.", "Smells terrible."],
+                          {"minecraft:potion_contents": {"custom_color": 4031026, "custom_effects": [
+                              {"id": "minecraft:strength", "amplifier": 1, "duration": 3600},
+                              {"id": "minecraft:speed", "amplifier": 1, "duration": 3600},
+                              {"id": "minecraft:regeneration", "amplifier": 1, "duration": 900}]}})], rolls=3),
+              pool([table(f"wand_{w}") for w in ("ember", "frost", "storm", "void", "bone")]),
+              some(item("experience_bottle", 4, 8), item("glowstone_dust", 4, 8), lo=2, hi=2),
+              pool([table("seal_mage_1")], chance=0.3), pool([table("mount_egg_drake")], chance=0.25)],
 }
+
 
 
 def boss_summon(bid, b):

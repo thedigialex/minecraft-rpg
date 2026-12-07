@@ -12,7 +12,7 @@ A data pack and resource pack that turn Minecraft Java into a light RPG. No mods
 - **Waystones** for fast travel, plus a craftable **Home Waystone** and `/trigger home`.
 - **Pets:** tame almost any non-human mob with honey and summon it to fight beside you.
 - **Dinosaurs:** raptors, triceratops, stegosaurus and a T-Rex roam jungles, savannas and badlands. Tame them, or hatch one from an egg and raise it.
-- **Great structures:** a ruined castle, an underground crypt, an arcane academy and a bandit fortress, each with a named mini-boss.
+- **Great structures:** a ruined castle, an underground crypt, an arcane academy, a bandit fortress, a sun temple, a jungle ziggurat, a frost giant's hall and a witch coven, each with a named mini-boss.
 - **Nursery:** find griffin, drake, hawk and dinosaur eggs, keep them warm in a fuelled Incubator, then feed the baby until it grows up.
 - **Well Rested** bonus XP after sleeping, and **floating damage numbers** on skill hits.
 - Everything opens from the pause menu: press Esc and click **⚔ RPG Menu**.
@@ -333,7 +333,7 @@ The names are `warrior_shrine`, `mage_shrine`, `hunter_shrine`, `ancient_ruins`,
 
 ### Great structures
 
-Four big places, rarer than the others (about one every 600 blocks), each in its own biomes and guarded by a **named mini-boss**. The boss wakes when you get close: a boss bar shows its health to everyone within 40 blocks, and at half health it enters a second, angrier phase.
+Eight big places, rarer than the others (about one every 600 blocks), each in its own biomes and guarded by a **named mini-boss**. The boss wakes when you get close: a boss bar shows its health to everyone within 40 blocks, and at half health it enters a second, angrier phase.
 
 | Structure | Where | What's there | Boss |
 |---|---|---|---|
@@ -341,6 +341,10 @@ Four big places, rarer than the others (about one every 600 blocks), each in its
 | **Crypt** (31×31, 11 blocks underground) | dark forests, pale gardens, swamps, taiga, plains | A mausoleum with a spiral stair down to an entry hall, an ossuary, a tomb hall, a library of the dead (each with a spawner) and the lich's sanctum with the vault. | **Morvath the Lich** (stray): raises zombies and chills everyone nearby (Slowness, Darkness); at half health he drains life from close players to heal himself. Drops the **Lich's Phylactery** (a totem), maybe **Gravecaller**. |
 | **Arcane Academy** (33×29) | forests, birch and flower forests, cherry groves, meadows | A library hall on a stone terrace, an observatory tower with a glass dome, an alchemy wing and a garden with a fountain. A trapdoor in the library floor leads to a **hidden archive**. | **Archmagus Seren** (evoker): Arcane Pulse lifts and hurts everyone close to her; at half health she summons vexes. Drops the **Archmagus Robe** and an elemental wand. |
 | **Bandit Fortress** (35×31) | taiga, savanna, badlands, groves | A log palisade with four watchtowers manned by pillagers, the warlord's hall, barracks, a stable and a loot tent. | **Warlord Krell** (vindicator): blows the war horn to call pillagers; at half health he whistles for a ravager. Drops the **Warlord's Crossbow**, maybe **Krell's Cleaver**. |
+| **Sun Temple** (33×37) | deserts, badlands | A stepped sandstone pyramid. A grand stair climbs the south face to a summit shrine; side tunnels lead into a pillared hall with husk spawners and the vault. | **Sehkara, the Sun Queen** (husk): Sandstorm blinds and slows everyone nearby; at half health she calls a scarab swarm (silverfish). Drops **Sunfang**, maybe the **Sun Crown**. |
+| **Jungle Ziggurat** (31×31) | jungles, bamboo jungles | Overgrown terraces with vines and moss, a stair cut into the south face, and a temple on top. A ladder shaft drops from the temple into the hidden serpent hall. | **The Vine Warden** (bogged): Strangling Vines poisons and roots you, cave spiders join in; at half health it gains Resistance and Speed. Drops the **Serpent's Fang** trident, often a dinosaur egg. |
+| **Frost Giant's Hall** (35×31) | snowy plains, snowy taiga, ice spikes, groves | A huge timber longhouse with a blue-fire hearth, feast tables, weapon racks and an ice throne, plus a storehouse, an open forge and a frozen pond. | **Jarnvald the Frostbound** (giant zombie with a mace): Frost Nova freezes and slows you, strays back him up; at half health he gains Strength and Speed. Drops **Frostbreaker** (a mace), maybe **Frostward Boots**. |
+| **Witch Coven** (33×33, on stilts) | swamps, mangrove swamps | A coven hall and four witch huts on stilts above the water, joined by railed walkways. Ladders lead up from the water. | **Mother Grimsel** (witch): Hex weakens and poisons you and summons slimes; at half health she calls two more witches. Drops 3 **Coven Elixirs** (Strength II, Speed II, Regeneration II) and an elemental wand. |
 
 Each boss also drops gold, emeralds or XP, and has a chance at a Seal of Paths, an emblem or a mount egg. Whoever lands the killing blow gets 10 XP levels, and the whole server hears about it. The chests in these places are richer than anywhere else (enchanted books, diamonds, seals, mount eggs).
 
@@ -350,7 +354,7 @@ Testing:
 /place structure rpg:crypt ~ ~ ~
 /function rpg:admin/boss {id:"castle"}
 ```
-The structures are `castle_keep`, `crypt`, `arcane_academy` and `bandit_fortress`; `admin/boss` spawns a boss 5 blocks in front of you (`castle`, `crypt`, `academy`, `fortress`). The crypt digs 11 blocks down, so test it in a normal world, not a superflat one.
+The structures are `castle_keep`, `crypt`, `arcane_academy`, `bandit_fortress`, `sun_temple`, `jungle_ziggurat`, `frost_hall` and `witch_coven`; `admin/boss` spawns a boss 5 blocks in front of you (`castle`, `crypt`, `academy`, `fortress`, `temple`, `ziggurat`, `frost`, `coven`). The crypt digs 11 blocks down and the coven's stilts 3, so test those in a normal world, not a superflat one.
 
 ## Travel, rest and combat feedback
 
