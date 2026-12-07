@@ -1,6 +1,6 @@
 # Roadmap
 
-What's done, what's next, and what's known to be rough. Ideas and bug reports from play-testing are welcome: open an issue.
+What's done, what might come next, and what's known to be rough. Ideas and bug reports from play-testing are welcome: open an issue.
 
 ## Done
 
@@ -11,18 +11,41 @@ What's done, what's next, and what's known to be rough. Ideas and bug reports fr
 - 16 generated structures, mage wands.
 - Waystones, Home Waystone, Well Rested, floating damage numbers.
 
-## Next up (no new art needed)
+## Future plans (may or may not happen)
 
-- **Discovery XP:** a little XP and a title card the first time you enter each biome or find each RPG structure.
-- **Titles:** earned for milestones (max a skill, finish a path, find every waystone), shown before your name in chat and the tab list.
-- **Elite mobs:** rare tougher versions of normal mobs, named and glowing, with better loot.
+This is a wish list, not a promise. Things get built when there's time, roughly in this order.
 
-## Later (needs some art)
+### 1. Bosses
+Big named enemies with a boss bar, attack phases (for example, summons adds at half health, enrages near the end) and their own loot tables. Each boss drops something you can't get anywhere else: a unique weapon, a wand, or a trophy. Bosses would scale with the number of nearby players so friends can team up.
 
-- **Bosses** at the danger structures, with a boss bar and their own loot.
-- **Gear rarity:** common to legendary drops with random bonus stats.
-- **Bounty board:** a village board that gives daily "kill 10 spiders" or "bring 32 wheat" quests for XP and coins.
-- Hand-drawn icons to replace the remaining placeholder art.
+### 2. Dungeons
+Multi-room structures that generate underground or in the Nether and End, built from jigsaw pieces so every run is a little different. They'd have traps, locked doors opened by keys found deeper inside, mob spawner rooms, and a boss room at the end. A dungeon resets for each new player who enters it, so everyone gets the loot.
+
+### 3. New mobs
+New enemies made from vanilla mobs with new gear, abilities and display-entity parts: bandit archers and captains, cultists that cast spells, armoured skeleton knights, swamp witches' familiars, and **elite** versions of normal mobs (rare, glowing, named, tougher, better drops). Mobs would appear around the existing structures and in the new dungeons.
+
+### 4. Quests
+A **bounty board** in villages and at camps with daily jobs ("kill 10 spiders", "bring 32 wheat", "find the bandit camp to the north"), plus longer quest chains from named villagers. Rewards: XP, coins, rare items and titles. A quest log page in the RPG menu tracks progress.
+
+### 5. Story
+A storyline that ties the bosses together: lore books, tablets in ruins and villager dialogue that slowly reveal who the bosses are and why they're here. Each boss is a chapter; beating one points you toward the next. The ending unlocks a final boss and a special reward.
+
+### 6. Pets
+Companions that follow you, level up with you and help out: a fox that finds treasure, a cat that warns about creepers, an owl (parrot) that marks nearby ores, a wolf that fights. Pets would get names, a happiness meter and their own small skill tree. This would build on the Hunter's wolf pack and the minion code.
+
+### 7. Dinosaurs
+Rare "lost world" areas with dinosaurs built from display-entity models (like the Sky Mount): small raptors that hunt in packs, big plant-eating herds, and a T-rex as a world boss. Some could be tamed and ridden, and fossils dug up with Excavation could be revived at a lab station.
+
+### Other ideas
+- **Discovery XP:** XP and a title card the first time you enter each biome or find each RPG structure.
+- **Titles:** earned for milestones (max a skill, beat a boss, find every waystone), shown before your name in chat and the tab list.
+- **Gear rarity:** common to legendary drops with random bonus stats and coloured names.
+- **More classes:** Rogue (stealth, poisons, backstabs) and Cleric (healing and holy magic), using the same path system.
+- **Parties:** group up with friends to share quest progress and XP from kills nearby.
+- **World events:** a blood moon night with stronger mobs and better loot, wandering merchant caravans, meteor showers that drop rare ores.
+- **Professions:** cooking (buff foods), alchemy (custom potions) and smithing (upgrade gear) as new skills.
+- **Codex:** an in-game book that fills in as you meet mobs, bosses, structures and items.
+- **Hand-drawn art** to replace the remaining placeholder icons.
 
 ## Known issues
 

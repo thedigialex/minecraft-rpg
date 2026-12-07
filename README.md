@@ -13,7 +13,7 @@ A data pack and resource pack that turn Minecraft Java into a light RPG. No mods
 - **Well Rested** bonus XP after sleeping, and **floating damage numbers** on skill hits.
 - Everything opens from the pause menu: press Esc and click **⚔ RPG Menu**.
 
-Recipes aren't handed out: you find them in recipe books hidden in chests. See [ROADMAP.md](ROADMAP.md) for what's planned next.
+Recipes aren't handed out: you find them in recipe books hidden in chests. See [ROADMAP.md](ROADMAP.md) for future plans: bosses, dungeons, quests, pets, dinosaurs and more. Licensed under [MIT](LICENSE).
 
 ## Install
 
