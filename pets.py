@@ -82,8 +82,8 @@ def build(h):
             {"text": "Honey heals it. Royal Jelly revives it.", "color": "dark_gray", "italic": False}]
     cons = ",".join(f"{k}={snbt(v)}" for k, v in CASTABLE.items())
     fn("pet/give_charm", [  # as the player, with the record
-        '$give @s minecraft:paper[minecraft:item_model="minecraft:$(name)_spawn_egg",'
-        'minecraft:item_name=[{text:"Pet: ",color:"gold"},{translate:"entity.minecraft.$(name)",color:"gold"}],'
+        '$give @s minecraft:paper[minecraft:item_model="$(egg)",'
+        'minecraft:item_name=[{text:"Pet: ",color:"gold"},{translate:"$(tkey)",fallback:"$(fb)",color:"gold"}],'
         'minecraft:custom_data={rpg_charm:1b,rpg_pet:$(uid)},minecraft:max_stack_size=1,'
         f'minecraft:enchantment_glint_override=true,minecraft:lore={snbt(lore)},{cons}]'])
 
@@ -99,13 +99,15 @@ def build(h):
         "scoreboard players add #pr rpg.tmp 1",
         "execute if score #pr rpg.tmp matches 11.. run return 0",
         "execute as @e[tag=rpg.pbody,distance=..1.6,sort=nearest,limit=1] run return run function rpg:pet/honey_pet",
-        "execute as @e[type=#rpg:tameable,tag=!rpg.ally,tag=!rpg.pet,distance=..1.6,sort=nearest,limit=1] run return run function rpg:pet/try_tame",
+        "execute as @e[tag=rpg.dwild,distance=..3,sort=nearest,limit=1] run return run function rpg:pet/try_tame",
+        "execute as @e[type=#rpg:tameable,tag=!rpg.ally,tag=!rpg.pet,tag=!rpg.dino,distance=..1.6,sort=nearest,limit=1] run return run function rpg:pet/try_tame",
         "execute positioned ^ ^ ^0.5 run function rpg:pet/ray",
     ])
     fn("pet/use_honey", ["execute if entity @s[gamemode=creative] run return 0",
                          "clear @s minecraft:honey_bottle 1", "give @s minecraft:glass_bottle"])
     fn("pet/try_tame", [  # as the mob
         "execute if data entity @s Owner run return run " + tamer("That one already belongs to someone."),
+        "execute if entity @s[tag=rpg.d_trex] run return run " + tamer("A T-Rex is far too wild to tame. Raise one from an egg instead.", "yellow"),
         "execute store result score #h rpg.tmp run data get entity @s Health 100",
         f"execute store result score #m rpg.tmp run attribute @s minecraft:max_health get {TAME_HP_PCT}",
         "execute if score #h rpg.tmp > #m rpg.tmp run return run "
@@ -133,9 +135,10 @@ def build(h):
         "scoreboard players add #pu rpg.const 1",
         "data modify storage rpg:tmp pt set value {lvl:1,xp:0,hp:0f,fainted:0b,at:0,off:0,out:0}",
         "execute store result storage rpg:tmp pt.uid int 1 run scoreboard players get #pu rpg.const",
-        "function rpg:pet/type_of",
         "data modify storage rpg:tmp pt.nbt set from entity @s",
         *[f"data remove storage rpg:tmp pt.nbt.{k}" for k in STRIP],
+        "execute if entity @s[tag=rpg.dino] run function rpg:dino/record_of",
+        "execute unless entity @s[tag=rpg.dino] run function rpg:pet/type_of",
         "execute store result score #b rpg.tmp run attribute @s minecraft:max_health base get 10",
         "execute if score #b rpg.tmp matches ..99 run scoreboard players set #b rpg.tmp 100",
         "execute if score #b rpg.tmp matches 801.. run scoreboard players set #b rpg.tmp 800",
@@ -151,14 +154,16 @@ def build(h):
         "particle minecraft:heart ~ ~1 ~ 0.5 0.5 0.5 0 12",
         "playsound minecraft:entity.player.levelup neutral @a[distance=..16] ~ ~ ~ 0.8 1.6",
         "execute as @a[tag=rpg.tamer,limit=1] run function rpg:pet/tame_msg with storage rpg:tmp pt",
+        "execute on passengers run function rpg:pet/remove_one",
         "function rpg:pet/remove_one",
     ])
     # entity data has no id, so name the type by testing each one
     fn("pet/type_of", [f'execute if entity @s[type=minecraft:{m}] run return run data modify storage rpg:tmp pt merge value '
-                       f'{{type:"minecraft:{m}",name:"{m}"}}' for m in PET_MOBS])
+                       f'{{type:"minecraft:{m}",name:"{m}",tkey:"entity.minecraft.{m}",fb:"",egg:"minecraft:{m}_spawn_egg",bscale:0.6}}'
+                       for m in PET_MOBS])
     fn("pet/tame_msg", ["$tellraw @s " + snbt([
         {"text": "✦ Tamed! ", "color": "gold", "bold": True},
-        {"text": "Your ", "color": "gray", "bold": False}, {"translate": "entity.minecraft.$(name)", "color": "white", "bold": False},
+        {"text": "Your ", "color": "gray", "bold": False}, {"translate": "$(tkey)", "fallback": "$(fb)", "color": "white", "bold": False},
         {"text": " is bound to a Pet Charm: right-click it to summon. Royal Jelly (2 honey bottles + a glistering melon slice) "
                  "revives it if it faints.", "color": "gray", "bold": False}])])
 
@@ -193,6 +198,7 @@ def build(h):
     fn("pet/charm", [  # $(uid), #pu = uid
         "$execute unless data storage rpg:pets all[{uid:$(uid)}] run return run " + say("This charm's bond has faded.", "red"),
         "$data modify storage rpg:tmp pr set from storage rpg:pets all[{uid:$(uid)}]",
+        "execute unless data storage rpg:tmp pr.tkey run function rpg:pet/fix_record with storage rpg:tmp pr",
         "execute if predicate rpg:sneaking run return run function rpg:pet/info",
         "execute if score @s rpg.puid = #pu rpg.tmp run return run function rpg:pet/dismiss",
         "function rpg:pet/summon",
@@ -200,6 +206,7 @@ def build(h):
     fn("pet/resummon", [  # $(uid): after waystone travel
         "$execute unless data storage rpg:pets all[{uid:$(uid)}] run return 0",
         "$data modify storage rpg:tmp pr set from storage rpg:pets all[{uid:$(uid)}]",
+        "execute unless data storage rpg:tmp pr.tkey run function rpg:pet/fix_record with storage rpg:tmp pr",
         "$scoreboard players set #pu rpg.tmp $(uid)",
         "function rpg:pet/summon",
     ])
@@ -229,17 +236,21 @@ def build(h):
         'data modify storage rpg:tmp pr.nbt.Tags set value ["rpg.pbody","rpg.ally","rpg.pnew"]',
         'data modify storage rpg:tmp pr.nbt merge value {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty"}',
         "execute rotated ~ 0 positioned ^ ^ ^1.5 run function rpg:pet/spawn with storage rpg:tmp pr",
+        "execute if data storage rpg:tmp pr.dino at @n[type=minecraft:wolf,tag=rpg.pnew] run function rpg:dino/pet_legs with storage rpg:tmp pr",
         "scoreboard players operation @e[tag=rpg.pnew] rpg.puid = #pu rpg.tmp",
         "scoreboard players operation @e[tag=rpg.pnew] rpg.pser = #pser rpg.const",
         "scoreboard players operation @e[tag=rpg.pnew] rpg.oid = @s rpg.id",
         "data modify entity @n[type=minecraft:wolf,tag=rpg.pnew] Owner set from entity @s UUID",
         "execute as @n[type=minecraft:wolf,tag=rpg.pnew] run function rpg:pet/apply_stats with storage rpg:tmp pr",  # taming resets them
         "ride @n[tag=rpg.pbody,tag=rpg.pnew] mount @n[type=minecraft:wolf,tag=rpg.pnew]",
+        "execute as @e[tag=rpg.dleg,tag=rpg.pnew] run ride @s mount @n[type=minecraft:wolf,tag=rpg.pnew]",
         "execute at @n[type=minecraft:wolf,tag=rpg.pnew] run particle minecraft:poof ~ ~0.6 ~ 0.4 0.4 0.4 0.02 15",
         "playsound minecraft:block.amethyst_block.chime neutral @a[distance=..16] ~ ~ ~ 1 1.4",
         "tag @e[tag=rpg.pnew] remove rpg.pnew",
         "function rpg:pet/summon_msg with storage rpg:tmp pr",
     ])
+    fn("pet/fix_record", ['$data modify storage rpg:tmp pr merge value {tkey:"entity.minecraft.$(name)",fb:"",egg:"minecraft:$(name)_spawn_egg",bscale:0.6}',
+                            "$data modify storage rpg:pets all[{uid:$(uid)}] merge from storage rpg:tmp pr"])
     fn("pet/rest_heal", ["scoreboard players operation #f rpg.tmp = #mh rpg.tmp",
                          "scoreboard players operation #f rpg.tmp *= #el rpg.tmp",
                          f"scoreboard players set #k rpg.tmp {REST_TICKS}",
@@ -248,10 +259,10 @@ def build(h):
     fn("pet/set_out", ["$data modify storage rpg:pets all[{uid:$(uid)}].out set value $(out)"])
     fn("pet/spawn", [
         '$summon minecraft:wolf ~ ~ ~ {Tags:["rpg.pbrain","rpg.ally","rpg.pnew"],Silent:1b,PersistenceRequired:1b,'
-        'DeathLootTable:"minecraft:empty",CustomName:{translate:"entity.minecraft.$(name)"},'
+        'DeathLootTable:"minecraft:empty",CustomName:{translate:"$(tkey)",fallback:"$(fb)"},'
         'active_effects:[{id:"minecraft:invisibility",duration:-1,amplifier:0b,show_particles:0b,show_icon:0b}],'
         'attributes:[{id:"minecraft:max_health",base:$(mhpf)},{id:"minecraft:attack_damage",base:$(dmgf)},'
-        '{id:"minecraft:scale",base:0.6},{id:"minecraft:movement_speed",base:0.35}],Health:$(hpf)f}',
+        '{id:"minecraft:scale",base:$(bscale)},{id:"minecraft:movement_speed",base:0.35}],Health:$(hpf)f}',
         "$summon $(type) ~ ~ ~ $(nbt)",
     ])
     fn("pet/stats", [  # storage rpg:tmp pr -> #mh / #dm (tenths) and pr.mhpf / pr.dmgf
@@ -275,7 +286,7 @@ def build(h):
         "execute store result storage rpg:tmp pr.dmgf float 0.1 run scoreboard players get #dm rpg.tmp",
     ])
     fn("pet/summon_msg", ["$title @s actionbar " + snbt([
-        {"translate": "entity.minecraft.$(name)", "color": "gold"}, {"text": "  Lv $(lvl)", "color": "yellow"},
+        {"translate": "$(tkey)", "fallback": "$(fb)", "color": "gold"}, {"text": "  Lv $(lvl)", "color": "yellow"},
         {"text": "  ♥ ", "color": "red"}, {"text": "$(hpf) / $(mhpf)", "color": "white"}])])
     fn("pet/still_fainted", [
         "scoreboard players operation #at rpg.tmp -= #now rpg.tmp",
@@ -293,7 +304,7 @@ def build(h):
                     "execute store result storage rpg:tmp pr.need int 1 run scoreboard players get #need rpg.tmp",
                     "function rpg:pet/info_show with storage rpg:tmp pr"])
     fn("pet/info_show", ["$tellraw @s " + snbt([
-        {"text": "✦ ", "color": "gold"}, {"translate": "entity.minecraft.$(name)", "color": "gold", "bold": True},
+        {"text": "✦ ", "color": "gold"}, {"translate": "$(tkey)", "fallback": "$(fb)", "color": "gold", "bold": True},
         {"text": "  Level $(lvl)  ·  XP $(xp)/$(need)\n", "color": "yellow", "bold": False},
         {"text": "   Max health $(mhpf)  ·  Damage $(dmgf)", "color": "gray", "bold": False}]),
         "execute if data storage rpg:tmp pr{fainted:1b} run tellraw @s " + snbt({"text": "   Fainted: resting until it recovers.", "color": "red"})])
@@ -325,7 +336,8 @@ def build(h):
     fn("pet/remove_one", ["tp @s ~ -400 ~", "kill @s"])
 
     # ---------------- every tick / every 10 ticks
-    fn("pet/brain_tick", ["execute rotated ~ 0 on passengers run rotate @s facing ^ ^ ^8"])
+    fn("pet/brain_tick", ["execute rotated ~ 0 on passengers run rotate @s facing ^ ^ ^8",
+                          "execute if entity @s[tag=rpg.dino] run function rpg:dino/pet_gait"])
     fn("pet/slow", [
         "execute as @e[tag=rpg.pbody] at @s run function rpg:pet/body_slow",
         "execute as @e[type=minecraft:wolf,tag=rpg.pbrain] at @s run function rpg:pet/brain_slow",
@@ -387,7 +399,7 @@ def build(h):
     fn("pet/apply", ["$attribute @s minecraft:max_health base set $(mhpf)", "$attribute @s minecraft:attack_damage base set $(dmgf)",
                      "$data modify entity @s Health set value $(mhpf)f"])
     fn("pet/levelup_msg", ["$tellraw @s " + snbt([
-        {"text": "✦ Your ", "color": "gold"}, {"translate": "entity.minecraft.$(name)", "color": "gold"},
+        {"text": "✦ Your ", "color": "gold"}, {"translate": "$(tkey)", "fallback": "$(fb)", "color": "gold"},
         {"text": " reached level $(lvl)! ", "color": "gold"},
         {"text": "Max health $(mhpf), damage $(dmgf).", "color": "gray"}]),
         "playsound minecraft:entity.player.levelup neutral @s ~ ~ ~ 0.6 1.8"])

@@ -11,6 +11,7 @@ A data pack and resource pack that turn Minecraft Java into a light RPG. No mods
 - **16 new structures** across the Overworld: class shrines, ruins, a wizard tower, a hunter's lodge, market stalls, bandit camps, graveyards and smaller details.
 - **Waystones** for fast travel, plus a craftable **Home Waystone** and `/trigger home`.
 - **Pets:** tame almost any non-human mob with honey and summon it to fight beside you.
+- **Dinosaurs:** raptors, triceratops, stegosaurus and a T-Rex roam jungles, savannas and badlands. Tame them, or hatch one from a dinosaur egg.
 - **Well Rested** bonus XP after sleeping, and **floating damage numbers** on skill hits.
 - Everything opens from the pause menu: press Esc and click **⚔ RPG Menu**.
 
@@ -354,6 +355,24 @@ Almost any non-human mob can become a pet: animals, spiders, creepers, blazes, g
 - **Travel:** your pet comes with you through waystones and `/trigger home`. If you log off or get far away, it goes back to its charm.
 
 Testing: `/function rpg:admin/give_pet_items` gives 8 honey bottles and 2 Royal Jelly.
+
+## Dinosaurs
+
+Four dinosaurs, built from display-entity models with walking legs:
+
+| Dinosaur | Health | Hits for | Behaviour |
+|---|---|---|---|
+| Raptor | 20 | 5 | Fast, hunts in packs of up to 3, attacks on sight |
+| Triceratops | 60 | 7 | Herds of up to 2, fights back when attacked |
+| Stegosaurus | 50 | 6 | Herds of up to 2, fights back when attacked |
+| **T-Rex** | 150 | 12 | World boss with a boss bar, attacks on sight. Only one near you at a time |
+
+- **Where:** dinosaurs appear 20–40 blocks from players standing in **jungle, savanna or badlands** biomes, at most 4 within 80 blocks of you. They wander off (despawn) when nobody is within 96 blocks.
+- **Taming:** raptors, triceratops and stegosaurus tame exactly like pets: weaken them below 30% health and feed a honey bottle. The T-Rex can't be tamed.
+- **Dinosaur eggs:** raptors sometimes drop their egg (6%), triceratops and stegosaurus more often (8%), and a T-Rex always drops one. Fossilized **random eggs** also turn up in Excavation treasure and in ancient ruins chests. Right-click an egg to hatch it into a Pet Charm. A random egg is usually a raptor, triceratops or stegosaurus, with a 5% chance of a **T-Rex**, the only way to get one as a pet.
+- **As pets:** dinosaur pets work like every other pet (charm, healing, fainting, Royal Jelly, levels), walk with animated legs and are smaller than the wild ones.
+
+Testing: `/function rpg:admin/give_dino_eggs` gives one egg of each kind, and `/function rpg:admin/spawn_dino {sp:"raptor"}` spawns one in front of you (`raptor`, `triceratops`, `stegosaurus`, `trex`).
 
 ## Animations
 

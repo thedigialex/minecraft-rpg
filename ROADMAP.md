@@ -11,6 +11,7 @@ What's done, what might come next, and what's known to be rough. Ideas and bug r
 - 16 generated structures, mage wands.
 - Waystones, Home Waystone, Well Rested, floating damage numbers.
 - Pets, first version: tame with honey, Pet Charms, summon/dismiss, healing, fainting and Royal Jelly, levels 1–20.
+- Dinosaurs, first version: raptor, triceratops, stegosaurus and a T-Rex world boss in jungles, savannas and badlands; tameable, and hatchable from eggs.
 
 ## Future plans (may or may not happen)
 
@@ -34,8 +35,8 @@ A storyline that ties the bosses together: lore books, tablets in ruins and vill
 ### 6. More for pets
 The first version is in (see the README). Next: a special ability per mob family (spiders web enemies, blazes throw fire, bears roar), a Pets page in the RPG menu, renaming, a second pet slot, and utility pets (a fox that finds treasure, a parrot that marks nearby ores).
 
-### 7. Dinosaurs
-Rare "lost world" areas with dinosaurs built from display-entity models (like the Sky Mount): small raptors that hunt in packs, big plant-eating herds, and a T-rex as a world boss. Some could be tamed and ridden, and fossils dug up with Excavation could be revived at a lab station.
+### 7. More dinosaurs
+The first four are in (see the README). Next: **riding** the big ones, more species (pterosaurs, ankylosaurus, brachiosaurus), rare "lost world" structures with nests, and a lab station that revives fossils dug up with Excavation.
 
 ### Other ideas
 - **Discovery XP:** XP and a title card the first time you enter each biome or find each RPG structure.
@@ -55,3 +56,4 @@ Rare "lost world" areas with dinosaurs built from display-entity models (like th
 - Damage numbers only show for class skills, not ordinary sword swings or bow shots.
 - Waystone clicks, the Home Waystone, Well Rested and pets were tested with scripted stand-ins, not yet in a full multiplayer session.
 - A pet is its mob riding an invisible wolf, so it moves like a wolf, and some mobs may not animate their legs while it walks.
+- Dinosaurs were tested with scripted stand-ins only. Their models may sit a little high or low, or clip into the ground on slopes, until they've been looked at in game.

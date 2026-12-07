@@ -619,7 +619,7 @@ LOOT = {
                             item("golden_apple", w=2), item("name_tag", w=3), item("saddle", w=3)], {"type": "minecraft:uniform", "min": 3, "max": 6}),
                       pool([table("lore_arms"), table("lore_seals"), table("lore_golems"), table("lore_stations")], chance=0.6),
                       pool([table(f"seal_{c}_1") for c in ("warrior", "mage", "hunter")], chance=0.08), ELEMENTAL_WAND,
-                      pool([table("tome")], chance=0.12)],
+                      pool([table("tome")], chance=0.12), pool([table("dino_egg_random")], chance=0.25)],
     "camp": [pool([item("bread", 2, 5), item("cooked_beef", 1, 3), item("arrow", 4, 12), item("leather", 1, 4), item("torch", 4, 10),
                    item("emerald", 1, 3, w=4)], {"type": "minecraft:uniform", "min": 2, "max": 4})],
     "wizard_tower": [pool([item("lapis_lazuli", 4, 12), item("experience_bottle", 3, 8), item("ender_pearl", 1, 2, w=5),

@@ -11,6 +11,7 @@ import zipfile
 
 import classes
 import comforts
+import dinos
 import fx
 import hunter
 import kit
@@ -368,6 +369,7 @@ def build():
           "function rpg:kit/load",
           "function rpg:comforts/load",
           "function rpg:pet/load",
+          "function rpg:dino/load",
           "function rpg:spec/load",
           "scoreboard objectives add rpg.hudv dummy",
           "scoreboard objectives add rpg.fxt dummy",
@@ -379,6 +381,7 @@ def build():
     fn("tick", [
         "execute as @e[type=player] at @s run function rpg:player/tick",
         "execute as @e[type=minecraft:wolf,tag=rpg.pbrain] at @s run function rpg:pet/brain_tick",
+        "function rpg:dino/tick",
         "scoreboard players add #timer rpg.tmp 1",
         "execute if score #timer rpg.tmp matches 10.. run function rpg:slow",
         "function rpg:class/fx/tick",
@@ -396,6 +399,7 @@ def build():
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players add #aura2 rpg.tmp 1",
         "execute if score #aura2 rpg.tmp matches 2.. run scoreboard players set #aura2 rpg.tmp 0",
         "function rpg:pet/slow",
+        "function rpg:dino/slow",
         "execute as @e[type=player] at @s run function rpg:player/slow",
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players set #aura rpg.tmp 0",
     ])
@@ -929,6 +933,7 @@ def build():
         "function rpg:kit/uninstall",
         "function rpg:comforts/uninstall",
         "function rpg:pet/uninstall",
+        "function rpg:dino/uninstall",
         "execute as @a run attribute @s minecraft:block_break_speed modifier remove rpg:skill_speed",
         "execute as @a run attribute @s minecraft:luck modifier remove rpg:skill_luck",
         "execute as @a run attribute @s minecraft:attack_damage modifier remove rpg:combat_damage",
@@ -1004,6 +1009,8 @@ def build():
             if hi > 1:
                 e["modifier"] = {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}
             entries.append(e)
+        if name == "excavation":  # fossilized dinosaur eggs
+            entries.append({"type": "minecraft:loot_table", "value": "rpg:items/dino_egg_random", "weight": 3})
         js(f"data/rpg/loot_table/treasure/{name}.json", {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": entries}]})
     write_crop_loot()
     menu_body, menu_rest = write_dialog()
@@ -1024,6 +1031,7 @@ def build():
     fx.build(helpers)
     comforts.build(helpers, SKILLS)
     pets.build(helpers)
+    dinos.build(helpers)
     kit.build(helpers)  # last: collects what the skill modules registered
     fn("admin/give_books", ["loot give @s loot rpg:items/handbook",
                             *[f"loot give @s loot rpg:items/lore_{b}" for b in classes.LORE_BOOKS]])
@@ -1533,6 +1541,7 @@ def apply_art_sheets():
         for n, t in enumerate(minions.GOLEM_STAGE_FILES):
             sheet.crop((n * 64, 0, n * 64 + 64, 64)).save(os.path.join(out_dir, f"{minions.GOLEM_STAGE_FILES[t]}.png"))
     mounts.write_resourcepack(RP)
+    dinos.write_resourcepack(RP)
 
 
 def zip_dir(src, dest):
