@@ -217,6 +217,7 @@ def build(h):
         "execute if data storage rpg:tmp pr{fainted:1b} run function rpg:pet/recover with storage rpg:tmp pr",
         "execute if score @s rpg.puid matches 1.. run function rpg:pet/stow_mine",
         "function rpg:pet/stats",
+        "execute if data storage rpg:tmp pr.stage run function rpg:nurse/prep with storage rpg:tmp pr",
         # health: saved hp, plus resting time since it was dismissed
         "execute store result score #hp rpg.tmp run data get storage rpg:tmp pr.hp 10",
         "execute if score #hp rpg.tmp matches ..0 run scoreboard players operation #hp rpg.tmp = #mh rpg.tmp",
@@ -236,12 +237,15 @@ def build(h):
         'data modify storage rpg:tmp pr.nbt.Tags set value ["rpg.pbody","rpg.ally","rpg.pnew"]',
         'data modify storage rpg:tmp pr.nbt merge value {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty"}',
         "execute rotated ~ 0 positioned ^ ^ ^1.5 run function rpg:pet/spawn with storage rpg:tmp pr",
+        "execute unless data storage rpg:tmp pr.lctx run data modify storage rpg:tmp pr.lctx set value \"pet\"",
         "execute if data storage rpg:tmp pr.dino at @n[type=minecraft:wolf,tag=rpg.pnew] run function rpg:dino/pet_legs with storage rpg:tmp pr",
+        "execute if data storage rpg:tmp pr.stage as @n[type=minecraft:wolf,tag=rpg.pnew] at @s run function rpg:nurse/baby_setup with storage rpg:tmp pr",
         "scoreboard players operation @e[tag=rpg.pnew] rpg.puid = #pu rpg.tmp",
         "scoreboard players operation @e[tag=rpg.pnew] rpg.pser = #pser rpg.const",
         "scoreboard players operation @e[tag=rpg.pnew] rpg.oid = @s rpg.id",
         "data modify entity @n[type=minecraft:wolf,tag=rpg.pnew] Owner set from entity @s UUID",
         "execute as @n[type=minecraft:wolf,tag=rpg.pnew] run function rpg:pet/apply_stats with storage rpg:tmp pr",  # taming resets them
+        "execute if data storage rpg:tmp pr.stage as @n[type=minecraft:wolf,tag=rpg.pnew] run attribute @s minecraft:attack_damage base set 0",
         "ride @n[tag=rpg.pbody,tag=rpg.pnew] mount @n[type=minecraft:wolf,tag=rpg.pnew]",
         "execute as @e[tag=rpg.dleg,tag=rpg.pnew] run ride @s mount @n[type=minecraft:wolf,tag=rpg.pnew]",
         "execute at @n[type=minecraft:wolf,tag=rpg.pnew] run particle minecraft:poof ~ ~0.6 ~ 0.4 0.4 0.4 0.02 15",
@@ -299,7 +303,8 @@ def build(h):
     fn("pet/recover", ["$data modify storage rpg:pets all[{uid:$(uid)}].fainted set value 0b",
                        "$data modify storage rpg:pets all[{uid:$(uid)}].hp set value 0f",
                        "data modify storage rpg:tmp pr.fainted set value 0b", "data modify storage rpg:tmp pr.hp set value 0f"])
-    fn("pet/info", ["function rpg:pet/stats", "execute store result score #need rpg.tmp run data get storage rpg:tmp pr.lvl",
+    fn("pet/info", ["execute if data storage rpg:tmp pr.stage run return run function rpg:nurse/info",
+                    "function rpg:pet/stats", "execute store result score #need rpg.tmp run data get storage rpg:tmp pr.lvl",
                     f"scoreboard players set #k rpg.tmp {XP_PER_LEVEL}", "scoreboard players operation #need rpg.tmp *= #k rpg.tmp",
                     "execute store result storage rpg:tmp pr.need int 1 run scoreboard players get #need rpg.tmp",
                     "function rpg:pet/info_show with storage rpg:tmp pr"])
@@ -329,6 +334,7 @@ def build(h):
                          "$data modify storage rpg:pets all[{uid:$(uid)}].off set value $(now)",
                          "$data modify storage rpg:pets all[{uid:$(uid)}].out set value 0"])
     fn("pet/remove", [  # as the brain: passenger and self, with no death message or drops
+        "execute if entity @s[tag=rpg.pbaby] run function rpg:nurse/unfeed",
         "execute on passengers run function rpg:pet/remove_one",
         "data modify entity @s Owner set value [I;0,0,0,1]",
         "function rpg:pet/remove_one",
@@ -337,7 +343,8 @@ def build(h):
 
     # ---------------- every tick / every 10 ticks
     fn("pet/brain_tick", ["execute rotated ~ 0 on passengers run rotate @s facing ^ ^ ^8",
-                          "execute if entity @s[tag=rpg.dino] run function rpg:dino/pet_gait"])
+                          "execute if entity @s[tag=rpg.dino] run function rpg:dino/pet_gait",
+                          "execute if entity @s[tag=rpg.pbaby] run function rpg:nurse/follow"])
     fn("pet/slow", [
         "execute as @e[tag=rpg.pbody] at @s run function rpg:pet/body_slow",
         "execute as @e[type=minecraft:wolf,tag=rpg.pbrain] at @s run function rpg:pet/brain_slow",
@@ -365,7 +372,7 @@ def build(h):
         "scoreboard players operation #kx rpg.tmp *= #k rpg.tmp",
         "scoreboard players operation #oid rpg.tmp = @s rpg.id",
         "scoreboard players operation #ps rpg.tmp = @s rpg.pser",
-        "execute as @e[type=minecraft:wolf,tag=rpg.pbrain,distance=..64] if score @s rpg.pser = #ps rpg.tmp run function rpg:pet/gain_here",
+        "execute as @e[type=minecraft:wolf,tag=rpg.pbrain,tag=!rpg.pbaby,distance=..64] if score @s rpg.pser = #ps rpg.tmp run function rpg:pet/gain_here",
     ])
     fn("pet/gain_here", ["execute store result storage rpg:tmp ps.uid int 1 run scoreboard players get @s rpg.puid",
                          "function rpg:pet/gain with storage rpg:tmp ps"])

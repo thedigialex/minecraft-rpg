@@ -12,6 +12,7 @@ What's done, what might come next, and what's known to be rough. Ideas and bug r
 - Waystones, Home Waystone, Well Rested, floating damage numbers.
 - Pets, first version: tame with honey, Pet Charms, summon/dismiss, healing, fainting and Royal Jelly, levels 1–20.
 - Dinosaurs, first version: raptor, triceratops, stegosaurus and a T-Rex world boss in jungles, savannas and badlands; tameable, and hatchable from eggs.
+- Nursery: mount and dinosaur eggs, a fuelled Incubator, babies that follow you and grow when fed; the Sky Horn crafted from a goat horn and a class emblem.
 
 ## Future plans (may or may not happen)
 
@@ -56,4 +57,5 @@ The first four are in (see the README). Next: **riding** the big ones, more spec
 - Damage numbers only show for class skills, not ordinary sword swings or bow shots.
 - Waystone clicks, the Home Waystone, Well Rested and pets were tested with scripted stand-ins, not yet in a full multiplayer session.
 - A pet is its mob riding an invisible wolf, so it moves like a wolf, and some mobs may not animate their legs while it walks.
+- The Nursery was tested with scripted stand-ins. Clicking the Incubator and babies, feeding, and the Sky Horn's emblem check haven't been tried by a real player yet.
 - Dinosaurs were tested with scripted stand-ins only. Their models may sit a little high or low, or clip into the ground on slopes, until they've been looked at in game.

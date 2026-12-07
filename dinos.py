@@ -12,7 +12,6 @@ import os
 import shutil
 import sys
 
-from classes import CASTABLE
 from mounts import rsym, sym
 
 PALETTE = {
@@ -207,24 +206,35 @@ def transformation(t, s, angle=0.0):
             f"translation:[{f(t[0])},{f(t[1])},{f(t[2])}],scale:[{f(s)},{f(s)},{f(s)}]}}")
 
 
+# hatchlings (nursery.py): context -> (model size factor, brain size factor)
+GROWING = {"baby": (0.35, 0.45), "juv": (0.65, 0.75)}
+CONTEXTS = ("wild", "pet", *GROWING)
+
+
+def model_scale(sp, ctx):
+    return SPECIES[sp]["scale"] * (GROWING[ctx][0] if ctx in GROWING else 1)
+
+
 def attach(sp, ctx):
     d = SPECIES[sp]
     if ctx == "pet":
         return ATTACH["wolf"] * d["pet_scale"]
+    if ctx in GROWING:
+        return ATTACH["wolf"] * d["pet_scale"] * GROWING[ctx][1]
     mob, scale = d["brain"]
     return ATTACH[mob] * scale
 
 
 def leg_pose(sp, ctx, i, angle):
     d = SPECIES[sp]
-    k = d["scale"] / 16
+    s = model_scale(sp, ctx)
+    k = s / 16
     (hx, hy, hz), _, _ = d["legs"][i]
-    return transformation((hx * k, hy * k - attach(sp, ctx), hz * k), d["scale"], angle)
+    return transformation((hx * k, hy * k - attach(sp, ctx), hz * k), s, angle)
 
 
 def part_nbt(sp, ctx, part, tags):
-    d = SPECIES[sp]
-    tr = transformation((0, -attach(sp, ctx), 0), d["scale"]) if part == "body" else leg_pose(sp, ctx, int(part[3:]), 0)
+    tr = transformation((0, -attach(sp, ctx), 0), model_scale(sp, ctx)) if part == "body" else leg_pose(sp, ctx, int(part[3:]), 0)
     tag_list = ",".join(f'"{t}"' for t in tags)
     model = f"rpg:dino_{sp}_{part}"
     return (f'{{Tags:[{tag_list}],teleport_duration:2,view_range:3f,item_display:"none",'
@@ -464,11 +474,11 @@ def build(h):
 
     def egg_components(sp):
         name = SPECIES[sp]["name"] + " Egg" if sp != "random" else "Fossilized Egg"
-        lore = ("Right-click to hatch a baby " + SPECIES[sp]["name"] + ".") if sp != "random" else \
-            "Something stirs inside. Right-click to hatch it."
-        return {"minecraft:item_model": "minecraft:sniffer_egg", "minecraft:item_name": {"text": name, "color": "green"},
+        lore = "Hatch it in a warm Incubator." if sp != "random" else "Something stirs inside. Hatch it in a warm Incubator."
+        return {"minecraft:item_model": f"rpg:egg_{sp}" if sp != "random" else "rpg:egg_fossil",
+                "minecraft:item_name": {"text": name, "color": "green"},
                 "minecraft:custom_data": {"rpg_egg": True, "rpg_degg": sp}, "minecraft:max_stack_size": 16,
-                "minecraft:lore": [{"text": lore, "color": "gray", "italic": False}], **CASTABLE}
+                "minecraft:lore": [{"text": lore, "color": "gray", "italic": False}]}
     for sp in [*SPECIES, "random"]:
         js(f"data/rpg/loot_table/items/dino_egg_{sp}.json", {"type": "minecraft:command", "pools": [{"rolls": 1, "entries": [
             {"type": "minecraft:item", "name": "minecraft:paper",
@@ -506,10 +516,12 @@ def build(h):
         lines += ["execute as @e[type=minecraft:item_display,tag=rpg.dnewp] run ride @s mount @n[tag=rpg.dnew]",
                   "tag @e[tag=rpg.dnewp] remove rpg.dnewp", "tag @e[tag=rpg.dnew] remove rpg.dnew"]
         fn(f"dino/spawn_one/{sp}", lines)
-        fn(f"dino/legs/pet_{sp}", [
-            *["summon minecraft:item_display ~ ~ ~ " + part_nbt(sp, "pet", f"leg{i}", ["rpg.dpart", "rpg.dleg", f"rpg.dl{i}", "rpg.ally", "rpg.pnew"])
-              for i in range(len(d["legs"]))],
-            "tag @n[type=minecraft:wolf,tag=rpg.pnew] add rpg.dino", f"tag @n[type=minecraft:wolf,tag=rpg.pnew] add rpg.dp_{sp}"])
+        for ctx in ("pet", *GROWING):
+            fn(f"dino/legs/{ctx}_{sp}", [
+                *["summon minecraft:item_display ~ ~ ~ " + part_nbt(sp, ctx, f"leg{i}", ["rpg.dpart", "rpg.dleg", f"rpg.dl{i}", "rpg.ally", "rpg.pnew"])
+                  for i in range(len(d["legs"]))],
+                "tag @n[type=minecraft:wolf,tag=rpg.pnew] add rpg.dino", f"tag @n[type=minecraft:wolf,tag=rpg.pnew] add rpg.dp_{sp}",
+                *([f"tag @n[type=minecraft:wolf,tag=rpg.pnew] add rpg.d{ctx}"] if ctx in GROWING else [])])
         # the record a tamed or hatched one gets (merged into storage rpg:tmp pt)
         rec = {"type": "minecraft:item_display", "name": sp, "dino": sp, "tkey": f"rpg.dino.{sp}", "fb": d["name"],
                "egg": f"rpg:dino_{sp}_icon", "bscale": d["pet_scale"], "bhp": min(d["hp"] * 10, 1000), "bdmg": d["dmg"] * 10}
@@ -518,7 +530,7 @@ def build(h):
             f"data modify storage rpg:tmp pt.nbt set value {part_nbt(sp, 'pet', 'body', [])}",
         ])
         # gait: two poses swing opposite pairs of legs, rest when standing still
-        for ctx in ("wild", "pet"):
+        for ctx in CONTEXTS:
             for ph in (0, 1, 2):
                 pose = []
                 for i, (_, _, group) in enumerate(d["legs"]):
@@ -544,10 +556,13 @@ def build(h):
     step_b = []
     for sp in SPECIES:
         step_b.append(f"execute if entity @s[tag=rpg.dwild,tag=rpg.d_{sp}] run function rpg:dino/pose/wild_{sp}_2")
-        step_b.append(f"execute if entity @s[tag=rpg.ally,tag=rpg.dp_{sp}] run function rpg:dino/pose/pet_{sp}_2")
+        step_b.append(f"execute if entity @s[tag=rpg.ally,tag=rpg.dp_{sp},tag=!rpg.dbaby,tag=!rpg.djuv] run function rpg:dino/pose/pet_{sp}_2")
+        step_b += [f"execute if entity @s[tag=rpg.dp_{sp},tag=rpg.d{ctx}] run function rpg:dino/pose/{ctx}_{sp}_2" for ctx in GROWING]
     fn("dino/step_b", [*step_b, "scoreboard players set @s rpg.dph 2"])
-    fn("dino/pet_gait", [f"execute if entity @s[tag=rpg.dp_{sp}] run return run function rpg:dino/gait/pet_{sp}" for sp in SPECIES])
-    fn("dino/pet_legs", ["$function rpg:dino/legs/pet_$(dino)"])
+    fn("dino/pet_gait", [*[f"execute if entity @s[tag=rpg.dp_{sp},tag=rpg.d{ctx}] run return run function rpg:dino/gait/{ctx}_{sp}"
+                           for sp in SPECIES for ctx in GROWING],
+                         *[f"execute if entity @s[tag=rpg.dp_{sp}] run return run function rpg:dino/gait/pet_{sp}" for sp in SPECIES]])
+    fn("dino/pet_legs", ["$function rpg:dino/legs/$(lctx)_$(dino)"])
     fn("dino/record_of", [f"execute if entity @s[tag=rpg.d_{sp}] run return run function rpg:dino/record/{sp}" for sp in SPECIES])
 
     # ---- every tick: wild brains
@@ -619,43 +634,12 @@ def build(h):
     js("data/rpg/predicate/dino_pack.json", {"type": "minecraft:random_chance", "chance": 0.6})
     fn("admin/spawn_dino", ["$execute positioned ^ ^ ^6 positioned over motion_blocking_no_leaves run function rpg:dino/spawn_one/$(sp)"])
 
-    # ---- eggs: right-click to hatch a pet
-    js("data/rpg/advancement/dino/egg.json", {
-        "criteria": {"use": {"trigger": "minecraft:using_item", "conditions": {
-            "item": {"predicates": {"minecraft:custom_data": "{rpg_egg:1b}"}}}}},
-        "rewards": {"function": "rpg:dino/egg_use"}})
+    # ---- eggs hatch in an Incubator (nursery.py); a fossilized one rolls its species when it goes in
     hatch_roll, acc = [], 0
     for sp, w in EGG_ROLL:
         acc += w
         hatch_roll.append(f'execute if score #r rpg.tmp matches ..{acc} run return run data modify storage rpg:tmp de.sp set value "{sp}"')
     fn("dino/roll_egg", ["execute store result score #r rpg.tmp run random value 1..100", *hatch_roll])
-    egg_path = 'components."minecraft:custom_data".rpg_degg'
-    fn("dino/egg_use", [
-        "advancement revoke @s only rpg:dino/egg",
-        "execute if score @s rpg.tuse matches 1.. run return run scoreboard players set @s rpg.tuse 3",
-        "scoreboard players set @s rpg.tuse 3",
-        f"execute if items entity @s weapon.mainhand *[minecraft:custom_data~{{rpg_egg:1b}}] run data modify storage rpg:tmp de.sp set from entity @s SelectedItem.{egg_path}",
-        f"execute unless items entity @s weapon.mainhand *[minecraft:custom_data~{{rpg_egg:1b}}] run data modify storage rpg:tmp de.sp set from entity @s equipment.offhand.{egg_path}",
-        'execute if data storage rpg:tmp de{sp:"random"} run function rpg:dino/roll_egg',
-        "execute unless entity @s[gamemode=creative] run clear @s *[minecraft:custom_data~{rpg_egg:1b}] 1",
-        "function rpg:dino/hatch with storage rpg:tmp de",
-    ])
-    fn("dino/hatch", [  # as the player, $(sp)
-        "data modify storage rpg:tmp pt set value {lvl:1,xp:0,hp:0f,fainted:0b,at:0,off:0,out:0}",
-        "scoreboard players add #pu rpg.const 1",
-        "execute store result storage rpg:tmp pt.uid int 1 run scoreboard players get #pu rpg.const",
-        "$function rpg:dino/record/$(sp)",
-        "data modify storage rpg:pets all append from storage rpg:tmp pt",
-        "function rpg:pet/give_charm with storage rpg:tmp pt",
-        "recipe give @s rpg:royal_jelly",
-        "particle minecraft:item{item:\"minecraft:sniffer_egg\"} ~ ~1.2 ~ 0.3 0.3 0.3 0.1 20",
-        "playsound minecraft:block.sniffer_egg.hatch player @a[distance=..16] ~ ~ ~ 1 1",
-        "function rpg:dino/hatch_msg with storage rpg:tmp pt",
-    ])
-    fn("dino/hatch_msg", ["$tellraw @s " + snbt([
-        {"text": "✦ It hatched! ", "color": "green", "bold": True},
-        {"text": "A baby ", "color": "gray", "bold": False}, {"text": "$(fb)", "color": "white", "bold": False},
-        {"text": " is bound to a Pet Charm: right-click the charm to summon it.", "color": "gray", "bold": False}])])
 
 
 if __name__ == "__main__":

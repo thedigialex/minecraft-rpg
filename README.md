@@ -11,7 +11,8 @@ A data pack and resource pack that turn Minecraft Java into a light RPG. No mods
 - **16 new structures** across the Overworld: class shrines, ruins, a wizard tower, a hunter's lodge, market stalls, bandit camps, graveyards and smaller details.
 - **Waystones** for fast travel, plus a craftable **Home Waystone** and `/trigger home`.
 - **Pets:** tame almost any non-human mob with honey and summon it to fight beside you.
-- **Dinosaurs:** raptors, triceratops, stegosaurus and a T-Rex roam jungles, savannas and badlands. Tame them, or hatch one from a dinosaur egg.
+- **Dinosaurs:** raptors, triceratops, stegosaurus and a T-Rex roam jungles, savannas and badlands. Tame them, or hatch one from an egg and raise it.
+- **Nursery:** find griffin, drake, hawk and dinosaur eggs, keep them warm in a fuelled Incubator, then feed the baby until it grows up.
 - **Well Rested** bonus XP after sleeping, and **floating damage numbers** on skill hits.
 - Everything opens from the pause menu: press Esc and click **⚔ RPG Menu**.
 
@@ -96,7 +97,7 @@ Using a **different** emblem switches class. You lose your class, job and class 
 - **Warrior and Mage:** right-click with the class weapon to cast the selected skill.
 - **Hunter:** shoot normally. The selected skill powers up that shot. Hunters also have **permanent Speed I** at every job.
 - **Hunter's Evasive Roll:** select it and start drawing your bow to dash backwards.
-- **Sky Whistle** (every class, given at class Lv 30, 5s cooldown, no mana): right-click it to summon a flying creature and climb on: a **griffin** (Warrior), an **arcane drake** (Mage) or a **great hawk** (Hunter), with flapping wings. It flies twice as fast as a normal happy ghast. It stays while you ride it or stand within 8 blocks of it. Once you're farther away it leaves after 60 seconds, and you get Slow Falling for 15 seconds in case you're high up. Blow the whistle again while it's out to send it away. Lost it? `/function rpg:admin/give_class_items` has one, and anyone who reached Lv 30 before this update got one automatically.
+- **Sky Horn** (5s cooldown, no mana): right-click it to summon a flying mount you've raised and climb on: a **griffin**, an **arcane drake** or a **great hawk**, with flapping wings. Craft it from a **goat horn and any class emblem**, and raise the mount from an egg in the [Nursery](#nursery). Any class can ride any of them; if you've raised more than one, sneak + right-click to choose which one comes. It flies twice as fast as a normal happy ghast. It stays while you ride it or stand within 8 blocks of it. Once you're farther away it leaves after 60 seconds, and you get Slow Falling for 15 seconds in case you're high up. Blow the horn again while it's out to send it away. Old Sky Whistles still work as horns, and anyone who had reached class Lv 30 before this update keeps their class's mount.
 - **Charge and Blink grow with class level:** range goes from 6 to 12 blocks (Charge) and 12 to 24 blocks (Blink), and their cooldown drops to half at class Lv 30.
 - **F (swap hands)** with your class weapon cycles through your 3 equipped skills.
 - **Skills cost a little hunger** as well as mana: about ¼ of a hunger point for a 10-mana skill, up to about 1½ points for Meteor (60 mana).
@@ -112,7 +113,7 @@ Testing commands:
 /function rpg:admin/full_mana
 /function rpg:admin/give_class_items
 ```
-`set_path` picks a path without a seal: tier 1 or 2, path 1–3 in the order the path menu lists them. `max_ranks` puts every skill and buff you have at rank 5. `give_class_items` gives every emblem, seal and starter weapon, the Sky Whistle and a Tome of Forgetting, plus the Handbook and all 4 recipe books. `/function rpg:admin/give_books` gives just the books. (Data packs can't add items to the creative inventory, so this is the way to review them.)
+`set_path` picks a path without a seal: tier 1 or 2, path 1–3 in the order the path menu lists them. `max_ranks` puts every skill and buff you have at rank 5. `give_class_items` gives every emblem, seal and starter weapon, the Sky Horn and a Tome of Forgetting, plus the Handbook and all 4 recipe books. `/function rpg:admin/give_books` gives just the books. (Data packs can't add items to the creative inventory, so this is the way to review them.)
 
 ### Mage wands
 
@@ -369,10 +370,23 @@ Four dinosaurs, built from display-entity models with walking legs:
 
 - **Where:** dinosaurs appear 20–40 blocks from players standing in **jungle, savanna or badlands** biomes, at most 4 within 80 blocks of you. They wander off (despawn) when nobody is within 96 blocks.
 - **Taming:** raptors, triceratops and stegosaurus tame exactly like pets: weaken them below 30% health and feed a honey bottle. The T-Rex can't be tamed.
-- **Dinosaur eggs:** raptors sometimes drop their egg (6%), triceratops and stegosaurus more often (8%), and a T-Rex always drops one. Fossilized **random eggs** also turn up in Excavation treasure and in ancient ruins chests. Right-click an egg to hatch it into a Pet Charm. A random egg is usually a raptor, triceratops or stegosaurus, with a 5% chance of a **T-Rex**, the only way to get one as a pet.
+- **Dinosaur eggs:** raptors sometimes drop their egg (6%), triceratops and stegosaurus more often (8%), and a T-Rex always drops one. Fossilized **random eggs** also turn up in Excavation treasure and in ancient ruins chests. Hatch them in an Incubator (see [Nursery](#nursery)). A random egg is usually a raptor, triceratops or stegosaurus, with a 5% chance of a **T-Rex**, the only way to get one as a pet.
 - **As pets:** dinosaur pets work like every other pet (charm, healing, fainting, Royal Jelly, levels), walk with animated legs and are smaller than the wild ones.
 
-Testing: `/function rpg:admin/give_dino_eggs` gives one egg of each kind, and `/function rpg:admin/spawn_dino {sp:"raptor"}` spawns one in front of you (`raptor`, `triceratops`, `stegosaurus`, `trex`).
+Testing: `/function rpg:admin/give_dino_eggs` gives one egg of each kind (hatch them in the [Nursery](#nursery)), and `/function rpg:admin/spawn_dino {sp:"raptor"}` spawns one in front of you (`raptor`, `triceratops`, `stegosaurus`, `trex`).
+
+## Nursery
+
+Flying mounts and dinosaurs both start as eggs. Keep the egg warm until it hatches, then feed the baby until it grows up.
+
+- **Eggs:** griffin eggs turn up in warrior shrines, bandit camps, pillager outposts and woodland mansions; drake eggs in mage shrines, wizard towers, bastions, end cities and Nether fortresses; hawk eggs in hunter shrines, camps, jungle temples and fletcher houses. Ancient ruins can hold any of them. Dinosaur eggs come from dinosaurs, Excavation and ancient ruins (see [Dinosaurs](#dinosaurs)). You can't tell which dinosaur a fossilized egg holds until it's in the Incubator.
+- **Incubator:** crafted from 3 glass (top), copper ingot, campfire, copper ingot (middle) and 3 hay blocks (bottom). You learn the recipe the first time you pick up an egg. Place it like a block. Right-click it with an egg to put the egg in, and with fuel to warm it. Right-click with anything else to see how it's doing, and sneak + right-click with an empty hand to pick it up (the egg comes with it). The label above it shows the egg, its progress, whether it's warm and how long the fuel lasts.
+- **Fuel:** coal or charcoal (1 minute), dried kelp block (2 minutes), blaze rod (2½ minutes) or coal block (10 minutes). It holds up to 20 minutes of heat. An egg needs **10 minutes of warmth** to hatch. A cold egg doesn't spoil; it just stops until you add more fuel.
+- **Hatching:** the egg pops out as a Pet Charm ("Baby Griffin" and so on). It belongs to whoever put the egg in. Summon it with the charm like any pet.
+- **Babies:** a baby follows you around and can't fight or be hurt. Right-click it with food to feed it: **meat** for raptors, T-Rexes and all three mounts (raw or cooked beef, pork, mutton, chicken, rabbit, cod or salmon), **plants** for triceratops and stegosaurus (wheat, carrots, potatoes, beetroot, apples, melon slices, sweet or glow berries, hay blocks). Right-click with anything else to see how full it is and how close it is to growing. A full baby grows while it's out; a hungry one stops growing and tells you it's hungry.
+- **Growing up:** after about **15 minutes** of being fed it becomes a juvenile (bigger), and after about **35 minutes** in all it's grown. A grown dinosaur becomes a normal dinosaur pet. A grown mount flies off to wait for your [Sky Horn](#classes-phase-2): the charm goes away and the horn can call it from then on.
+
+Testing: `/function rpg:admin/give_nursery` gives an Incubator, one egg of each kind, coal, beef, wheat and a Sky Horn. `/function rpg:admin/hatch_now` makes the nearest egg hatch in a few seconds, and `/function rpg:admin/grow_now` moves your baby to the next stage.
 
 ### Editing the dinosaur models in Blockbench
 

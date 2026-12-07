@@ -12,6 +12,7 @@ import zipfile
 import classes
 import comforts
 import dinos
+import nursery
 import fx
 import hunter
 import kit
@@ -370,6 +371,7 @@ def build():
           "function rpg:comforts/load",
           "function rpg:pet/load",
           "function rpg:dino/load",
+          "function rpg:nurse/load",
           "function rpg:spec/load",
           "scoreboard objectives add rpg.hudv dummy",
           "scoreboard objectives add rpg.fxt dummy",
@@ -382,6 +384,7 @@ def build():
         "execute as @e[type=player] at @s run function rpg:player/tick",
         "execute as @e[type=minecraft:wolf,tag=rpg.pbrain] at @s run function rpg:pet/brain_tick",
         "function rpg:dino/tick",
+        "function rpg:nurse/tick",
         "scoreboard players add #timer rpg.tmp 1",
         "execute if score #timer rpg.tmp matches 10.. run function rpg:slow",
         "function rpg:class/fx/tick",
@@ -400,6 +403,7 @@ def build():
         "execute if score #aura2 rpg.tmp matches 2.. run scoreboard players set #aura2 rpg.tmp 0",
         "function rpg:pet/slow",
         "function rpg:dino/slow",
+        "function rpg:nurse/slow",
         "execute as @e[type=player] at @s run function rpg:player/slow",
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players set #aura rpg.tmp 0",
     ])
@@ -432,6 +436,7 @@ def build():
         "execute if score @s rpg.class matches 1.. run function rpg:class/gain",
         "execute if score @s rpg.ctrig matches 1.. run function rpg:class/trigger",
         "function rpg:comforts/tick",
+        "execute if score @s rpg.hcraft matches 1.. run function rpg:nurse/horn_check",
         "execute if score @s rpg.class matches 1.. run function rpg:class/tick",
         *[f"execute if score #c.{s} rpg.tmp matches 1.. run function rpg:skills/{s}/event"
           for s in ("mining", "woodcutting", "excavation", "farming")],
@@ -464,6 +469,7 @@ def build():
         "function rpg:lore/check",
         "execute if score @s rpg.class matches 1.. run function rpg:class/slow",
         "function rpg:comforts/slow",
+        "function rpg:nurse/player_slow",
         "execute if score @s rpg.puid matches 1.. run function rpg:pet/player_check",
         "execute if score @s rpg.sw_cd matches 1.. run scoreboard players remove @s rpg.sw_cd 10",
         "execute if score @s rpg.mining.lvl matches 5.. if items entity @s weapon.mainhand minecraft:wooden_pickaxe[!minecraft:custom_data~{rpg_tierup:1b}] run item modify entity @s weapon.mainhand rpg:tierup_wood",
@@ -934,6 +940,7 @@ def build():
         "function rpg:comforts/uninstall",
         "function rpg:pet/uninstall",
         "function rpg:dino/uninstall",
+        "function rpg:nurse/uninstall",
         "execute as @a run attribute @s minecraft:block_break_speed modifier remove rpg:skill_speed",
         "execute as @a run attribute @s minecraft:luck modifier remove rpg:skill_luck",
         "execute as @a run attribute @s minecraft:attack_damage modifier remove rpg:combat_damage",
@@ -1026,6 +1033,7 @@ def build():
     hunter.build(helpers)
     specs.build(helpers)
     minions.build(helpers)
+    nursery.build(helpers)
     lore.build(helpers)
     structures.build(helpers)
     fx.build(helpers)
@@ -1542,6 +1550,7 @@ def apply_art_sheets():
             sheet.crop((n * 64, 0, n * 64 + 64, 64)).save(os.path.join(out_dir, f"{minions.GOLEM_STAGE_FILES[t]}.png"))
     mounts.write_resourcepack(RP)
     dinos.write_resourcepack(RP)
+    nursery.write_resourcepack(RP)
 
 
 def zip_dir(src, dest):

@@ -3,9 +3,8 @@
 Codes name a skill or buff by its place, not its id: base skills 1-3, Path I skills 11-14 and buffs 15-16,
 Path II skills 21-24 and buffs 25-26. What a code means depends on the player's class and chosen paths.
 """
-from classes import (BUFF_CODES, CASTABLE, CLASSES, JOB_LEVELS, MAX_RANK, MOUNT_HARNESS, RANK_CODES, SKILLS_PER_PATH,
+from classes import (BUFF_CODES, CASTABLE, CLASSES, JOB_LEVELS, MAX_RANK, RANK_CODES, SKILLS_PER_PATH,
                      TOKEN_BASE, book_hint, buff_where, seal_name, skill_codes)
-import mounts
 
 POINT_RANGES = {0: (2, 9), 1: (10, 29), 2: (30, 50)}   # class levels whose level-up gives that tier a point
 RANK_POWER, RANK_CD, RANK_RANGE = 15, 6, 25           # % per rank above 1: power, cooldown cut, dash range
@@ -60,9 +59,13 @@ def build(h):
                 "minecraft:custom_data": dict(custom, rpg_token=True), "minecraft:enchantment_glint_override": True,
                 "minecraft:max_stack_size": stack,
                 "minecraft:lore": [{"text": l, "color": "gray", "italic": False} for l in lore], **token_use}
-    whistle = item({"rpg_whistle": True}, "Sky Whistle", "aqua", "minecraft:goat_horn",
-                   ["Right-click to call your Sky Mount.", "Right-click again to send it away.",
-                    f"Answers from class level {WHISTLE_LEVEL}."], 1)
+    whistle = item({"rpg_whistle": True}, "Sky Horn", "aqua", "minecraft:goat_horn",
+                   ["Right-click: call your Sky Mount, or send it away.", "Sneak + right-click: choose which mount it calls.",
+                    "Raise a griffin, drake or hawk from an egg first."], 1)
+    js("data/rpg/recipe/sky_horn.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
+                                         "ingredients": ["minecraft:goat_horn", TOKEN_BASE],
+                                         "result": {"id": TOKEN_BASE, "components": whistle}})
+    h["recipes"].append("rpg:sky_horn")
     tome = item({"rpg_tome": True}, "Tome of Forgetting", "dark_purple", "minecraft:enchanted_book",
                 ["Right-click twice to forget your paths,", "skill points and specializations.", "Your levels are kept."], 16)
     for name, comps in (("sky_whistle", whistle), ("tome", tome)):
@@ -312,16 +315,8 @@ def build(h):
         'tellraw @s {"text":"[RPG] You forget your training. Your skill points are back to spend.","color":"dark_purple"}',
         "function rpg:talent/show_pending",
     ])
-    whistle_lines = [
-        'execute if score @s rpg.class matches 0 run return run function rpg:class/msg {text:"Only a class hero can call a mount",color:"gray"}',
-        f'execute unless score @s rpg.clvl matches {WHISTLE_LEVEL}.. run return run function rpg:class/msg {{text:"The whistle answers at class level {WHISTLE_LEVEL}",color:"gray"}}',
-        'execute if score @s rpg.cdw matches 1.. run return run function rpg:class/msg {text:"Your mount needs a moment",color:"gray"}',
-        f"scoreboard players set @s rpg.cdw {WHISTLE_CD}",
-    ]
-    for cname, c in CLASSES.items():
-        whistle_lines.append(f"execute if score @s rpg.class matches {c['id']} run return run function rpg:class/mount/summon "
-                             f'{{harness:"{MOUNT_HARNESS[cname]}",creature:"{mounts.CLASS_CREATURE[cname]}"}}')
-    fn("class/whistle", whistle_lines)
+    # the Sky Horn (old Sky Whistles too) calls a mount you raised: nursery.py
+    fn("class/whistle", ["function rpg:nurse/horn"])
 
     # ---------------- per tick / slow / level up
     fn("talent/tick", [
@@ -338,8 +333,6 @@ def build(h):
                            + ", ".join(p["name"] for p in c["paths"][t]) + ".", "color": "yellow",
                    "hover_event": {"action": "show_text", "value": book_hint("seals")}}])
           for t, lv in JOB_LEVELS.items() for cname, c in CLASSES.items()],
-        f"execute if score @s rpg.clvl matches {WHISTLE_LEVEL} run loot give @s loot rpg:items/sky_whistle",
-        f'execute if score @s rpg.clvl matches {WHISTLE_LEVEL} run tellraw @s {{"text":"✦ You earned a Sky Whistle: right-click it to call your flying mount.","color":"aqua"}}',
     ])
 
     # ---------------- casting: loadout -> skill
