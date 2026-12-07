@@ -14,6 +14,7 @@ import comforts
 import dinos
 import nursery
 import fx
+import great
 import hunter
 import kit
 import lore
@@ -372,6 +373,7 @@ def build():
           "function rpg:pet/load",
           "function rpg:dino/load",
           "function rpg:nurse/load",
+          "function rpg:boss/load",
           "function rpg:spec/load",
           "scoreboard objectives add rpg.hudv dummy",
           "scoreboard objectives add rpg.fxt dummy",
@@ -385,6 +387,7 @@ def build():
         "execute as @e[type=minecraft:wolf,tag=rpg.pbrain] at @s run function rpg:pet/brain_tick",
         "function rpg:dino/tick",
         "function rpg:nurse/tick",
+        "function rpg:boss/tick_all",
         "scoreboard players add #timer rpg.tmp 1",
         "execute if score #timer rpg.tmp matches 10.. run function rpg:slow",
         "function rpg:class/fx/tick",
@@ -404,6 +407,7 @@ def build():
         "function rpg:pet/slow",
         "function rpg:dino/slow",
         "function rpg:nurse/slow",
+        "function rpg:boss/slow",
         "execute as @e[type=player] at @s run function rpg:player/slow",
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players set #aura rpg.tmp 0",
     ])
@@ -941,6 +945,7 @@ def build():
         "function rpg:pet/uninstall",
         "function rpg:dino/uninstall",
         "function rpg:nurse/uninstall",
+        "function rpg:boss/uninstall",
         "execute as @a run attribute @s minecraft:block_break_speed modifier remove rpg:skill_speed",
         "execute as @a run attribute @s minecraft:luck modifier remove rpg:skill_luck",
         "execute as @a run attribute @s minecraft:attack_damage modifier remove rpg:combat_damage",
@@ -1035,7 +1040,9 @@ def build():
     minions.build(helpers)
     nursery.build(helpers)
     lore.build(helpers)
+    great.register(structures)
     structures.build(helpers)
+    great.build(helpers)
     fx.build(helpers)
     comforts.build(helpers, SKILLS)
     pets.build(helpers)

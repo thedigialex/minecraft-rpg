@@ -571,6 +571,7 @@ STRUCTURES = {
     "well": (well, 2, "dressing", "open", -1, "beard_thin"),
     "waystone": (waystone, 3, "dressing", "land", -1, "none"),
 }
+PROCESSORS = {"ancient_ruins": "rpg:ruin_decay"}  # name -> processor list
 # group -> (spacing, separation in chunks, salt); about one RPG structure every ~300 blocks, dressing every ~150
 GROUPS = {"landmarks": (34, 12, 70114513), "camps": (32, 11, 70114527), "danger": (30, 10, 70114539),
           "dressing": (10, 4, 70114541)}
@@ -687,7 +688,7 @@ def build(h):
                 f.write(t.nbt(valid))
             elements.append({"weight": 1, "element": {
                 "element_type": "minecraft:single_pool_element", "location": f"rpg:{name}/{v}",
-                "processors": "rpg:ruin_decay" if name == "ancient_ruins" else {"processors": []}, "projection": "rigid"}})
+                "processors": PROCESSORS.get(name, {"processors": []}), "projection": "rigid"}})
         js(f"data/rpg/worldgen/template_pool/{name}.json", {"elements": elements, "fallback": "minecraft:empty"})
         spawns = {}
         if name in DANGER_MONSTERS:
@@ -701,7 +702,7 @@ def build(h):
 
     for group, (spacing, sep, salt) in GROUPS.items():
         placement = {"type": "minecraft:random_spread", "salt": salt, "separation": sep, "spacing": spacing}
-        if group in ("camps", "landmarks"):
+        if group in ("camps", "landmarks", "great"):
             placement["exclusion_zone"] = {"chunk_count": 4, "other_set": "minecraft:villages"}
         js(f"data/rpg/worldgen/structure_set/{group}.json", {
             "placement": placement,

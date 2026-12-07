@@ -12,6 +12,7 @@ A data pack and resource pack that turn Minecraft Java into a light RPG. No mods
 - **Waystones** for fast travel, plus a craftable **Home Waystone** and `/trigger home`.
 - **Pets:** tame almost any non-human mob with honey and summon it to fight beside you.
 - **Dinosaurs:** raptors, triceratops, stegosaurus and a T-Rex roam jungles, savannas and badlands. Tame them, or hatch one from an egg and raise it.
+- **Great structures:** a ruined castle, an underground crypt, an arcane academy and a bandit fortress, each with a named mini-boss.
 - **Nursery:** find griffin, drake, hawk and dinosaur eggs, keep them warm in a fuelled Incubator, then feed the baby until it grows up.
 - **Well Rested** bonus XP after sleeping, and **floating damage numbers** on skill hits.
 - Everything opens from the pause menu: press Esc and click **⚔ RPG Menu**.
@@ -329,6 +330,27 @@ Testing commands:
 /place structure rpg:bandit_camp ~ ~ ~
 ```
 The names are `warrior_shrine`, `mage_shrine`, `hunter_shrine`, `ancient_ruins`, `hunters_lodge`, `wizard_tower`, `merchant_stalls`, `homestead`, `bandit_camp`, `graveyard`, `monster_den`, `fallen_log`, `standing_stones`, `rest_spot`, `well` and `waystone`.
+
+### Great structures
+
+Four big places, rarer than the others (about one every 600 blocks), each in its own biomes and guarded by a **named mini-boss**. The boss wakes when you get close: a boss bar shows its health to everyone within 40 blocks, and at half health it enters a second, angrier phase.
+
+| Structure | Where | What's there | Boss |
+|---|---|---|---|
+| **Ruined Castle** (35×35) | plains, meadows, forests, windswept hills, snowy plains | Curtain walls with a wall walk, four round towers with skeleton archers, a gatehouse, a courtyard with a well and smithy, and a three-floor keep: throne room, barracks, and a treasury behind bars. | **The Hollow King** (wither skeleton): calls skeleton guards; at half health he gains Strength and Speed. Drops the **Hollow King's Blade**, maybe the **Hollow Crown**. |
+| **Crypt** (31×31, 11 blocks underground) | dark forests, pale gardens, swamps, taiga, plains | A mausoleum with a spiral stair down to an entry hall, an ossuary, a tomb hall, a library of the dead (each with a spawner) and the lich's sanctum with the vault. | **Morvath the Lich** (stray): raises zombies and chills everyone nearby (Slowness, Darkness); at half health he drains life from close players to heal himself. Drops the **Lich's Phylactery** (a totem), maybe **Gravecaller**. |
+| **Arcane Academy** (33×29) | forests, birch and flower forests, cherry groves, meadows | A library hall on a stone terrace, an observatory tower with a glass dome, an alchemy wing and a garden with a fountain. A trapdoor in the library floor leads to a **hidden archive**. | **Archmagus Seren** (evoker): Arcane Pulse lifts and hurts everyone close to her; at half health she summons vexes. Drops the **Archmagus Robe** and an elemental wand. |
+| **Bandit Fortress** (35×31) | taiga, savanna, badlands, groves | A log palisade with four watchtowers manned by pillagers, the warlord's hall, barracks, a stable and a loot tent. | **Warlord Krell** (vindicator): blows the war horn to call pillagers; at half health he whistles for a ravager. Drops the **Warlord's Crossbow**, maybe **Krell's Cleaver**. |
+
+Each boss also drops gold, emeralds or XP, and has a chance at a Seal of Paths, an emblem or a mount egg. Whoever lands the killing blow gets 10 XP levels, and the whole server hears about it. The chests in these places are richer than anywhere else (enchanted books, diamonds, seals, mount eggs).
+
+Testing:
+```
+/locate structure rpg:castle_keep
+/place structure rpg:crypt ~ ~ ~
+/function rpg:admin/boss {id:"castle"}
+```
+The structures are `castle_keep`, `crypt`, `arcane_academy` and `bandit_fortress`; `admin/boss` spawns a boss 5 blocks in front of you (`castle`, `crypt`, `academy`, `fortress`). The crypt digs 11 blocks down, so test it in a normal world, not a superflat one.
 
 ## Travel, rest and combat feedback
 
