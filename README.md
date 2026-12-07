@@ -1,0 +1,409 @@
+# RPG Skills: skills, classes and minions
+
+A data pack and resource pack that turn Minecraft Java into a light RPG. No mods: it runs on vanilla **26.3** (also tested on **26.4-rc-1**), single-player or on a server.
+
+**What's in it**
+
+- **6 gathering skills** (mining, woodcutting, excavation, farming, fishing, combat) that level 1 to 10 and unlock perks: area mining, tree felling, double drops, treasure and more.
+- **3 classes:** Warrior, Mage and Hunter. Each has 3 base skills, then picks a path at level 10 and again at level 30. That's 72 path skills, ranked up with talent points, plus a 3-slot loadout.
+- **Mage wands** that boost spell damage, with elemental wands for each school.
+- **Copper-golem minions** that work stations for you and level up through copper, iron, gold, diamond and netherite.
+- **16 new structures** across the Overworld: class shrines, ruins, a wizard tower, a hunter's lodge, market stalls, bandit camps, graveyards and smaller details.
+- **Waystones** for fast travel, plus a craftable **Home Waystone** and `/trigger home`.
+- **Well Rested** bonus XP after sleeping, and **floating damage numbers** on skill hits.
+- Everything opens from the pause menu: press Esc and click **⚔ RPG Menu**.
+
+Recipes aren't handed out: you find them in recipe books hidden in chests. See [ROADMAP.md](ROADMAP.md) for what's planned next.
+
+## Install
+
+Download both zips from the repo's **Releases** page (or build them yourself, see *Tuning or rebuilding*).
+
+1. **Data pack:** put `rpg_skills_datapack.zip` in `saves/<world>/datapacks/` (in the world list: Edit → Open World Folder). Then run `/reload`, or reopen the world. On a server it goes in `world/datapacks/`.
+2. **Resource pack:** put `rpg_skills_resources.zip` in `%APPDATA%\.minecraft\resourcepacks\` and turn it on in Options → Resource Packs. It supplies the icons, wand and minion textures. Without it, those show as missing textures. It does **not** go in the world's `datapacks` folder: Minecraft shows it there as "Incompatible" and ignores it.
+
+## Using it
+
+- **Menu:** press Esc and click **⚔ RPG Menu**, or type `/trigger rpg.menu`. It opens the RPG menu: **Character & skills** (your class screen), gathering skills, specializations, perks, the area-mode toggle and the minion guide. The Character button shows ✦ and a number when you have skill points to spend, or ⚑ when a path choice is waiting. The chat command version also shows live badges on the Character button.
+- **Area mode:** the menu's **Area mode** button (or `/trigger rpg.toggle`) cycles **square → line → off**. Square breaks a 3×3 or 5×5 face around the block you mine; line breaks a straight line of 5 or 9 blocks going away from you, in the direction you're looking. While you hold a pickaxe or shovel with the perk, a light-blue particle outline shows exactly which blocks will break. Tree felling and area harvest work in both square and line mode.
+- **Sneak while breaking** to skip area mining, area digging, area harvest or tree felling for that block.
+- **Blocks you placed yourself give no XP** when you break them, to block place-and-break XP farming.
+- **Creative mode** gives no XP and triggers no perks.
+- **Handbook:** you get an **RPG Handbook** the first time you join. It explains skills, classes and minions, but has no recipes.
+
+## Recipe books (finding the recipes)
+
+The pack's recipes aren't handed out. They're written in 4 books hidden in structure chests. Carrying a book (anywhere in your inventory or offhand) teaches its recipes and adds them to your recipe book. You can still craft a recipe you know without the book; the recipe book only shows what you've learned.
+
+| Book | Teaches | Found in (chance per chest) |
+|---|---|---|
+| The Way of Arms | class emblems, starter weapons | weaponsmith 30%, fletcher, temple and pillager outpost 25%, dungeon 20%, stronghold library 20%, mineshaft 10% |
+| Rites of Ascension | job seals | stronghold library 50%, mansion, bastion treasure 30%, ancient city, jungle temple, end city 20%, desert pyramid 12%, stronghold corridor 10% |
+| Golemancy | minions and upgrades | toolsmith 20%, dungeon, trial chamber supply 15%, mineshaft 12%, trial chamber corridor, ruined portal 10% |
+| The Workshop Ledger | work stations | toolsmith 30%, mason, fisher 25%, butcher 20%, shipwreck supply 15%, village houses and mineshaft 10% |
+
+Books can be copied in a crafting table (book and quill + written book) to share with friends.
+
+The chest tables are copies of the vanilla ones with a book pool added. Another data pack that also replaces these tables will conflict; whichever loads last wins.
+
+Players from older versions lose the recipes they were given for free, and their old RPG Guide becomes the Handbook. Testing: `/function rpg:admin/learn_all` teaches everything, and `give_class_items` also gives all 4 books.
+
+## Testing commands (need cheats or op)
+
+```
+/function rpg:admin/set_level {skill:"mining",level:10}
+/function rpg:admin/max_all
+/function rpg:admin/reset_me
+```
+Skill names: `mining`, `woodcutting`, `excavation`, `farming`, `fishing`, `combat`.
+
+To remove the pack completely, run `/function rpg:admin/uninstall`. Then delete the data pack zip.
+
+## Classes (Phase 2)
+
+**To pick a class,** craft that class's emblem and right-click it. You don't get a weapon: craft your class weapon yourself. The emblem recipes are in the book *The Way of Arms*; the menu's **Classes & emblems** page says where to look.
+
+Every emblem and seal is a plus shape: one item on top, the same item on both sides, one in the centre and one below. All other slots stay empty.
+
+| Emblem | Top | Sides | Centre | Below |
+|---|---|---|---|---|
+| Warrior | iron sword | iron ingot | gold ingot | shield |
+| Mage | book | lapis lazuli | gold ingot | amethyst shard |
+| Hunter | bow | leather | gold ingot | arrow |
+
+Using a **different** emblem switches class. You lose your class, job and class level. The first right-click only warns you; right-click again within 5 seconds to confirm.
+
+**To choose a path,** craft the right seal and right-click it once you reach the class level. It opens a choice of three paths (see *Talents and paths* below):
+
+| Seal | Needs | Top and below | Sides | Centre |
+|---|---|---|---|---|
+| Warrior's / Mage's / Hunter's Seal of Paths | class Lv 10 | diamond | iron block / lapis block / rabbit's foot | gold ingot |
+| Seal of Mastery (one per class) | class Lv 30 | netherite scrap | golden apple / eye of ender / breeze rod | block of diamond |
+
+**Starter weapons:**
+- **Training Blade** (Warrior): an iron sword with Unbreaking I. Recipe: 2 iron ingots and a stick on a diagonal.
+- **Hunter's Bow** (Hunter): a bow with Power I and Unbreaking I. Recipe: a bow in the centre, string on both sides, leather above and below.
+- **Apprentice Staff** (Mage): an amethyst shard and 2 sticks on a diagonal.
+
+| Class | Weapon | Base skills |
+|---|---|---|
+| Warrior | any sword or axe | Cleave, Charge, Shield Wall |
+| Mage | Apprentice Staff (amethyst shard + 2 sticks in a diagonal) | Firebolt, Frost Nova, Blink |
+| Hunter | bow or crossbow | Power Shot, Volley, Evasive Roll |
+
+- **Warrior and Mage:** right-click with the class weapon to cast the selected skill.
+- **Hunter:** shoot normally. The selected skill powers up that shot. Hunters also have **permanent Speed I** at every job.
+- **Hunter's Evasive Roll:** select it and start drawing your bow to dash backwards.
+- **Sky Whistle** (every class, given at class Lv 30, 5s cooldown, no mana): right-click it to summon a flying creature and climb on: a **griffin** (Warrior), an **arcane drake** (Mage) or a **great hawk** (Hunter), with flapping wings. It flies twice as fast as a normal happy ghast. It stays while you ride it or stand within 8 blocks of it. Once you're farther away it leaves after 60 seconds, and you get Slow Falling for 15 seconds in case you're high up. Blow the whistle again while it's out to send it away. Lost it? `/function rpg:admin/give_class_items` has one, and anyone who reached Lv 30 before this update got one automatically.
+- **Charge and Blink grow with class level:** range goes from 6 to 12 blocks (Charge) and 12 to 24 blocks (Blink), and their cooldown drops to half at class Lv 30.
+- **F (swap hands)** with your class weapon cycles through your 3 equipped skills.
+- **Skills cost a little hunger** as well as mana: about ¼ of a hunger point for a 10-mana skill, up to about 1½ points for Meteor (60 mana).
+- **Class XP** comes from everything: combat XP ×2, half of your gathering XP, and every vanilla experience point you pick up (mobs, ore, smelting, trading, breeding, fishing). Each class level gives +4 max mana and +2% skill damage.
+- When you reach Lv 10 or Lv 30, right-click the matching seal. The skill list shows which seal comes next; hover over it to see where the recipe is.
+- To reset your class, open the menu (`/trigger rpg.menu`) and use **Reset class**. Your gathering skills are kept, and you need a new emblem to pick a class again.
+
+Testing commands:
+```
+/function rpg:admin/class_level {level:30}
+/function rpg:admin/set_path {tier:1,path:2}
+/function rpg:admin/max_ranks
+/function rpg:admin/full_mana
+/function rpg:admin/give_class_items
+```
+`set_path` picks a path without a seal: tier 1 or 2, path 1–3 in the order the path menu lists them. `max_ranks` puts every skill and buff you have at rank 5. `give_class_items` gives every emblem, seal and starter weapon, the Sky Whistle and a Tome of Forgetting, plus the Handbook and all 4 recipe books. `/function rpg:admin/give_books` gives just the books. (Data packs can't add items to the creative inventory, so this is the way to review them.)
+
+### Mage wands
+
+Any wand works like the Apprentice Staff (right-click to cast, F to switch spell, repair with amethyst shards in an anvil) and adds spell damage. Elemental wands also add +30% to spells of their school. Elementalist spells count as every school. The recipes are in *The Way of Arms*. Each is a diagonal, like the staff: top item, then middle, then bottom.
+
+| Wand | Spell damage | Durability | Recipe (top / middle / bottom) |
+|---|---|---|---|
+| Copper Wand | +10% | 350 | amethyst shard / copper ingot / stick |
+| Golden Wand | +20% | 400 | amethyst shard / gold ingot / stick |
+| Diamond Wand | +35% | 800 | diamond / amethyst shard / breeze rod |
+| Archmage's Staff | +50% | 1500 | netherite ingot / amethyst block / breeze rod |
+| Ember Wand | +20%, +50% Fire | 800 | fire charge / amethyst shard / breeze rod |
+| Frostbite Wand | +20%, +50% Frost | 800 | blue ice / amethyst shard / breeze rod |
+| Stormcaller's Rod | +20%, +50% Lightning | 800 | lightning rod / amethyst shard / breeze rod |
+| Void Wand | +20%, +50% Arcane | 800 | ender eye / amethyst shard / breeze rod |
+| Bone Wand | +20%, +50% Shadow | 800 | echo shard / amethyst shard / breeze rod |
+
+Schools: Fire = Firebolt and Pyromancer, Frost = Frost Nova and Cryomancer, Lightning = Stormcaller, Arcane = Archmage, Shadow = Necromancer. Elemental wands also turn up in mage shrine, wizard tower and ancient ruin chests. `/function rpg:admin/give_wands` gives one of each.
+
+## Talents and paths
+
+Class levels go up to **50**. Every level from 2 on gives **1 skill point**. Points belong to the stage you earned them in:
+
+| Class levels | Points go to |
+|---|---|
+| 2–9 | your 3 base skills |
+| 10–29 | your Path I skills and buffs |
+| 30–50 | your Path II skills and buffs |
+
+- **Ranks:** a skill starts at rank 1 when you get it and goes up to rank 5. Each rank above 1 gives **+15% power** (damage, healing, range or duration) and **−6% cooldown**. A buff starts at rank 0 and needs points to switch on.
+- **Paths:** at class Lv 10 the seal lets you pick 1 of 3 paths. At Lv 30 the Seal of Mastery lets you pick a second path from a different set of 3. Each path has 4 skills (one single-target attack, one area attack, one movement skill and one buff) and 2 passive buffs. The two choices are independent: any Path I goes with any Path II.
+- **Loadout:** you can know up to 11 skills but equip only 3. F cycles through those 3.
+
+**Screens** (menu → **Character & skills**):
+
+| Screen | What it does |
+|---|---|
+| Character | Class level and XP bar, mana, both paths, your 3 equipped skills, and buttons for everything below. A **⚑ Choose your path** button appears when a choice is waiting. |
+| Skills & upgrades | Every skill and buff you have, grouped under *Basics* and each path with how many points that group has. **▲ upgrade** marks the ones you can raise now. Paths you haven't reached say when they open. |
+| Skill details | Click any skill: what it does, its rank, and *Now* / *Next* (power and cooldown, or the buff's total). **Upgrade** spends 1 point; **Put in slot 1/2/3** equips it. Nothing is spent until you press Upgrade. |
+| Loadout | Three dropdowns (Slot 1, 2, 3) and **Save**. A skill can only sit in one slot; a slot can be left empty. |
+| Choose path | The three paths with a one-line summary. Click one to read all its skills and buffs, then **Become a …** or go back to compare. |
+| How classes work | A one-page explanation of levels, points, paths, ranks, the loadout and the Tome. |
+
+Each level-up says where the new point went ("+1 Knight point") with an **[Upgrade skills]** link.
+- **Tome of Forgetting** (rare): right-click it to refund every skill point, clear both paths and your gathering specializations, and choose again. Found in chests: stronghold library 15%, ancient city, end city and woodland mansion 10%, bastion treasure 8%.
+- **Older characters** keep what they had: the old first and second jobs become the matching path, the old skills stay at rank 1, and points you already earned are ready to spend. A message in chat says so the first time you join.
+
+### Every skill
+
+Each path has 4 skills, one of each type, and 2 passive buffs:
+
+| Icon | Type |
+|---|---|
+| ⚔ | Single-target attack |
+| ✹ | Area attack |
+| ➶ | Movement |
+| ✚ | Buff |
+| ◇ | Passive buff (always on once it has a rank) |
+
+Hunter skills marked *(next arrow)* power up the next arrow you shoot. Ones marked *(start drawing)* fire as soon as you start drawing the bow.
+
+**Warrior** basics: ✹ Cleave · ➶ Charge · ✚ Shield Wall
+
+| Warrior Path I (Lv 10) | Skills | Passive buffs |
+|---|---|---|
+| **Knight** | ⚔ **Shield Bash**: Bash your target: knockback and a 2s stun<br>✹ **Taunt**: Every monster within 10 blocks takes a hit and turns on you; you gain Resistance I<br>➶ **Intercept**: Dash up to 8 blocks and stop at the first enemy: it's knocked back and stunned<br>✚ **Bulwark**: Absorption hearts for you and allies near you | ◇ Iron Hide · ◇ Steadfast |
+| **Berserker** | ⚔ **Reckless Blow**: A huge blow that hits harder the more health you're missing (up to triple)<br>✹ **Whirlwind**: Spin for 3s, hitting everything around you<br>➶ **Leap Slam**: Leap up to 8 blocks forward and slam the ground<br>✚ **Bloodrage**: Costs 3 hearts: Strength II and Regeneration I for 8s | ◇ Frenzy · ◇ Last Stand |
+| **Warlord** | ⚔ **Spear Throw**: Hurl a spear at your target: damage, and it's pinned in place for 2s<br>✹ **Ground Slam**: Slam the ground: damage and Slowness III around you<br>➶ **Rally Banner**: Throw your banner up to 12 blocks ahead and leap to it; allies near it regenerate for 10s<br>✚ **War Cry**: Allies gain Strength, nearby monsters Weakness | ◇ Vigor · ◇ Commander |
+
+| Warrior Path II (Lv 30) | Skills | Passive buffs |
+|---|---|---|
+| **Paladin** | ⚔ **Holy Smite**: Strike your target with holy light and heal yourself<br>✹ **Consecration**: Holy ground for 6s: burns undead, heals allies in it<br>➶ **Lightstep**: Flash up to 12 blocks ahead; allies where you left and where you land are healed<br>✚ **Divine Shield**: 3s of invulnerability | ◇ Devotion · ◇ Blessed |
+| **Juggernaut** | ⚔ **Piledriver**: Hoist your target into the air, then drive it into the ground a second later<br>✹ **Earthquake**: A shockwave rolls 10 blocks ahead, launching enemies<br>➶ **Avalanche**: Charge up to 16 blocks, launching everything in your path<br>✚ **Titan Form**: Grow to 1.5x size with longer reach and knockback resistance for 10s | ◇ Titan Bones · ◇ Immovable |
+| **Blademaster** | ⚔ **Execute**: Heavy strike; triple damage on targets under 30% health<br>✹ **Blade Storm**: 5 rapid slashes at every enemy within 4 blocks over 2.5s<br>➶ **Wind Step**: Dash 8 blocks exactly where you look: up, down or mid-air<br>✚ **Riposte**: For 3s, block the next hit and strike back at everything around you | ◇ Precision · ◇ Flurry |
+
+**Mage** basics: ⚔ Firebolt · ✹ Frost Nova · ➶ Blink
+
+| Mage Path I (Lv 10) | Skills | Passive buffs |
+|---|---|---|
+| **Pyromancer** | ⚔ **Immolate**: Set your target ablaze: 5 bursts of fire over 2.5s<br>✹ **Flame Wave**: A widening wave of fire rolls 8 blocks ahead, burning everything<br>➶ **Flame Dash**: Dash 8 blocks, leaving a trail of fire that burns monsters for 4s<br>✚ **Blazing Aura**: For 8s, monsters within 3 blocks burn every second; you resist fire | ◇ Fire Mastery · ◇ Kindling |
+| **Cryomancer** | ⚔ **Ice Lance**: A fast spear of ice: double damage to slowed or frozen targets<br>✹ **Blizzard**: A blizzard rages where you look for 6s: damage and Slowness every second<br>➶ **Frost Glide**: Slide 10 blocks on a frozen path, chilling monsters you pass; water you cross freezes<br>✚ **Frost Armor**: For 10s: absorption hearts, and whatever hits you is frozen and slowed | ◇ Frost Mastery · ◇ Ice Skin |
+| **Stormcaller** | ⚔ **Thunderbolt**: Lightning strikes the target you look at: heavy damage and a 1s stun<br>✹ **Chain Lightning**: Lightning arcs from your target to more enemies nearby (more with rank)<br>➶ **Lightning Rush**: Become lightning and zap up to 14 blocks ahead, shocking enemies on the way<br>✚ **Overcharge**: For 8s, skills cost half mana and cooldowns run twice as fast | ◇ Storm Mastery · ◇ Quickening |
+
+| Mage Path II (Lv 30) | Skills | Passive buffs |
+|---|---|---|
+| **Archmage** | ⚔ **Arcane Missiles**: 5 arcane missiles streak into your target over 2.5s<br>✹ **Meteor**: Call down a meteor on the spot you look at<br>➶ **Time Warp**: Leave a time rune. Cast again within 10s to snap back to it<br>✚ **Mana Shield**: Absorption hearts (more with rank) and Resistance I for 15s | ◇ Arcane Reserve · ◇ Arcane Power |
+| **Necromancer** | ⚔ **Life Drain**: Drain your target over 2s: 4 hits that each heal you<br>✹ **Soul Burst**: Rip at every soul within 5 blocks: damage and Wither; you heal for each one hit<br>➶ **Corpse Swap**: Swap places with the monster you look at (20 blocks); it's dazed<br>✚ **Raise Dead**: 3 skull spirits circle you for 15s, firing at monsters within 8 blocks | ◇ Soul Siphon · ◇ Bone Armor |
+| **Elementalist** | ⚔ **Prismatic Bolt**: A bolt of a random element: fire burns, frost slows, storm stuns<br>✹ **Elemental Storm**: Rings of fire, then frost, then lightning burst out from you<br>➶ **Earthen Pillar**: A stone pillar lifts you 5 blocks; it crumbles after 8s<br>✚ **Prism Shield**: For 10s: absorption, Fire Resistance, and whatever hits you is scorched | ◇ Attunement · ◇ Mana Flow |
+
+**Hunter** basics: ⚔ Power Shot · ✹ Volley · ➶ Evasive Roll
+
+| Hunter Path I (Lv 10) | Skills | Passive buffs |
+|---|---|---|
+| **Ranger** | ⚔ **Piercing Shot** *(next arrow)*: Next arrow pierces every enemy in its path and deals +50% damage<br>✹ **Explosive Arrow** *(next arrow)*: Next arrow explodes on impact (no block damage)<br>➶ **Grapple Arrow** *(next arrow)*: Next arrow is a grappling line: you're pulled to where it lands<br>✚ **Wind Arrows** *(start drawing)*: Start drawing: for 10s your arrows fly dead straight and 50% faster | ◇ Sharp Arrows · ◇ Fleet |
+| **Trapper** | ⚔ **Poison Arrow** *(next arrow)*: Next arrow injects venom: damage every second for 6s (even undead) and Weakness<br>✹ **Net Arrow** *(next arrow)*: Next arrow bursts into a net where it lands: monsters within 4 blocks are rooted for 3s<br>➶ **Caltrop Dash** *(start drawing)*: Start drawing: Speed III for 3s, scattering caltrops that slow and hurt monsters<br>✚ **Predator Instinct** *(start drawing)*: Start drawing: for 15s, Night Vision, Speed I, and every monster within 32 blocks glows | ◇ Cunning · ◇ Predator |
+| **Beastmaster** | ⚔ **Hawk Talon** *(next arrow)*: A hawk dives on whatever your next arrow hits: extra damage and Blindness<br>✹ **Feral Roar** *(start drawing)*: Start drawing: monsters within 6 blocks are hurt, weakened and shoved away; your wolves get Strength<br>➶ **Pounce** *(start drawing)*: Start drawing: leap 8 blocks forward; your wolves leap with you<br>✚ **Call the Pack** *(start drawing)*: Start drawing: 2 wolves (3 from rank 4) fight for you for 30s | ◇ Pack Health · ◇ Pack Fury |
+
+| Hunter Path II (Lv 30) | Skills | Passive buffs |
+|---|---|---|
+| **Marksman** | ⚔ **Headshot** *(next arrow)*: Next arrow hits 50% harder and keeps gaining damage the longer it flies (up to +260%)<br>✹ **Rain of Arrows** *(next arrow)*: Next arrow calls a rain of arrows where it lands<br>➶ **Eagle Leap** *(start drawing)*: Start drawing: launch high into the air and glide down slowly<br>✚ **Deadeye** *(start drawing)*: Start drawing: for 8s every arrow is a piercing critical shot with +50% damage | ◇ Steady Aim · ◇ Eagle Eye |
+| **Shadow Stalker** | ⚔ **Assassinate** *(next arrow)*: Next arrow deals triple damage while you're invisible, double otherwise<br>✹ **Smoke Bomb** *(start drawing)*: Start drawing: smoke bursts at your feet, hurting and blinding monsters within 5 blocks; you vanish for 3s<br>➶ **Shadow Step** *(start drawing)*: Start drawing: teleport behind the monster you look at (20 blocks)<br>✚ **Vanish** *(start drawing)*: Start drawing: 6s of invisibility and Speed II | ◇ Shadow Speed · ◇ Backstab |
+| **Wild Warden** | ⚔ **Vine Grasp** *(next arrow)*: Next arrow roots its target in vines for 3s, hurting it every second<br>✹ **Spore Arrow** *(next arrow)*: Next arrow bursts into a spore cloud for 5s: Poison and Nausea<br>➶ **Rootwalk** *(start drawing)*: Start drawing: sink into the ground and burst up where you look (16 blocks), tossing monsters there<br>✚ **Nature's Blessing** *(start drawing)*: Start drawing: for 10s you and allies within 6 blocks regenerate and gain Resistance I | ◇ Wild Heart · ◇ Renewal |
+
+**Skills update (talent version 2):** paths went from 3 skills to 4, so existing characters are moved over once, the first time they join. Your passive buffs keep their ranks. Every path skill goes back to rank 1 and the points you'd spent on them are refunded to spend again. Any loadout slot holding a skill that moved is emptied. A chat message says so.
+
+### Gathering specializations
+
+At level 5 and level 10 of each gathering skill you choose 1 of 2 specializations (chat buttons, or the **Specializations** menu page). The Tome of Forgetting resets them.
+
+| Skill | Lv 5 | Lv 10 |
+|---|---|---|
+| Mining | Prospector (+15% double drops) / Tunneler (Haste I with a pickaxe) | Geologist (3% gem chance) / Demolitionist (line mode reaches 13 blocks) |
+| Woodcutting | Lumberjack (+15% double logs) / Arborist (felled trees drop extra apples and sticks) | Forester (felled trees replant half-grown) / Timber Titan (Haste II with an axe) |
+| Excavation | Archaeologist (+5% treasure) / Earthmover (+20% shovel speed) | Relic Hunter (treasure can be a rare relic) / Landscaper (area digging costs no durability) |
+| Farming | Harvester (+15% double crops) / Green Thumb (fertile aura, half speed) | Rancher (breeding: double XP, 25% twins) / Botanist (harvesting grows nearby crops a stage) |
+| Fishing | Angler (+15% bonus fish) / Treasure Diver (+5% bonus treasure) | Sea Legs (Dolphin's Grace + Conduit Power with a rod) / Lucky Lure (+2 Luck with a rod) |
+| Combat | Brawler (+1 attack damage) / Survivor (+2 hearts) | Executioner (kills give Strength I for 5s) / Bulwark (Resistance I below half health) |
+
+## Class display and mana
+
+- **Boss bar:** while you have a class, a bar at the top of the screen always shows your path, class level and mana (for example "Sorcerer Lv 12 ◆ 50 / 194 mana"), in your class colour. It fills with your mana.
+- **Action bar:** while you hold your class weapon, the line above the hotbar shows all 3 slots with the selected one marked (`1 Cleave · ▸2 Taunt◂ · 3 Bulwark`), your mana, whether the selected skill is ready, cooling down or needs more mana, and ✦ with a number if you have points to spend.
+- **Staff durability:** the Apprentice Staff has 250 durability and loses 1 per cast, like the other classes' weapons wear down. Repair it with amethyst shards in an anvil. Older staffs get durability the first time you hold them.
+- **Food restores mana:**
+
+  | Food | Mana |
+  |---|---|
+  | sweet berries, melon slice | 5 |
+  | glow berries | 10 |
+  | honey bottle, chorus fruit | 15 |
+  | golden carrot, suspicious stew | 20 |
+  | golden apple | 40 |
+  | enchanted golden apple | 100 |
+
+## Minions and work stations (Phase 3)
+
+1. **Craft a station:** put a barrel in the centre and a tool on top, then surround it:
+
+   | Station | Surrounding item | Tool on top |
+   |---|---|---|
+   | Mining | cobblestone | iron pickaxe |
+   | Lumber | logs | iron axe |
+   | Farming | wheat | iron hoe |
+   | Fishing | string | fishing rod |
+   | Excavation | gravel | iron shovel |
+   | Hunting | bones | iron sword |
+
+   Then place the station. A label appears above it.
+2. **Craft a Copper Minion:** a lightning rod on top, soul sand in the centre, and copper ingots filling the other 6 slots.
+3. **Assign it:** look at the station and right-click while holding the minion. A copper golem appears next to the barrel and starts working. The barrel's inventory also opens; press Esc to close it.
+4. **Give it a tool:** right-click the golem with a tool that matches its station. If it already had one, you get the old tool back. Right-click it with an empty hand to take the tool back. Right-click with anything else to see its status.
+5. **Collect:** open the barrel, or hook up a hopper.
+
+**Upgrading:** put a minion in the centre of a crafting grid and surround it with 8 of the next material.
+
+| Minion | How to make it | Works every | Golem colour |
+|---|---|---|---|
+| Copper | lightning rod, soul sand, 6 copper ingots | 60s | copper |
+| Iron | Copper Minion + 8 iron ingots | 40s | iron |
+| Gold | Iron Minion + 8 gold ingots | 25s | gold |
+| Diamond | Gold Minion + 8 diamonds | 15s | diamond |
+| Netherite | Diamond Minion + 8 netherite scrap | 10s | diamond, with a soul-fire glow |
+
+A **Netherite Minion always finds netherite-tier (level 5) loot**, with or without a tool. A tool still adds speed. There is no fifth golem weathering stage to repaint, so it uses the diamond look plus soul-fire particles.
+
+If you use a plain music disc in place of the real lower-tier minion, the pack takes the crafted minion back and returns your materials.
+
+**Tools decide what a minion finds, and add speed:**
+
+| Tool | Level | Speed | Mining finds | Lumber finds | Farming finds |
+|---|---|---|---|---|---|
+| none | 0 | – | cobblestone, gravel, flint | oak logs, sticks, apples | seeds, wheat |
+| wood / gold | 1 | +10% / +30% | + coal | + birch, spruce, saplings | + carrots, potatoes, beetroot |
+| stone / copper | 2 | +15% / +20% | + raw copper, raw iron, lapis, amethyst | + dark oak, jungle, acacia | + pumpkins, melons, sugar cane |
+| iron | 3 | +25% | + raw gold, redstone, diamonds, emeralds | + cherry, mangrove | + cocoa, berries, honeycomb, eggs |
+| diamond | 4 | +35% | + obsidian, more diamonds | + pale oak, golden apples | + golden carrots, glistering melon |
+| netherite | 5 | +45% | + ancient debris | + crimson and warped stems | + nether wart |
+
+- **Efficiency:** each level adds +5% speed.
+- **Fishing station:** a rod counts as level 2, and each level of Luck of the Sea adds 1. Each level of Lure adds +10% speed.
+- **Speed cap:** speed from the tool is capped at +70%.
+- **Excavation station (shovel):** dirt, gravel and sand. Better shovels add flint, clay, red sand, mud, soul sand and soil, gold nuggets, pottery sherds and emeralds. Netherite adds sniffer eggs and diamonds.
+- **Hunting station (sword):** rotten flesh and bones. Better swords add string, feathers, leather, raw meat, arrows, gunpowder, spider eyes, ender pearls, slime balls, blaze rods, ghast tears and phantom membranes. Netherite adds wither skeleton skulls and shulker shells.
+- **Tools never wear out.**
+
+**Other rules:**
+- **Your skill boosts it:** each level of the matching skill (Mining, Woodcutting, Farming, Fishing, Excavation or Combat) makes the station 3% faster. The bonus is fixed when you assign the minion.
+- **Full barrel:** the station stops and its label turns red.
+- **Time away:** if the area unloads, the station catches up on up to 30 missed cycles when you return.
+- **Moving a station:** break it and you get the station, its minion and its tool back.
+- **Night:** minions sleep from dusk to dawn (day time 13000–23000) and the label says "Sleeping until morning". Night time doesn't build up a backlog, so they don't catch up on it in the morning.
+- **Older stations:** stations assigned in an older version, with the little worker, turn into golems automatically. Old minion items still work for assigning, but can't be used in upgrade recipes.
+- **Wild golems change too:** the resource pack repaints the vanilla copper golem's weathering stages, so wild copper golems and golem statues also look iron, gold or diamond as they weather.
+- **Help in-game:** `/trigger rpg.menu` → **Minion guide**.
+
+To test without crafting: `/function rpg:admin/give_minion_kit` gives all 6 stations and all 5 minion tiers.
+
+## World structures
+
+New places generate in **newly explored chunks** of the Overworld (areas you've already loaded stay as they are). About one RPG structure every few hundred blocks, with small decorations more often. They avoid villages.
+
+| Group | Structures | What's there |
+|---|---|---|
+| Landmarks | Warrior Shrine, Mage Shrine, Hunter Shrine, Ancient Ruins | A chest with class loot: a chance of that class's emblem, recipe books, and a Tome of Forgetting. The ruins are crumbling and may hold a Seal of Paths. |
+| Camps | Hunter's Lodge, Wizard Tower, Market Stalls, Homestead | Villagers who live and trade there (fletcher, librarian, farmer, armorer and others), animals, and a chest or barrel of supplies. |
+| Danger | Bandit Camp, Graveyard, Monster Den | Pillagers and a vindicator guard the bandit camp and keep spawning there. Zombies and skeletons rise in the graveyard at night, and its crypt has a spawner. The den has a spider or skeleton spawner. Each has a loot chest. |
+| Dressing | Fallen Log, Standing Stones, Rest Spot, Well, Waystone | Small decorations. The rest spot has a lit campfire and a barrel with a few supplies. Waystones are fast-travel points (below). |
+
+Testing commands:
+```
+/locate structure rpg:wizard_tower
+/place structure rpg:bandit_camp ~ ~ ~
+```
+The names are `warrior_shrine`, `mage_shrine`, `hunter_shrine`, `ancient_ruins`, `hunters_lodge`, `wizard_tower`, `merchant_stalls`, `homestead`, `bandit_camp`, `graveyard`, `monster_den`, `fallen_log`, `standing_stones`, `rest_spot`, `well` and `waystone`.
+
+## Travel, rest and combat feedback
+
+- **Waystones:** right-click a waystone's pillar to discover it. Right-click any waystone you've found to open a list of the others and travel to one. Each trip costs 1 XP level (free in creative), and waystones recharge for 30 seconds after you use one. Only waystones generated after this update can be clicked; `/function rpg:admin/waystone` builds a working one a few blocks in front of you.
+- **Home Waystone:** discovering your first waystone unlocks the recipe: an ender pearl on top, stone brick / compass / stone brick in the middle, three stone bricks on the bottom. Right-click it to build your personal waystone two blocks in front of you (it needs solid ground and a clear 1x4 space, and works in any dimension). Then:
+  - every waystone's travel list has a **⌂ Home** button;
+  - `/trigger home` takes you home from anywhere after standing still for 3 seconds (moving cancels it);
+  - both cost 1 XP level and share the 30-second recharge;
+  - right-clicking your home stone opens the travel list; sneak + right-click picks it back up;
+  - placing another home waystone moves your home (the old pillar stays until you pick it up).
+  `/function rpg:admin/give_home` gives one.
+- **Well Rested:** sleeping in a bed gives +50% skill XP and class XP for the next 10 minutes of play. XP messages show "☾ rested" while it lasts, and chat tells you when it wears off.
+- **Damage numbers:** class skill hits show the damage dealt floating above the target. Colours: purple magic, aqua frost, yellow lightning, gold explosions, green arrows, white physical.
+
+## Animations
+
+Nearby players can see these too.
+
+| When | What you see |
+|---|---|
+| Gathering skill level up | A ring of light bursts outward, a spiral in the skill's colour, and "Mining 5" floats up over your head |
+| Class level up | A ring of light and "Class Lv 12" floating up |
+| Picking a class | Your emblem rises and spins above your head, then bursts; a spiral in the class colour |
+| Choosing a path | The seal rises and spins, with a ring of sparks and a spiral in the class colour |
+| Using a Tome of Forgetting | The book spins above you in a swirl of portal particles |
+| Learning a recipe book | The book spins above you and enchanting glyphs pour into you |
+| Second Wind, bonus/treasure catch, dig/harvest treasure | A short floating label ("✦" pops off the treasure drop) |
+| Minion working | Each time it works, an item drops into its barrel (only when a player is within 24 blocks) |
+| Minion asleep | Little "z"s drift up from the golem |
+| Minion assigned | A ring of copper sparks |
+| Sky Mount | The creature grows in when summoned and shrinks away when it leaves |
+
+The animations are display entities that remove themselves after a few seconds (`fx.py`; `/function rpg:admin/uninstall` clears any left over). The item a minion drops is for show; what lands in the barrel still comes from the station's loot table.
+
+## Tuning or rebuilding
+
+All XP values, level thresholds, perk numbers and descriptions are in the tables at the top of `build.py`. After editing them, rebuild:
+
+```
+python build.py <path-to-vanilla-generated-data>
+```
+The vanilla data path is only needed to regenerate the crop loot tables and check block and mob IDs. Without it, the build keeps the crop loot tables from the last build.
+
+### Art
+
+The Sky Mount creatures are 3D models built from boxes in `mounts.py` (body + two wings each, with a palette texture). Edit the box lists there and rebuild. `python -c "import mounts; mounts.preview('preview.png')"` draws side, top and front views.
+
+
+The textures come from two sprite sheets in `art/`. Each sheet has a `.psp` (Pixel Studio project) and a `.png`:
+
+- **`icons_16`** (128×48, 16×16 cells):
+  - Row 1: mining, woodcutting, excavation, farming, fishing, combat, warrior, mage.
+  - Row 2: hunter, staff, the copper, iron, gold, diamond and netherite minions, then the warrior emblem.
+  - Row 3: mage emblem, hunter emblem, first-job seal, second-job seal. The rest of the row is spare.
+  - An empty cell falls back to the code-drawn placeholder.
+- **`golems`** (256×64): the copper golem texture in its copper, iron, gold and diamond versions, left to right. These replace the vanilla fresh, exposed, weathered and oxidized golem textures.
+
+To change the art:
+
+1. Edit the `.psp` in Pixel Studio.
+2. Save it as PNG over the `.png` with the same name.
+3. Rerun `build.py`. It cuts the sheets into the resource pack.
+4. Copy the new resource pack zip, then press F3+T in game to reload it.
+
+`placeholder_art.py` regenerates the original placeholder drafts if you ever want them back. Pass it the vanilla `copper_golem.png` to redraw the golem sheet.
+
+## Perks
+
+| Lv | Mining | Woodcutting | Excavation | Farming | Fishing | Combat |
+|---|---|---|---|---|---|---|
+| 2 | +10% speed | +10% speed | +10% speed | 10% double crops | 10% bonus fish | +0.5 dmg |
+| 3 | 10% double drops | 10% double logs | 10% double drops | Auto-replant | +1 Luck | +1 heart |
+| 4 | +20% speed | +20% speed | Treasure 3%, +20% | Harvest treasure 3% | 5% treasure | +1 dmg |
+| 5 | Wood pick mines iron tier, 35% double | **Tree felling**, 35% double | 35% double, 5% treasure | 35% double crops | 35% bonus fish | Bloodlust (regen on kill) |
+| 6 | Night vision underground | Felling replants sapling | +30% speed | 3x3 hoe harvest | +2 Luck | +2 hearts |
+| 7 | **3x3 area**, +30% | +30% speed | **3x3 area dig** | Treasure 6% | 10% treasure | +1.5 dmg, KB resist |
+| 8 | 50% double | 50% double logs | 50% double, 8% treasure | 50% double crops | 50% bonus fish | Second Wind |
+| 9 | **5x5 area**, +40% | +40% speed | +40% speed | 5x5 hoe harvest | Water breathing | +3 hearts |
+| 10 | Area mining costs no durability | Felling costs no durability | **5x5 area dig** | Fertile aura | 15% treasure, +3 Luck | +2 dmg, stronger Bloodlust |
+
+XP to reach each level (total): 100 · 300 · 650 · 1,200 · 2,000 · 3,200 · 5,000 · 7,500 · 11,000.

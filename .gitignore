@@ -1,0 +1,6 @@
+__pycache__/
+datapack/
+resourcepack/
+dist/
+*.zip
+preview.png
