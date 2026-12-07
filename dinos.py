@@ -9,6 +9,8 @@ shows the model's -z side in the direction it faces), in model pixels.
 import json
 import math
 import os
+import shutil
+import sys
 
 from classes import CASTABLE
 from mounts import sym
@@ -150,8 +152,15 @@ def cell_uv(color):
     return [(i % 8) * 2, (i // 8) * 2, (i % 8) * 2 + 2, (i // 8) * 2 + 2]
 
 
+# Blockbench coordinates ("bb"): what you see in Blockbench. The model's centre sits on the floor grid at
+# (8, 0, 8), head toward -z (north); a leg's hip is at (8, 0, 8) and the leg hangs below the floor.
+# A display draws its item around (8, 8, 8), so every model is lifted by 8 on the way into the pack.
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "dino_models")
+LIFT = 8
+
+
 def model_json(boxes, display=None):
-    els = [{"from": [x0 + 8, y0 + 8, z0 + 8], "to": [x1 + 8, y1 + 8, z1 + 8],
+    els = [{"from": [x0 + 8, y0, z0 + 8], "to": [x1 + 8, y1, z1 + 8],
             "faces": {fc: {"uv": cell_uv(c), "texture": "#p"} for fc in ("north", "south", "east", "west", "up", "down")}}
            for x0, y0, z0, x1, y1, z1, c in boxes]
     m = {"textures": {"p": "rpg:item/dino_palette", "particle": "rpg:item/dino_palette"}, "elements": els}
@@ -160,17 +169,99 @@ def model_json(boxes, display=None):
     return m
 
 
-def icon_boxes(sp):
+def parts(sp):
     d = SPECIES[sp]
-    out = list(d["body"])
-    for (hx, hy, hz), leg, _ in d["legs"]:
-        out += [(x0 + hx, y0 + hy, z0 + hz, x1 + hx, y1 + hy, z1 + hz, c) for x0, y0, z0, x1, y1, z1, c in leg]
+    return [("body", d["body"], (0, 0, 0))] + [(f"leg{i}", leg, hip) for i, (hip, leg, _) in enumerate(d["legs"])]
+
+
+def icon_boxes(sp):
+    return [(x0 + hx, y0 + hy, z0 + hz, x1 + hx, y1 + hy, z1 + hz, c)
+            for _, boxes, (hx, hy, hz) in parts(sp) for x0, y0, z0, x1, y1, z1, c in boxes]
+
+
+def custom_model(sp, part, rp):
+    """Your Blockbench model for this part, in bb coordinates, with its textures copied into the pack."""
+    path = os.path.join(ART, f"{sp}_{part}.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        m = json.load(fh)
+    if "elements" not in m:
+        raise SystemExit(f"{path}: no elements (export it from Blockbench as a Java Block/Item model)")
+    size = m.pop("texture_size", None)
+    if size:  # uvs in texture pixels -> the 0-16 space the merged icon needs
+        sx, sy = 16 / size[0], 16 / size[1]
+        for el in m["elements"]:
+            for face in el.get("faces", {}).values():
+                if "uv" in face:
+                    u0, v0, u1, v1 = face["uv"]
+                    face["uv"] = [u0 * sx, v0 * sy, u1 * sx, v1 * sy]
+    for key, ref in list(m.get("textures", {}).items()):
+        if ref.startswith("#"):
+            continue
+        name = ref.replace("\\", "/").rsplit("/", 1)[-1].split(":")[-1]
+        if name.endswith(".png"):
+            name = name[:-4]
+        if name == "dino_palette":
+            m["textures"][key] = "rpg:item/dino_palette"
+            continue
+        src = next((p for p in (os.path.join(ART, "textures", name + ".png"), os.path.join(ART, name + ".png"))
+                    if os.path.exists(p)), None)
+        if src is None:
+            if ":" in ref or "/" in ref:
+                continue  # a vanilla texture such as minecraft:block/stone
+            raise SystemExit(f"{path}: texture '{ref}' not found; put {name}.png in {ART} or its textures folder")
+        out = os.path.join(rp, "assets", "rpg", "textures", "item", "dino")
+        os.makedirs(out, exist_ok=True)
+        for ext in (".png", ".png.mcmeta"):
+            if os.path.exists(src[:-4] + ext):
+                shutil.copyfile(src[:-4] + ext, os.path.join(out, name + ext))
+        m["textures"][key] = f"rpg:item/dino/{name}"
+    m.pop("display", None)
+    m.pop("groups", None)
+    return m
+
+
+def moved(m, dx, dy, dz):
+    m = json.loads(json.dumps(m))
+    for el in m["elements"]:
+        for k in ("from", "to"):
+            el[k] = [el[k][0] + dx, el[k][1] + dy, el[k][2] + dz]
+        if "rotation" in el and "origin" in el["rotation"]:
+            o = el["rotation"]["origin"]
+            el["rotation"]["origin"] = [o[0] + dx, o[1] + dy, o[2] + dz]
+    return m
+
+
+def check_range(m, name):
+    for el in m["elements"]:
+        for v in el["from"] + el["to"]:
+            if not -16 <= v <= 32:
+                raise SystemExit(f"dinosaur model {name} is too big: Minecraft only draws -16..32 in each direction "
+                                 f"(in Blockbench: -16..32 sideways, -24..24 up/down). Make it smaller; "
+                                 f"the species 'scale' in dinos.py sets its in-game size.")
+
+
+def merged(models):
+    """One model from several (the charm icon): texture keys renamed per part so they can't collide."""
+    out = {"textures": {}, "elements": []}
+    for j, m in enumerate(models):
+        tex = m.get("textures", {})
+        for k, ref in tex.items():
+            if k == "particle":
+                out["textures"].setdefault("particle", ref if not ref.startswith("#") else tex.get(ref[1:], ref))
+                continue
+            out["textures"][f"{j}_{k}"] = f"#{j}_{ref[1:]}" if ref.startswith("#") else ref
+        for el in m["elements"]:
+            el = dict(el, faces={fc: dict(face, texture=f"#{j}_{face['texture'][1:]}") if "texture" in face else face
+                                 for fc, face in el.get("faces", {}).items()})
+            out["elements"].append(el)
     return out
 
 
-def icon_display(boxes):
-    lo = [min(b[i] for b in boxes) for i in range(3)]
-    hi = [max(b[i + 3] for b in boxes) for i in range(3)]
+def icon_display(els):
+    lo = [min(e["from"][i] for e in els) for i in range(3)]
+    hi = [max(e["to"][i] for e in els) for i in range(3)]
     size = max(h - l for l, h in zip(lo, hi))
     g = round(15 / size, 3)
     c = [(l + h) / 2 for l, h in zip(lo, hi)]
@@ -207,12 +298,37 @@ def write_resourcepack(rp):
             os.makedirs(os.path.dirname(out), exist_ok=True)
             with open(out, "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(obj, fh, separators=(",", ":"))
-    for sp, d in SPECIES.items():
-        write(f"dino_{sp}_body", model_json(d["body"]))
-        for i, (_, leg, _) in enumerate(d["legs"]):
-            write(f"dino_{sp}_leg{i}", model_json(leg))
-        boxes = icon_boxes(sp)
-        write(f"dino_{sp}_icon", model_json(boxes, icon_display(boxes)))
+    custom = []
+    for sp in SPECIES:
+        placed = []
+        for part, boxes, (hx, hy, hz) in parts(sp):
+            m = custom_model(sp, part, rp)
+            if m:
+                custom.append(f"{sp}_{part}")
+            else:
+                m = model_json(boxes)
+            out = moved(m, 0, LIFT, 0)
+            check_range(out, f"{sp}_{part}")
+            write(f"dino_{sp}_{part}", out)
+            placed.append(moved(m, hx, hy, hz))
+        icon = merged(placed)
+        icon["display"] = icon_display(icon["elements"])
+        write(f"dino_{sp}_icon", moved(icon, 0, LIFT, 0))
+    if custom:
+        print("custom dinosaur models: " + ", ".join(custom))
+
+
+def write_starters(folder):
+    """The code-drawn models as Blockbench files to start editing from."""
+    os.makedirs(folder, exist_ok=True)
+    palette_texture().save(os.path.join(folder, "dino_palette.png"))
+    for sp in SPECIES:
+        for part, boxes, _ in parts(sp):
+            m = model_json(boxes)
+            m["textures"] = {"p": "dino_palette", "particle": "dino_palette"}
+            with open(os.path.join(folder, f"{sp}_{part}.json"), "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(m, fh, indent=1)
+    print(f"starter models in {folder}")
 
 
 def preview(path):
@@ -436,3 +552,11 @@ def build(h):
         {"text": "✦ It hatched! ", "color": "green", "bold": True},
         {"text": "A baby ", "color": "gray", "bold": False}, {"text": "$(fb)", "color": "white", "bold": False},
         {"text": " is bound to a Pet Charm: right-click the charm to summon it.", "color": "gray", "bold": False}])])
+
+
+if __name__ == "__main__":
+    # python dinos.py starter  -> art/dino_models/starter/ (Blockbench files of the current models)
+    if sys.argv[1:] == ["starter"]:
+        write_starters(os.path.join(ART, "starter"))
+    else:
+        print("usage: python dinos.py starter")

@@ -374,6 +374,21 @@ Four dinosaurs, built from display-entity models with walking legs:
 
 Testing: `/function rpg:admin/give_dino_eggs` gives one egg of each kind, and `/function rpg:admin/spawn_dino {sp:"raptor"}` spawns one in front of you (`raptor`, `triceratops`, `stegosaurus`, `trex`).
 
+### Editing the dinosaur models in Blockbench
+
+Each dinosaur is a body model plus one model per leg. The legs are separate so they can swing. A model saved as `art/dino_models/<species>_<part>.json` replaces the built-in part. The build prints `custom dinosaur models: ...` so you can see which of your files it used. Delete your file to go back to the original.
+
+1. Run `python dinos.py starter`. It writes the current models to `art/dino_models/starter/` (for example `trex_body.json` and `trex_leg0.json`) with their colour texture, `dino_palette.png`.
+2. In [Blockbench](https://www.blockbench.net/) (free), choose **File → Open Model** and pick a starter file. If the texture shows as missing, drag `dino_palette.png` onto the Textures panel. You can also paint your own texture: Blockbench can create one, or use **Create Texture** with a template.
+3. Edit it. Keep these rules or the model will sit in the wrong place:
+   - **Body:** stands on the floor grid (y = 0), centred on the grid's middle (x 8, z 8), with the **head toward north** (-z, the side the compass marker in the bottom left calls N).
+   - **Legs:** the **hip is at (8, 0, 8)** and the leg hangs down **below** the floor. The leg swings around that point. Where each hip sits on the body is set in `dinos.py` (the `"legs"` entries, in the same pixels as the body: x/z measured from the centre, y from the floor).
+   - **Size limit:** Minecraft only draws models within -16..32 sideways and -24..24 up/down from the floor in Blockbench, so the build stops with a message if a model is bigger. Model at a comfortable size, and set the in-game size with the species `"scale"` in `dinos.py`.
+4. Choose **File → Export → Export Block/Item Model** and save it as `art/dino_models/trex_body.json` (or whichever part it is). Put your texture PNGs next to it or in `art/dino_models/textures/`. Each texture's file name must match the name in the Textures panel.
+5. Run `python build.py`, copy `dist/rpg_skills_resources.zip` to your resource packs, then press **F3+T** in game to reload. If only the resource pack changed, you don't need to reinstall the data pack.
+
+You can change any part on its own. The Pet Charm icon is assembled from the body and legs automatically.
+
 ## Animations
 
 Nearby players can see these too.
