@@ -47,6 +47,21 @@ def build(h, skills):
         "execute if score @s rpg.rested matches 1.. run function rpg:rested/slow",
     ])
     # a light column over every waystone a player is near, so they can be spotted from afar
+    # waystones from before the shrine update: build the shrine around the old pillar, keeping its interaction
+    # (its id and every player's discovered list stay valid)
+    fn("way/upgrade_all", ["execute as @e[type=minecraft:interaction,tag=rpg.waystone,tag=!rpg.ws2,tag=!rpg.home] at @s "
+                           "run function rpg:way/upgrade"])
+    fn("way/upgrade", [
+        "tag @s add rpg.ws2",
+        "tag @s add rpg.wsup",
+        "execute store result storage rpg:tmp wu.v int 1 run random value 0..2",
+        "execute align xyz positioned ~-4 ~-1 ~-4 run function rpg:way/upgrade_place with storage rpg:tmp wu",
+        "kill @e[type=minecraft:interaction,tag=rpg.waystone,tag=!rpg.wsup,distance=..3]",
+        "tp @s ~ ~1 ~",
+        "data merge entity @s {height:6.0f}",
+        "tag @s remove rpg.wsup",
+    ])
+    fn("way/upgrade_place", ["$place template rpg:waystone/$(v) ~ ~ ~"])
     fn("way/beam", ["execute as @e[type=interaction,tag=rpg.waystone] at @s if entity @a[distance=..96] run "
                     "particle minecraft:end_rod ~ ~10 ~ 0.05 2.5 0.05 0.01 3 force @a[distance=..96]"])
 

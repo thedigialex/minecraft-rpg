@@ -418,6 +418,7 @@ def build():
         "function rpg:nurse/slow",
         "function rpg:boss/slow",
         "function rpg:lvl/slow",
+        "function rpg:way/upgrade_all",
         "function rpg:way/beam",
         "execute as @e[type=player] at @s run function rpg:player/slow",
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players set #aura rpg.tmp 0",

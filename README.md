@@ -393,7 +393,7 @@ The structures are `castle_keep`, `crypt`, `arcane_academy`, `bandit_fortress`, 
 
 ## Travel, rest and combat feedback
 
-- **Waystones:** right-click a waystone's obelisk to discover it. Waystones that generated before the shrine update keep their small pillar but still get the light column. Right-click any waystone you've found to open a list of the others and travel to one. Each trip costs 1 XP level (free in creative), and waystones recharge for 30 seconds after you use one. Only waystones generated after this update can be clicked; `/function rpg:admin/waystone` builds a working one a few blocks in front of you.
+- **Waystones:** right-click a waystone's obelisk to discover it. Waystones that generated before the shrine update are rebuilt into shrines the first time their area loads; your discovered list is kept. Right-click any waystone you've found to open a list of the others and travel to one. Each trip costs 1 XP level (free in creative), and waystones recharge for 30 seconds after you use one. Only waystones generated after this update can be clicked; `/function rpg:admin/waystone` builds a working one a few blocks in front of you.
 - **Home Waystone:** discovering your first waystone unlocks the recipe: an ender pearl on top, stone brick / compass / stone brick in the middle, three stone bricks on the bottom. Right-click it to build your personal waystone two blocks in front of you (it needs solid ground and a clear 1x4 space, and works in any dimension). Then:
   - every waystone's travel list has a **⌂ Home** button;
   - `/trigger home` takes you home from anywhere after standing still for 3 seconds (moving cancels it);

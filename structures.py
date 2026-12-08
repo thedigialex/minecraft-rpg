@@ -572,7 +572,7 @@ def waystone(t):
         t.fill(x, 1, z, x, 2, z, f"{trim}_wall")
         t.set(x, 3, z, "soul_lantern[hanging=false]")
     t.ents.append((c, 2, c, {"id": "minecraft:interaction", "width": Float(1.3), "height": Float(6.0), "response": Byte(1),
-                             "Tags": ["rpg.waystone"]}))  # right-click: discover / travel (comforts.py)
+                             "Tags": ["rpg.waystone", "rpg.ws2"]}))  # right-click: discover / travel (comforts.py)
     for _ in range(6):
         x, z = t.r.randrange(9), t.r.randrange(9)
         if (x, 1, z) not in t.blocks and t.blocks.get((x, 0, z)):
