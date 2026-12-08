@@ -259,6 +259,7 @@ Every hostile monster gets a level from 1 to 80 the moment it appears, shown in 
 - **Overworld:** about 1 level per 80 blocks from 0,0, up to Lv 55. Jungles, badlands, swamps, dark forests, pale gardens, snowy peaks and ice spikes add 5; below y=0 adds 5 more, and below y=-32 another 5. The deep dark adds 15.
 - **Nether:** Lv 40 and up (1 per 50 blocks, up to 60, plus 5 in soul sand valleys and basalt deltas).
 - **End:** Lv 65 and up (1 per 250 blocks from the main island, up to 77).
+- **Night and storms:** Overworld monsters that appear at night are 3 levels higher, and 6 higher in a thunderstorm.
 - Every monster rolls ±3 on top, then the result is kept between 1 and 80.
 
 Each level above 1 adds **+8% health**, **+2.5% melee and arrow damage** and **+1 armor per 8 levels**, so a Lv 20 zombie has about 2.5× the health, and a Lv 80 zombie about 7× the health and 3× the damage. Explosions, fireballs and potions aren't scaled. The Ender Dragon and the Wither keep their vanilla stats.
@@ -267,7 +268,34 @@ Each level above 1 adds **+8% health**, **+2.5% melee and arrow damage** and **+
 
 The great-structure bosses have fixed levels: The Hollow King 20, The Vine Warden 30, Warlord Krell 35, Sehkara 45, Morvath 50, Archmagus Seren 55, Mother Grimsel 60, Jarnvald 70. Bosses scale at half the normal rate, and their helpers fight at the boss's level.
 
+**Elites:** about 1 monster in 50 is an elite: glowing, 2 levels higher, +50% health, with a gold "★" name and one trait: **Swift** (35% faster), **Armored** (+8 armor, +4 toughness, hard to knock back), **Vampiric** (keeps regenerating, +25% damage) or **Brute** (bigger, +40% damage). An elite drops its loot three times plus a treasure roll, and killing one gives 20 XP points and 100 class XP.
+
+**Loot by level:** monsters drop more the higher their level. From Lv 20, 40 and 60, each step adds a 35% chance of another roll of their normal drops. When you kill them yourself, Lv 25+ monsters also have a small chance (3-12% total by Lv 70) to drop treasure (an enchanted book, diamond, emeralds, a golden apple, bottles o' enchanting, gold or a name tag), and Overworld monsters of Lv 30+ have a 1.5% chance to drop a **Map to a Great Structure** marking the nearest one you haven't found. Every kill also gives 2 extra XP points per level band (2 for Lv 1-10, up to 16 for Lv 71-80).
+
 Testing: `/function rpg:admin/mob_level {level:40}` changes the level of the nearest monster within 16 blocks, and `/function rpg:admin/class_level {level:80}` sets your class level.
+
+## Food buffs
+
+Some cooked foods give a short buff when you eat them (on top of their normal food value):
+
+| Food | Buff |
+|---|---|
+| Rabbit stew | Health Boost (+2 hearts) for 5 minutes |
+| Mushroom stew | Regeneration for 20 seconds |
+| Beetroot soup | Resistance for 2 minutes |
+| Pumpkin pie | Haste for 3 minutes |
+| Cookie | Speed for 1 minute |
+| Golden carrot | Night Vision for 3 minutes (and mana for classes) |
+| Cooked salmon or cod | Water Breathing for 1 minute |
+| A slice of cake | Luck for 5 minutes |
+
+## Returning as a soul
+
+When you respawn after dying, chat shows **[Return as a soul]**. Click it within 5 minutes to go back near where you died: you land on safe ground within 8 blocks of the spot (in caves too, never in lava), in the same dimension. For 20 seconds you're a soul: invisible, fire-proof, able to breathe underwater and very hard to hurt (Resistance IV), with a short slow fall, so you can grab your things or get away. While you're a soul, dropped items around you don't despawn. If there's no safe ground near the spot (the End's void, for example), the button tells you so and you stay put.
+
+## Dig sites
+
+Great structures (except the witch coven) and ancient ruins hide a few patches of **suspicious sand or gravel** in their floors. Brush them for pottery sherds, emeralds, gold, the odd diamond, fossilized dinosaur eggs, a rare enchanted golden apple, and a **Torn Page**: a short piece of that place's story (The Hollow King, Morvath, Archmagus Seren, Warlord Krell, Sehkara, The Vine Warden, Jarnvald, and the older kingdom behind the ruins).
 
 ## Class display and mana
 

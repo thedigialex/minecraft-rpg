@@ -601,6 +601,30 @@ STRUCTURES = {
     "waystone": (waystone, 3, "dressing", "land", -1, "beard_thin"),
 }
 PROCESSORS = {"ancient_ruins": "rpg:ruin_decay"}  # name -> processor list
+DIG_SITES = {"ancient_ruins": 3}   # name -> suspicious blocks per template (loot: extras.py)
+DIGGABLE = {"sand", "red_sand", "gravel", "coarse_dirt", "dirt_path", "podzol", "dirt", "rooted_dirt", "mud", "snow_block"}
+
+
+def dig_sites(t, name, n):
+    """Swap n exposed, supported floor blocks for suspicious sand or gravel; stone floors if there's no soil."""
+    def open_above(x, y, z):
+        a = t.blocks.get((x, y + 1, z))
+        return a is None or a[0] == "air"
+
+    def held(x, y, z):
+        b = t.blocks.get((x, y - 1, z))
+        return y == 0 or (b is not None and b[0] != "air")
+    spots = sorted(p for p, (st, nbt) in t.blocks.items()
+                   if nbt is None and st.split("[")[0] in DIGGABLE and open_above(*p) and held(*p))
+    if not spots:
+        spots = sorted(p for p, (st, nbt) in t.blocks.items()
+                       if nbt is None and st.split("[")[0] in ("stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks",
+                                                              "cobblestone", "deepslate_tiles", "deepslate_bricks")
+                       and open_above(*p) and held(*p) and p[1] > 0)
+    for p in t.r.sample(spots, min(n, len(spots))):
+        sand = t.blocks[p][0].split("[")[0] in ("sand", "red_sand")
+        t.set(*p, "suspicious_sand" if sand else "suspicious_gravel",
+              {"id": "minecraft:brushable_block", "LootTable": f"rpg:archaeology/{name}"})
 # group -> (spacing, separation in chunks, salt); about one RPG structure every ~300 blocks, dressing every ~150
 GROUPS = {"landmarks": (34, 12, 70114513), "camps": (32, 11, 70114527), "danger": (30, 10, 70114539),
           "dressing": (10, 4, 70114541)}
@@ -711,6 +735,8 @@ def build(h):
         for v in range(variants):
             t = Tpl(seed=f"{name}/{v}")
             builder(t)
+            if name in DIG_SITES:
+                dig_sites(t, name, DIG_SITES[name])
             path = os.path.join(h["dp"], "data", "rpg", "structure", name, f"{v}.nbt")
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as f:

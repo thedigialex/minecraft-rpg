@@ -987,6 +987,7 @@ def register(s):
     s.LOOT.update(LOOT)
     s.DANGER_MONSTERS.update(MONSTERS)
     s.PROCESSORS["castle_keep"] = "rpg:castle_decay"
+    s.DIG_SITES.update({k: 6 for k in GREAT if k != "witch_coven"})  # the coven stands on stilts over water
 
 
 # ---------------------------------------------------------------- the mini-bosses

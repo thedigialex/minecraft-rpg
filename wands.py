@@ -49,6 +49,15 @@ def components(wid):
 
 def build(h):
     fn, js = h["fn"], h["js"]
+    # wands are blaze rods underneath: vanilla "Into Fire" should only count real ones, which stack to 64
+    js("data/minecraft/advancement/nether/obtain_blaze_rod.json", {
+        "parent": "minecraft:nether/find_fortress",
+        "criteria": {"blaze_rod": {"trigger": "minecraft:inventory_changed", "conditions": {
+            "items": [{"items": "minecraft:blaze_rod", "components": {"minecraft:max_stack_size": 64}}]}}},
+        "display": {"description": {"translate": "advancements.nether.obtain_blaze_rod.description"},
+                    "icon": {"id": "minecraft:blaze_rod"},
+                    "title": {"translate": "advancements.nether.obtain_blaze_rod.title"}},
+        "requirements": [["blaze_rod"]], "sends_telemetry_event": True})
     for wid, (name, color, power, dur, elem, top, mid, bottom) in WANDS.items():
         comps = components(wid)
         js(f"data/rpg/recipe/wand_{wid}.json", {

@@ -12,6 +12,7 @@ import zipfile
 import classes
 import comforts
 import dinos
+import extras
 import nursery
 import fx
 import great
@@ -382,6 +383,8 @@ def build():
           "function rpg:boss/load",
           "function rpg:stat/load",
           "function rpg:lvl/load",
+          "function rpg:food/load",
+          "function rpg:soul/load",
           "function rpg:spec/load",
           "scoreboard objectives add rpg.hudv dummy",
           "scoreboard objectives add rpg.fxt dummy",
@@ -476,6 +479,7 @@ def build():
         *[f"function rpg:skills/{s}/apply" for s in SKILLS],
         "function rpg:class/apply",
         "scoreboard players set @s rpg.held_last -1",
+        "function rpg:soul/offer",
     ])
     fn("player/creative", [  # stats still count in creative; drop them
         *[f"scoreboard players set #g.{s} rpg.tmp 0" for s in SKILLS],
@@ -487,6 +491,8 @@ def build():
         "execute if score @s rpg.class matches 1.. run function rpg:class/slow",
         "function rpg:comforts/slow",
         "function rpg:nurse/player_slow",
+        "function rpg:food/slow",
+        "function rpg:soul/slow",
         "execute if score @s rpg.puid matches 1.. run function rpg:pet/player_check",
         "execute if score @s rpg.sw_cd matches 1.. run scoreboard players remove @s rpg.sw_cd 10",
         "execute if score @s rpg.mining.lvl matches 5.. if items entity @s weapon.mainhand minecraft:wooden_pickaxe[!minecraft:custom_data~{rpg_tierup:1b}] run item modify entity @s weapon.mainhand rpg:tierup_wood",
@@ -961,6 +967,8 @@ def build():
         "function rpg:boss/uninstall",
         "function rpg:stat/uninstall",
         "function rpg:lvl/uninstall",
+        "function rpg:food/uninstall",
+        "function rpg:soul/uninstall",
         "execute as @a run attribute @s minecraft:block_break_speed modifier remove rpg:skill_speed",
         "execute as @a run attribute @s minecraft:luck modifier remove rpg:skill_luck",
         "execute as @a run attribute @s minecraft:attack_damage modifier remove rpg:combat_damage",
@@ -1050,6 +1058,7 @@ def build():
     talent_ui.build(helpers)
     stats.build(helpers)
     mob_levels.build(helpers)
+    extras.build(helpers)
     warrior.build(helpers)
     mage.build(helpers)
     hunter.build(helpers)
