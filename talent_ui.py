@@ -6,7 +6,7 @@ Screens that change per player are macro `dialog show` lines; "@@x@@" placeholde
 import json
 import re
 
-from classes import CLASSES, JOB_LEVELS, MAX_RANK, TYPES, book_hint, seal_name
+from classes import CLASS_MAX_LEVEL, CLASSES, JOB_LEVELS, MAX_RANK, TYPES, book_hint, seal_name
 from talents import (POINT_RANGES, RANK_CD, RANK_CODES, RANK_POWER, SKILL_CODES, cond, items_at, path_ready, skills_at,
                      stars)
 
@@ -107,7 +107,7 @@ def build(h):
             ("lvl", "@s rpg.clvl"), ("xp", "@s rpg.cxp"), ("next", "#next rpg.tmp"), ("mana", "@s rpg.mana"),
             ("mmax", "@s rpg.mana_max"), ("pt", "#ptall rpg.tmp"))],
         "function rpg:talent/ui/xpt with storage rpg:ui",
-        'execute if score @s rpg.clvl matches 50.. run data modify storage rpg:ui xpt set value "max level"',
+        f'execute if score @s rpg.clvl matches {CLASS_MAX_LEVEL}.. run data modify storage rpg:ui xpt set value "max level"',
     ]
     for cname, c in CLASSES.items():
         for t, lv in JOB_LEVELS.items():
@@ -128,6 +128,7 @@ def build(h):
                                                                            "See what each skill does and spend skill points")),
         "execute if score @s rpg.pend matches 1.. run " + append(btn(
             [{"text": "⚑ Choose your path", "color": "gold", "bold": True}, {"text": "  (waiting for you)", "color": "yellow"}], trig(23))),
+        "function rpg:stat/hub_btn",
         append(btn({"text": "🎒 Loadout: pick your 3 skills", "color": "aqua"}, trig(21), "Choose which skills F cycles through")),
         append(btn({"text": "🌿 Gathering specializations", "color": "green"}, trig(22))),
         append(btn({"text": "❓ How classes work", "color": "gray"}, {"type": "minecraft:show_dialog", "dialog": "rpg:talent_help"})),
@@ -231,8 +232,8 @@ def build(h):
         [["", {"text": "Click a skill to see what it does and upgrade it. ", "color": "gray"},
           {"text": "▲ upgrade", "color": "green", "bold": True}, {"text": " means you have a point for it.\n", "color": "gray"},
           {"text": "⚔ single target  ✹ area  ➶ movement  ✚ buff  ◇ passive\n", "color": "aqua"},
-          {"text": "Every class level gives 1 point. Lv 2-9 points go to your basics, Lv 10-29 to your first path, "
-                   "Lv 30-50 to your second.", "color": "dark_gray"}]],
+          {"text": f"Class levels give 1 point each. Lv 2-9 points go to your basics, Lv 10-29 to your first path, "
+                   f"Lv 30-{POINT_RANGES[2][1]} to your second.", "color": "dark_gray"}]],
         exit_=back_hub))])
 
     # ---------------- Skill details (1000+code), spend (1100+code), equip (2000+slot*100+code)
@@ -406,9 +407,16 @@ def build(h):
         "body": [{"type": "minecraft:plain_message", "width": W + 20, "contents": [
             "",
             {"text": "Levels and points\n", "color": "gold", "bold": True},
-            {"text": "Class XP comes from fighting and from your gathering. Every class level (up to 50) gives 1 skill point. "
-                     "Points belong to the stage you earned them in: Lv 2-9 to your basics, Lv 10-29 to your first path, "
-                     "Lv 30-50 to your second.\n\n", "color": "gray"},
+            {"text": f"Class XP comes from fighting and from your gathering, and levels go up to {CLASS_MAX_LEVEL}. Skill points "
+                     "belong to the stage you earned them in: Lv 2-9 to your basics, Lv 10-29 to your first path, "
+                     f"Lv 30-{POINT_RANGES[2][1]} to your second.\n\n", "color": "gray"},
+            {"text": "Stats and mastery\n", "color": "gold", "bold": True},
+            {"text": "Every level also gives stat points (2 a level from Lv 51): Strength, Intellect, Agility and Vitality. "
+                     "Your class's main stat raises your skill power too. Lv 60 and 80 bring Mastery: more power, health and mana.\n\n",
+             "color": "gray"},
+            {"text": "Monster levels\n", "color": "gold", "bold": True},
+            {"text": "Monsters are Lv 1-80: tougher the farther you go from spawn, in harsh biomes and deep caves, and in the Nether "
+                     "and the End. Kills near your level give bonus class XP; monsters far below you give none.\n\n", "color": "gray"},
             {"text": "Paths\n", "color": "gold", "bold": True},
             {"text": f"At class Lv {JOB_LEVELS[1]} and {JOB_LEVELS[2]}, right-click a seal to choose 1 of 3 paths. Each path adds "
                      "3 skills and 2 passive buffs. The recipes are in the book \"Rites of Ascension\".\n\n", "color": "gray"},
@@ -523,6 +531,7 @@ def build(h):
         "execute if score #t rpg.tmp matches 22 run function rpg:spec/ui",
         "execute if score #t rpg.tmp matches 23 run function rpg:talent/show_pending",
         "execute if score #t rpg.tmp matches 99 run function rpg:class/reset",
+        "execute if score #t rpg.tmp matches 30..44 run function rpg:stat/trigger",
         "execute if score #t rpg.tmp matches 1001..1099 if score @s rpg.class matches 1.. run function rpg:talent/info_decode",
         "execute if score #t rpg.tmp matches 1101..1199 if score @s rpg.class matches 1.. run function rpg:talent/spend_decode",
         "execute if score #t rpg.tmp matches 2101..2399 if score @s rpg.class matches 1.. run function rpg:talent/equip_decode",

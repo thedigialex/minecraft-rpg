@@ -5,7 +5,8 @@ A data pack and resource pack that turn Minecraft Java into a light RPG. No mods
 **What's in it**
 
 - **6 gathering skills** (mining, woodcutting, excavation, farming, fishing, combat) that level 1 to 10 and unlock perks: area mining, tree felling, double drops, treasure and more.
-- **3 classes:** Warrior, Mage and Hunter. Each has 3 base skills, then picks a path at level 10 and again at level 30. That's 72 path skills, ranked up with talent points, plus a 3-slot loadout.
+- **3 classes:** Warrior, Mage and Hunter. Each has 3 base skills, then picks a path at level 10 and again at level 30. That's 72 path skills, ranked up with talent points, plus a 3-slot loadout. Class levels go to **100**, with stat points (Strength, Intellect, Agility, Vitality) and Mastery at Lv 60 and 80.
+- **Monster levels 1-80:** monsters get tougher the farther you go from spawn, in harsh biomes and deep caves, and in the Nether and the End. Their level shows in their name, and kills near your level give bonus class XP.
 - **Mage wands** that boost spell damage, with elemental wands for each school.
 - **Copper-golem minions** that work stations for you and level up through copper, iron, gold, diamond and netherite.
 - **16 new structures** across the Overworld: class shrines, ruins, a wizard tower, a hunter's lodge, market stalls, bandit camps, graveyards and smaller details.
@@ -102,7 +103,7 @@ Using a **different** emblem switches class. You lose your class, job and class 
 - **Charge and Blink grow with class level:** range goes from 6 to 12 blocks (Charge) and 12 to 24 blocks (Blink), and their cooldown drops to half at class Lv 30.
 - **F (swap hands)** with your class weapon cycles through your 3 equipped skills.
 - **Skills cost a little hunger** as well as mana: about ¼ of a hunger point for a 10-mana skill, up to about 1½ points for Meteor (60 mana).
-- **Class XP** comes from everything: combat XP ×2, half of your gathering XP, and every vanilla experience point you pick up (mobs, ore, smelting, trading, breeding, fishing). Each class level gives +4 max mana and +2% skill damage.
+- **Class XP** comes from everything: combat XP ×2, half of your gathering XP, and every vanilla experience point you pick up (mobs, ore, smelting, trading, breeding, fishing). Each class level gives +4 max mana, +1.5% skill power and stat points (see *Stats and mastery*). Killing monsters near your level adds bonus class XP (see *Monster levels*).
 - When you reach Lv 10 or Lv 30, right-click the matching seal. The skill list shows which seal comes next; hover over it to see where the recipe is.
 - To reset your class, open the menu (`/trigger rpg.menu`) and use **Reset class**. Your gathering skills are kept, and you need a new emblem to pick a class again.
 
@@ -136,13 +137,15 @@ Schools: Fire = Firebolt and Pyromancer, Frost = Frost Nova and Cryomancer, Ligh
 
 ## Talents and paths
 
-Class levels go up to **50**. Every level from 2 on gives **1 skill point**. Points belong to the stage you earned them in:
+Class levels go up to **100**. Levels 2 to 55 give **1 skill point** each. Points belong to the stage you earned them in:
 
 | Class levels | Points go to |
 |---|---|
 | 2–9 | your 3 base skills |
 | 10–29 | your Path I skills and buffs |
-| 30–50 | your Path II skills and buffs |
+| 30–55 | your Path II skills and buffs |
+
+Every level also gives stat points: see *Stats and mastery* below.
 
 - **Ranks:** a skill starts at rank 1 when you get it and goes up to rank 5. Each rank above 1 gives **+15% power** (damage, healing, range or duration) and **−6% cooldown**. A buff starts at rank 0 and needs points to switch on.
 - **Paths:** at class Lv 10 the seal lets you pick 1 of 3 paths. At Lv 30 the Seal of Mastery lets you pick a second path from a different set of 3. Each path has 4 skills (one single-target attack, one area attack, one movement skill and one buff) and 2 passive buffs. The two choices are independent: any Path I goes with any Path II.
@@ -233,6 +236,36 @@ At level 5 and level 10 of each gathering skill you choose 1 of 2 specialization
 | Farming | Harvester (+15% double crops) / Green Thumb (fertile aura, half speed) | Rancher (breeding: double XP, 25% twins) / Botanist (harvesting grows nearby crops a stage) |
 | Fishing | Angler (+15% bonus fish) / Treasure Diver (+5% bonus treasure) | Sea Legs (Dolphin's Grace + Conduit Power with a rod) / Lucky Lure (+2 Luck with a rod) |
 | Combat | Brawler (+1 attack damage) / Survivor (+2 hearts) | Executioner (kills give Strength I for 5s) / Bulwark (Resistance I below half health) |
+
+## Stats and mastery
+
+Every class level from 2 to 50 gives **1 stat point**, and every level from 51 to 100 gives **2** (149 in all). Spend them in **Character → 📊 Stats**:
+
+| Stat | Each point gives | Also |
+|---|---|---|
+| ⚔ Strength | +1% melee damage | Warrior skill power +1% |
+| ✦ Intellect | +3 max mana | Mage skill power +1% |
+| ➶ Agility | +0.2% move speed, +0.5% attack speed | Hunter skill power +1% |
+| ❤ Vitality | +0.3 max health | |
+
+Past 50 points in one stat, each extra point counts half. **Mastery I** (class Lv 60) and **Mastery II** (Lv 80) each give +10% skill power, +2 hearts and +25 max mana. A Tome of Forgetting or a class reset gives your stat points back.
+
+## Monster levels
+
+Every hostile monster gets a level from 1 to 80 the moment it appears, shown in its name when you look at it ("[Lv 34] Zombie", coloured by tier):
+
+- **Overworld:** about 1 level per 80 blocks from 0,0, up to Lv 55. Jungles, badlands, swamps, dark forests, pale gardens, snowy peaks and ice spikes add 5; below y=0 adds 5 more, and below y=-32 another 5. The deep dark adds 15.
+- **Nether:** Lv 40 and up (1 per 50 blocks, up to 60, plus 5 in soul sand valleys and basalt deltas).
+- **End:** Lv 65 and up (1 per 250 blocks from the main island, up to 77).
+- Every monster rolls ±3 on top, then the result is kept between 1 and 80.
+
+Each level above 1 adds **+4% health**, **+2.5% melee and arrow damage** and **+1 armor per 8 levels**, so a Lv 80 zombie has about 4× the health and 3× the damage. Explosions, fireballs and potions aren't scaled. The Ender Dragon and the Wither keep their vanilla stats.
+
+**Class XP by level:** a kill adds bonus class XP by the monster's band of 10 levels: 20 for Lv 1-10, 60 for 11-20, up to 300 for 71-80. Monsters two or more bands below you give no bonus (from class Lv 71 on, Lv 61-80 monsters always count). The usual combat XP is still added.
+
+The great-structure bosses have fixed levels: The Hollow King 20, The Vine Warden 30, Warlord Krell 35, Sehkara 45, Morvath 50, Archmagus Seren 55, Mother Grimsel 60, Jarnvald 70. Bosses scale at half the normal rate, and their helpers fight at the boss's level.
+
+Testing: `/function rpg:admin/mob_level {level:40}` changes the level of the nearest monster within 16 blocks, and `/function rpg:admin/class_level {level:80}` sets your class level.
 
 ## Class display and mana
 

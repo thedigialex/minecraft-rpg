@@ -7,7 +7,7 @@ import math
 import fx
 import mounts
 
-CLASS_MAX_LEVEL = 50
+CLASS_MAX_LEVEL = 100
 JOB_LEVELS = {1: 10, 2: 30}          # path tier -> class level required
 MAX_RANK = 5
 
@@ -552,6 +552,9 @@ def build(h):
         "execute if score #vx rpg.tmp matches 1.. run scoreboard players operation #cg rpg.tmp += #vx rpg.tmp",
         "execute unless score #cg rpg.tmp matches 1.. run return 0",
         "scoreboard players operation @s rpg.cxp += #cg rpg.tmp",
+        "function rpg:class/check_up",
+    ])
+    fn("class/check_up", [
         *[f"execute if score @s rpg.clvl matches {n - 1} if score @s rpg.cxp >= #ct{n} rpg.const run function rpg:class/levelup"
           for n in range(2, CLASS_MAX_LEVEL + 1)],
     ])
@@ -560,7 +563,9 @@ def build(h):
         "function rpg:class/apply",
         "title @s times 5 50 15",
         'title @s title {"text":"CLASS LEVEL UP","color":"aqua","bold":true}',
-        'title @s subtitle ["",{"text":"Level ","color":"white"},{"score":{"name":"@s","objective":"rpg.clvl"},"color":"yellow"},{"text":"  (+4 max mana)","color":"gray"}]',
+        'title @s subtitle ["",{"text":"Level ","color":"white"},{"score":{"name":"@s","objective":"rpg.clvl"},"color":"yellow"},{"text":"  (+1 stat point)","color":"gray"}]',
+        'execute if score @s rpg.clvl matches 51.. run title @s subtitle ["",{"text":"Level ","color":"white"},{"score":{"name":"@s","objective":"rpg.clvl"},"color":"yellow"},{"text":"  (+2 stat points)","color":"gray"}]',
+        "function rpg:stat/levelup",
         "playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.8 0.8",
         "particle minecraft:enchant ~ ~1 ~ 0.5 0.8 0.5 1 60",
         'function rpg:fx/ring {p:"minecraft:end_rod"}',
@@ -625,6 +630,7 @@ def build(h):
         "scoreboard players set @s rpg.class 0", "scoreboard players set @s rpg.job 0",
         "scoreboard players set @s rpg.clvl 0", "scoreboard players set @s rpg.cxp 0",
         "scoreboard players set @s rpg.titan 0", "scoreboard players set @s rpg.ww 0", "scoreboard players set @s rpg.ripo 0",
+        "function rpg:stat/reset",
         "function rpg:class/apply", "scoreboard players set @s rpg.mana_max 0", "scoreboard players set @s rpg.mana 0",
     ])
     fn("class/reset", [

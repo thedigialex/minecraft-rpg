@@ -6,7 +6,7 @@ Path II skills 21-24 and buffs 25-26. What a code means depends on the player's 
 from classes import (BUFF_CODES, CASTABLE, CLASSES, JOB_LEVELS, MAX_RANK, RANK_CODES, SKILLS_PER_PATH,
                      TOKEN_BASE, book_hint, buff_where, seal_name, skill_codes)
 
-POINT_RANGES = {0: (2, 9), 1: (10, 29), 2: (30, 50)}   # class levels whose level-up gives that tier a point
+POINT_RANGES = {0: (2, 9), 1: (10, 29), 2: (30, 55)}   # class levels whose level-up gives that tier a point
 RANK_POWER, RANK_CD, RANK_RANGE = 15, 6, 25           # % per rank above 1: power, cooldown cut, dash range
 WHISTLE_LEVEL = JOB_LEVELS[2]
 WHISTLE_CD = 100
@@ -153,6 +153,7 @@ def build(h):
     fn("talent/reset", [  # Tome of Forgetting
         *reset_ranks,
         "function rpg:spec/reset",
+        "function rpg:stat/reset",
         "function rpg:talent/check_pending",
         "function rpg:class/apply",
     ])
@@ -327,6 +328,7 @@ def build(h):
     ])
     fn("talent/levelup", [
         "function rpg:talent/ui/levelup",
+        "function rpg:stat/levelup",
         *[f"execute if score @s rpg.class matches {c['id']} if score @s rpg.clvl matches {lv} run tellraw @s "
           + snbt(["", {"text": "✦ A new path opens! ", "color": "gold", "bold": True},
                   {"text": f"Craft a {seal_name(cname, t)} and right-click it to choose: "
@@ -404,6 +406,7 @@ def build(h):
         "scoreboard players operation #pow rpg.tmp /= #2 rpg.const",
         "scoreboard players add #pow rpg.tmp 100",
         *pct_of("#pow", RANK_POWER),
+        "function rpg:stat/power",
         "execute if score @s rpg.class matches 2 run function rpg:wand/power",
         "function rpg:kit/power_mods",
     ])
@@ -434,6 +437,7 @@ def build(h):
         "scoreboard players add @s rpg.mana_max 96",
         "execute if score @s rpg.class matches 2 run scoreboard players add @s rpg.mana_max 50",
         *[f"execute {cond(c, t, pi)} run function rpg:talent/buff/arcane_reserve" for c, t, pi, _ in buff_where("arcane_reserve")],
+        "function rpg:stat/apply",
         "execute if score @s rpg.mana > @s rpg.mana_max run scoreboard players operation @s rpg.mana = @s rpg.mana_max",
         "execute if score @s rpg.class matches 1 run attribute @s minecraft:armor modifier add rpg:class_armor 2 add_value",
         "execute if score @s rpg.class matches 3 run attribute @s minecraft:movement_speed modifier add rpg:class_speed 0.05 add_multiplied_base",

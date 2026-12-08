@@ -5,6 +5,7 @@ an invisible interaction that wakes a named mini-boss with a boss bar when a pla
 """
 import json
 
+import mob_levels
 from structures import Float, item, table, pool, TOME, ELEMENTAL_WAND
 
 FACE = {(0, -1): "north", (0, 1): "south", (1, 0): "east", (-1, 0): "west"}
@@ -1118,6 +1119,15 @@ def ench(**levels):
     return {"minecraft:enchantments": {f"minecraft:{k}": v for k, v in levels.items()}}
 
 
+BOSS_LEVEL = {"castle": 20, "ziggurat": 30, "fortress": 35, "temple": 45, "crypt": 50, "academy": 55, "coven": 60,
+              "frost": 70}
+
+
+def boss_hp(bid, b):
+    """Max health once the level is applied: bosses scale at half the rate of other mobs (mob_levels.lvl/apply)."""
+    return int(b["hp"] * (1 + (BOSS_LEVEL[bid] - 1) // 2 * mob_levels.HP_PER_LEVEL))
+
+
 BOSS_LOOT = {
     "castle": [pool([relic("diamond_sword", "Hollow King's Blade", "gold", ["Taken from the throne of the Hollow King."],
                            ench(sharpness=5, looting=3, unbreaking=3))]),
@@ -1177,8 +1187,10 @@ def boss_summon(bid, b):
     a = ",".join(f'{{id:"minecraft:{k}",base:{v}d}}' for k, v in attrs)
     eq = ",".join(f'{s}:{{id:"minecraft:{i}",count:1}}' for s, i in b["gear"].items())
     dc = ",".join(f"{s}:0.0f" for s in b["gear"])
-    name = summon_nbt({"text": b["name"], "color": b["color"], "bold": True})
-    return (f'summon minecraft:{b["mob"]} ~ ~ ~ {{Tags:["rpg.boss","rpg.boss_{bid}"],PersistenceRequired:1b,Glowing:1b,'
+    lv = BOSS_LEVEL[bid]
+    name = summon_nbt(["", {"text": f"[Lv {lv}] ", "color": mob_levels.BAND_COLOR[mob_levels.band_of(lv)]},
+                       {"text": b["name"], "color": b["color"], "bold": True}])
+    return (f'summon minecraft:{b["mob"]} ~ ~ ~ {{Tags:["rpg.boss","rpg.boss_{bid}","rpg.lv","rpg.bnew"],PersistenceRequired:1b,Glowing:1b,'
             f'CustomName:{name},DeathLootTable:"rpg:bosses/{bid}",Health:{b["hp"]}.0f,attributes:[{a}],'
             f'equipment:{{{eq}}},drop_chances:{{{dc}}}}}')
 
@@ -1204,7 +1216,7 @@ def build(h):
         bar = f"rpg:boss_{bid}"
         load += [f"bossbar add {bar} " + snbt({"text": b["name"]}),
                  f"bossbar set {bar} name " + snbt({"text": b["name"], "color": b["color"]}),
-                 f"bossbar set {bar} color {b['bar']}", f"bossbar set {bar} max {b['hp']}", f"bossbar set {bar} style notched_10"]
+                 f"bossbar set {bar} color {b['bar']}", f"bossbar set {bar} max {boss_hp(bid, b)}", f"bossbar set {bar} style notched_10"]
         tick.append(f"execute if entity @s[tag=rpg.boss_{bid}] run return run function rpg:boss/t_{bid}")
         bars += [f"tag @a remove rpg.bb_{bid}",
                  f"execute as @e[tag=rpg.boss_{bid}] at @s run tag @a[distance=..40] add rpg.bb_{bid}",
@@ -1214,6 +1226,7 @@ def build(h):
 
         fn(f"boss/spawn_{bid}", [
             boss_summon(bid, b),
+            f"execute as @e[tag=rpg.bnew] run function rpg:boss/level {{level:{BOSS_LEVEL[bid]}}}",
             "tellraw @a[distance=..48] " + snbt([{"text": "⚔ ", "color": "red"}, {"text": b["name"], "color": b["color"], "bold": True},
                                                  {"text": f" {b['awake']}!", "color": "red"}]),
             "playsound minecraft:entity.wither.spawn hostile @a[distance=..48] ~ ~ ~ 0.5 1.2",
@@ -1228,7 +1241,7 @@ def build(h):
             "scoreboard players set @s rpg.btime 0",
             "scoreboard players add @s rpg.bsec 1",
             "execute unless entity @s[tag=rpg.bph2] store result score #h rpg.tmp run data get entity @s Health",
-            f"execute unless entity @s[tag=rpg.bph2] if score #h rpg.tmp matches ..{b['hp'] // 2} run function rpg:boss/p_{bid}",
+            f"execute unless entity @s[tag=rpg.bph2] if score #h rpg.tmp matches ..{boss_hp(bid, b) // 2} run function rpg:boss/p_{bid}",
             f"execute unless entity {near} run return 0",
             f"execute if entity @s[tag=rpg.bph2] if score @s rpg.bsec matches {b['cd2']}.. run return run function rpg:boss/a_{bid}",
             f"execute if score @s rpg.bsec matches {b['cd']}.. run function rpg:boss/a_{bid}",
@@ -1263,6 +1276,7 @@ def build(h):
         ])
 
     fn("boss/load", load)
+    fn("boss/level", ["tag @s remove rpg.bnew", "$scoreboard players set @s rpg.mlvl $(level)", "function rpg:lvl/apply"])
     fn("boss/tick_all", ["execute as @e[tag=rpg.boss] at @s run function rpg:boss/tick"])
     fn("boss/tick", tick)
     fn("boss/spot", spot)

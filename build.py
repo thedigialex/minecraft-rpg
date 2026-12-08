@@ -20,9 +20,11 @@ import kit
 import lore
 import mage
 import minions
+import mob_levels
 import mounts
 import pets
 import specs
+import stats
 import structures
 import talent_ui
 import talents
@@ -374,6 +376,8 @@ def build():
           "function rpg:dino/load",
           "function rpg:nurse/load",
           "function rpg:boss/load",
+          "function rpg:stat/load",
+          "function rpg:lvl/load",
           "function rpg:spec/load",
           "scoreboard objectives add rpg.hudv dummy",
           "scoreboard objectives add rpg.fxt dummy",
@@ -388,6 +392,7 @@ def build():
         "function rpg:dino/tick",
         "function rpg:nurse/tick",
         "function rpg:boss/tick_all",
+        "function rpg:lvl/tick",
         "scoreboard players add #timer rpg.tmp 1",
         "execute if score #timer rpg.tmp matches 10.. run function rpg:slow",
         "function rpg:class/fx/tick",
@@ -408,6 +413,7 @@ def build():
         "function rpg:dino/slow",
         "function rpg:nurse/slow",
         "function rpg:boss/slow",
+        "function rpg:lvl/slow",
         "execute as @e[type=player] at @s run function rpg:player/slow",
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players set #aura rpg.tmp 0",
     ])
@@ -418,6 +424,7 @@ def build():
         "execute unless score @s rpg.id matches 1.. run function rpg:class/init",
         "execute unless score @s rpg.tv matches 1.. run function rpg:talent/migrate",
         "execute if score @s rpg.tv matches 1 run function rpg:talent/migrate2",
+        "execute unless score @s rpg.stv matches 1 run function rpg:stat/intro",
         "execute unless score @s rpg.ver matches 6.. run function rpg:lore/migrate",
         "function rpg:minion/player_tick",
         "execute if score @s rpg.hudv matches 1.. run function rpg:hud_cleanup",
@@ -946,6 +953,8 @@ def build():
         "function rpg:dino/uninstall",
         "function rpg:nurse/uninstall",
         "function rpg:boss/uninstall",
+        "function rpg:stat/uninstall",
+        "function rpg:lvl/uninstall",
         "execute as @a run attribute @s minecraft:block_break_speed modifier remove rpg:skill_speed",
         "execute as @a run attribute @s minecraft:luck modifier remove rpg:skill_luck",
         "execute as @a run attribute @s minecraft:attack_damage modifier remove rpg:combat_damage",
@@ -1033,6 +1042,8 @@ def build():
     wands.build(helpers)
     talents.build(helpers)
     talent_ui.build(helpers)
+    stats.build(helpers)
+    mob_levels.build(helpers)
     warrior.build(helpers)
     mage.build(helpers)
     hunter.build(helpers)
