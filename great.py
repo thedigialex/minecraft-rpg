@@ -1124,6 +1124,11 @@ BOSS_LEVEL = {"castle": 20, "ziggurat": 30, "fortress": 35, "temple": 45, "crypt
               "frost": 70}
 
 
+BOSS_PARTY_RANGE = 48
+BOSS_PARTY_HP = 0.5     # +50% health per extra player nearby when the boss wakes
+BOSS_PARTY_MAX = 3      # extra players that count
+
+
 def boss_hp(bid, b):
     """Max health once the level is applied: bosses scale at half the rate of other mobs (mob_levels.lvl/apply)."""
     return int(b["hp"] * (1 + (BOSS_LEVEL[bid] - 1) // 2 * mob_levels.HP_PER_LEVEL))
@@ -1209,19 +1214,21 @@ def build(h):
     js("data/rpg/tags/block/castle_rot.json", {"values": ["minecraft:stone_bricks", "minecraft:cracked_stone_bricks",
                                                           "minecraft:mossy_stone_bricks"]})
 
-    load = ["scoreboard objectives add rpg.btime dummy", "scoreboard objectives add rpg.bsec dummy"]
+    load = ["scoreboard objectives add rpg.btime dummy", "scoreboard objectives add rpg.bsec dummy",
+            "scoreboard objectives add rpg.bsn dummy", "scoreboard players set #100 rpg.const 100"]
     tick = []
-    bars = []
     spot = []
     for bid, b in BOSSES.items():
         bar = f"rpg:boss_{bid}"
-        load += [f"bossbar add {bar} " + snbt({"text": b["name"]}),
-                 f"bossbar set {bar} name " + snbt({"text": b["name"], "color": b["color"]}),
-                 f"bossbar set {bar} color {b['bar']}", f"bossbar set {bar} max {boss_hp(bid, b)}", f"bossbar set {bar} style notched_10"]
+        # one shared bar per boss kind mixed up two of a kind fighting at once; each boss now has its own (rpg:b<n>)
+        load.append(f"bossbar remove {bar}")
         tick.append(f"execute if entity @s[tag=rpg.boss_{bid}] run return run function rpg:boss/t_{bid}")
-        bars += [f"tag @a remove rpg.bb_{bid}",
-                 f"execute as @e[tag=rpg.boss_{bid}] at @s run tag @a[distance=..40] add rpg.bb_{bid}",
-                 f"bossbar set {bar} players @a[tag=rpg.bb_{bid}]"]
+        fn(f"boss/bar_ensure_{bid}", ["$execute store success score #ok rpg.tmp run bossbar get rpg:b$(n) max",
+                                      f"$execute if score #ok rpg.tmp matches 0 run function rpg:boss/bar_make_{bid} {{n:$(n)}}"])
+        fn(f"boss/bar_make_{bid}", ["$bossbar add rpg:b$(n) " + snbt({"text": b["name"], "color": b["color"]}),
+                                    f"$bossbar set rpg:b$(n) color {b['bar']}", "$bossbar set rpg:b$(n) style notched_10",
+                                    "$execute store result bossbar rpg:b$(n) max run attribute @s minecraft:max_health get",
+                                    "$data modify storage rpg:boss bars append value $(n)"])
         spot.append(f"execute if entity @s[tag=rpg.bs_{bid}] if entity @a[distance=..{b['wake']},gamemode=!spectator] "
                     f"run return run function rpg:boss/wake_{bid}")
 
@@ -1234,15 +1241,20 @@ def build(h):
         ])
         fn(f"boss/wake_{bid}", [f"function rpg:boss/spawn_{bid}", "kill @s"])
         fn(f"boss/t_{bid}", [
-            f"execute store result bossbar {bar} value run data get entity @s Health",
+            "execute store result storage rpg:tmp bn.n int 1 run scoreboard players get @s rpg.bsn",
+            "function rpg:boss/bar_val with storage rpg:tmp bn",
             "scoreboard players add @s rpg.btime 1",
             f"execute if score @s rpg.btime matches 20.. run function rpg:boss/s_{bid}",
         ])
         fn(f"boss/s_{bid}", [
             "scoreboard players set @s rpg.btime 0",
             "scoreboard players add @s rpg.bsec 1",
+            "execute unless score @s rpg.bsn matches 1.. run function rpg:boss/bar_id",
+            "execute store result storage rpg:tmp bn.n int 1 run scoreboard players get @s rpg.bsn",
+            f"function rpg:boss/bar_ensure_{bid} with storage rpg:tmp bn",
             "execute unless entity @s[tag=rpg.bph2] store result score #h rpg.tmp run data get entity @s Health",
-            f"execute unless entity @s[tag=rpg.bph2] if score #h rpg.tmp matches ..{boss_hp(bid, b) // 2} run function rpg:boss/p_{bid}",
+            "execute unless entity @s[tag=rpg.bph2] store result score #hm rpg.tmp run attribute @s minecraft:max_health get 0.5",
+            f"execute unless entity @s[tag=rpg.bph2] if score #h rpg.tmp <= #hm rpg.tmp run function rpg:boss/p_{bid}",
             f"execute unless entity {near} run return 0",
             f"execute if entity @s[tag=rpg.bph2] if score @s rpg.bsec matches {b['cd2']}.. run return run function rpg:boss/a_{bid}",
             f"execute if score @s rpg.bsec matches {b['cd']}.. run function rpg:boss/a_{bid}",
@@ -1270,6 +1282,10 @@ def build(h):
             "tellraw @a " + snbt([{"text": "⚔ ", "color": "gold"}, {"selector": "@s", "color": "yellow"},
                                   {"text": " has defeated ", "color": "gold"}, {"text": b["name"], "color": b["color"], "bold": True},
                                   {"text": "!", "color": "gold"}]),
+            # everyone who fought shares the victory, not just whoever landed the last hit
+            f"execute at @s as @a[distance=..{BOSS_PARTY_RANGE},gamemode=!spectator] at @s run function rpg:boss/reward_{bid}",
+        ])
+        fn(f"boss/reward_{bid}", [
             "title @s title " + snbt({"text": "Victory", "color": "gold", "bold": True}),
             "title @s subtitle " + snbt({"text": b["name"] + " has fallen", "color": b["color"]}),
             "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1",
@@ -1277,11 +1293,47 @@ def build(h):
         ])
 
     fn("boss/load", load)
-    fn("boss/level", ["tag @s remove rpg.bnew", "$scoreboard players set @s rpg.mlvl $(level)", "function rpg:lvl/apply"])
+    fn("boss/level", [
+        "tag @s remove rpg.bnew", "$scoreboard players set @s rpg.mlvl $(level)", "function rpg:lvl/apply",
+        # more health for each extra player nearby when it wakes
+        f"execute store result score #np rpg.tmp if entity @a[distance=..{BOSS_PARTY_RANGE},gamemode=!spectator]",
+        "scoreboard players remove #np rpg.tmp 1",
+        f"execute if score #np rpg.tmp matches {BOSS_PARTY_MAX + 1}.. run scoreboard players set #np rpg.tmp {BOSS_PARTY_MAX}",
+        f"execute if score #np rpg.tmp matches 1.. store result storage rpg:tmp bp.m double {BOSS_PARTY_HP} run scoreboard players get #np rpg.tmp",
+        "execute if score #np rpg.tmp matches 1.. run function rpg:boss/party with storage rpg:tmp bp",
+        "function rpg:boss/bar_id",
+    ])
+    fn("boss/party", ["attribute @s minecraft:max_health modifier remove rpg:party",
+                      "$attribute @s minecraft:max_health modifier add rpg:party $(m) add_multiplied_total",
+                      "execute store result entity @s Health float 0.01 run attribute @s minecraft:max_health get 100"])
+    fn("boss/bar_id", ["execute store result score @s rpg.bsn run scoreboard players add #bsn rpg.const 1"])
+    fn("boss/bar_val", ["$execute store result bossbar rpg:b$(n) value run data get entity @s Health"])
+    fn("boss/bar_players", ["execute unless score @s rpg.bsn matches 1.. run return 0",
+                            "execute store result storage rpg:tmp bn.n int 1 run scoreboard players get @s rpg.bsn",
+                            "function rpg:boss/bar_show with storage rpg:tmp bn"])
+    fn("boss/bar_show", ["$bossbar set rpg:b$(n) players @a[distance=..40]"])
+    # bars of bosses that died or are in unloaded chunks go away; a boss that loads again remakes its bar
+    fn("boss/bar_gc", ["data modify storage rpg:boss todo set from storage rpg:boss bars",
+                       "data modify storage rpg:boss bars set value []", "function rpg:boss/bar_gc_step"])
+    fn("boss/bar_gc_step", ["execute unless data storage rpg:boss todo[0] run return 0",
+                            "data modify storage rpg:boss cur.n set from storage rpg:boss todo[0]",
+                            "data remove storage rpg:boss todo[0]",
+                            "function rpg:boss/bar_gc_one with storage rpg:boss cur",
+                            "function rpg:boss/bar_gc_step"])
+    fn("boss/bar_gc_one", ["$scoreboard players set #n rpg.tmp $(n)", "scoreboard players set #alive rpg.tmp 0",
+                           "execute as @e[tag=rpg.boss] if score @s rpg.bsn = #n rpg.tmp run scoreboard players set #alive rpg.tmp 1",
+                           "$execute if score #alive rpg.tmp matches 0 run return run bossbar remove rpg:b$(n)",
+                           "$data modify storage rpg:boss bars append value $(n)"])
+    fn("boss/bar_clear", ["execute unless data storage rpg:boss bars[0] run return 0",
+                          "data modify storage rpg:boss cur.n set from storage rpg:boss bars[0]",
+                          "data remove storage rpg:boss bars[0]",
+                          "function rpg:boss/bar_clear_one with storage rpg:boss cur", "function rpg:boss/bar_clear"])
+    fn("boss/bar_clear_one", ["$bossbar remove rpg:b$(n)"])
     fn("boss/tick_all", ["execute as @e[tag=rpg.boss] at @s run function rpg:boss/tick"])
     fn("boss/tick", tick)
     fn("boss/spot", spot)
-    fn("boss/slow", ["execute as @e[type=minecraft:interaction,tag=rpg.bspot] at @s run function rpg:boss/spot", *bars])
+    fn("boss/slow", ["execute as @e[type=minecraft:interaction,tag=rpg.bspot] at @s run function rpg:boss/spot",
+                     "execute as @e[tag=rpg.boss] at @s run function rpg:boss/bar_players", "function rpg:boss/bar_gc"])
     fn("boss/drain", [  # the lich heals itself from nearby players
         "tag @s add rpg.bcast",
         "execute as @a[distance=..6,gamemode=!spectator,gamemode=!creative] run damage @s 3 minecraft:magic by @e[tag=rpg.bcast,limit=1]",
@@ -1289,10 +1341,13 @@ def build(h):
         "particle minecraft:sculk_soul ~ ~1 ~ 2 1 2 0.02 20",
         "execute store result score #h rpg.tmp run data get entity @s Health",
         "scoreboard players add #h rpg.tmp 6",
-        f"execute if score #h rpg.tmp matches {BOSSES['crypt']['hp'] + 1}.. run scoreboard players set #h rpg.tmp {BOSSES['crypt']['hp']}",
+        # capped at its real (leveled, party-scaled) max health, not the base value
+        "execute store result score #hm rpg.tmp run attribute @s minecraft:max_health get",
+        "execute if score #h rpg.tmp > #hm rpg.tmp run scoreboard players operation #h rpg.tmp = #hm rpg.tmp",
         "execute store result entity @s Health float 1 run scoreboard players get #h rpg.tmp",
     ])
-    fn("boss/uninstall", [*[f"bossbar remove rpg:boss_{bid}" for bid in BOSSES],
+    fn("boss/uninstall", [*[f"bossbar remove rpg:boss_{bid}" for bid in BOSSES], "function rpg:boss/bar_clear",
+                          "scoreboard objectives remove rpg.bsn",
                           "kill @e[tag=rpg.boss]", "kill @e[type=minecraft:interaction,tag=rpg.bspot]",
                           "scoreboard objectives remove rpg.btime", "scoreboard objectives remove rpg.bsec"])
     fn("admin/boss", ["$execute positioned ^ ^ ^5 run function rpg:boss/spawn_$(id)"])

@@ -494,6 +494,7 @@ def build():
         "function rpg:nurse/player_slow",
         "function rpg:food/slow",
         "function rpg:soul/slow",
+        "function rpg:lvl/player_slow",
         "execute if score @s rpg.puid matches 1.. run function rpg:pet/player_check",
         "execute if score @s rpg.sw_cd matches 1.. run scoreboard players remove @s rpg.sw_cd 10",
         "execute if score @s rpg.mining.lvl matches 5.. if items entity @s weapon.mainhand minecraft:wooden_pickaxe[!minecraft:custom_data~{rpg_tierup:1b}] run item modify entity @s weapon.mainhand rpg:tierup_wood",

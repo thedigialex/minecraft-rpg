@@ -33,6 +33,10 @@ TREASURE_CHANCE = [(25, 0.03), (50, 0.04), (70, 0.05)]  # (min level, chance) of
 MAP_LEVEL, MAP_CHANCE = 30, 0.015
 XP_PER_BAND = 2                 # extra vanilla XP points per band on a player kill
 ELITE_XP, ELITE_CLASS_XP = 20, 100
+ASSIST_RANGE, ASSIST_PCT = 24, 50   # other players this close to a kill get this share of its class XP
+# rapid-kill guard (stops AFK farms minting treasure and class XP): each kill adds KILL_HEAT, which cools by
+# HEAT_COOL every half second (so 20 kills a minute never builds up); at FARM_HEAT the level bonuses pause
+KILL_HEAT, HEAT_COOL, FARM_HEAT, HEAT_CAP = 30, 5, 600, 1200
 
 # (dimension, base level, blocks per level, cap before biome/depth/spread)
 DIMENSIONS = [("minecraft:overworld", 1, 80, 55), ("minecraft:the_nether", 40, 50, 60), ("minecraft:the_end", 65, 250, 77)]
@@ -61,10 +65,15 @@ def build(h):
     js("data/rpg/predicate/elite_roll.json", {"type": "minecraft:random_chance", "chance": ELITE_CHANCE})
     write_loot(h, mobs)
 
-    fn("lvl/load", ["scoreboard objectives add rpg.mlvl dummy",
+    fn("lvl/load", ["scoreboard objectives add rpg.mlvl dummy", "scoreboard objectives add rpg.krate dummy",
                     "scoreboard players set #-1 rpg.const -1", "scoreboard players set #1000 rpg.const 1000"])
     fn("lvl/slow", ["execute as @e[type=#rpg:leveled,tag=!rpg.lv] at @s run function rpg:lvl/assign",
                     f"execute as @e[type=#rpg:leveled,tag=rpg.lv,tag=!rpg.lv{LEVEL_VERSION}] if score @s rpg.mlvl matches 1.. run function rpg:lvl/apply"])
+    fn("lvl/player_slow", [
+        "scoreboard players add @s rpg.krate 0",   # loot conditions need the score to exist
+        f"execute if score @s rpg.krate matches 1.. run scoreboard players remove @s rpg.krate {HEAT_COOL}",
+        f"execute if score @s rpg.krate matches {HEAT_CAP + 1}.. run scoreboard players set @s rpg.krate {HEAT_CAP}",
+    ])
     fn("lvl/tick", ["execute as @e[type=#minecraft:arrows,tag=!rpg.lva] run function rpg:lvl/arrow"])
 
     # ---- picking the level
@@ -167,12 +176,20 @@ def build(h):
     fn("lvl/kill_elite", [
         "advancement revoke @s only rpg:lvl/kill_elite",
         "execute if entity @s[gamemode=creative] run return 0",
+        f"execute if score @s rpg.krate matches {FARM_HEAT}.. run return 0",
         f"xp add @s {ELITE_XP} points",
         'title @s actionbar {"text":"★ Elite slain!","color":"gold","bold":true}',
+        "tag @s add rpg.killer",
+        f"execute at @s as @a[distance=..{ASSIST_RANGE},tag=!rpg.killer,gamemode=!spectator,gamemode=!creative,scores={{rpg.class=1..}}] "
+        f"run function rpg:lvl/elite_assist",
+        "tag @s remove rpg.killer",
         "execute unless score @s rpg.class matches 1.. run return 0",
         f"scoreboard players add @s rpg.cxp {ELITE_CLASS_XP}",
         "function rpg:class/check_up",
     ])
+    fn("lvl/elite_assist", [f"scoreboard players add @s rpg.cxp {ELITE_CLASS_XP * ASSIST_PCT // 100}",
+                            'title @s actionbar {"text":"★ Elite slain! (assist)","color":"gold"}',
+                            "function rpg:class/check_up"])
     fn("lvl/band", ["$tag @s add rpg.lb$(b)", '$data modify storage rpg:tmp lv.c set value "$(c)"'])
     fn("lvl/mods", [
         *[f"attribute @s minecraft:{a} modifier remove rpg:lvl" for a in ("max_health", "armor", "attack_damage")],
@@ -216,7 +233,19 @@ def build(h):
                               f"scoreboard players set #mb rpg.tmp {b}", "function rpg:lvl/kill"])
     fn("lvl/kill", [
         "execute if entity @s[gamemode=creative] run return 0",
+        f"scoreboard players add @s rpg.krate {KILL_HEAT}",
+        f'execute if score @s rpg.krate matches {FARM_HEAT}.. run return run title @s actionbar '
+        '{"text":"Killing very fast: level bonuses paused for a moment","color":"dark_gray"}',
         *[f"execute if score #mb rpg.tmp matches {b} run xp add @s {b * XP_PER_BAND} points" for b in BANDS],
+        "tag @s add rpg.killer",
+        f"execute at @s as @a[distance=..{ASSIST_RANGE},tag=!rpg.killer,gamemode=!spectator,gamemode=!creative,scores={{rpg.class=1..}}] "
+        "run function rpg:lvl/kill_assist",
+        "tag @s remove rpg.killer",
+        "scoreboard players set #assist rpg.tmp 0",
+        "function rpg:lvl/kill_class",
+    ])
+    fn("lvl/kill_assist", ["scoreboard players set #assist rpg.tmp 1", "function rpg:lvl/kill_class"])
+    fn("lvl/kill_class", [
         "execute unless score @s rpg.class matches 1.. run return 0",
         "scoreboard players operation #pb rpg.tmp = @s rpg.clvl",
         "scoreboard players remove #pb rpg.tmp 1",
@@ -224,23 +253,29 @@ def build(h):
         "scoreboard players add #pb rpg.tmp 1",
         "execute if score #pb rpg.tmp matches 9.. run scoreboard players set #pb rpg.tmp 8",
         "scoreboard players operation #pb rpg.tmp -= #mb rpg.tmp",
+        "execute if score #pb rpg.tmp matches 2.. if score #assist rpg.tmp matches 1 run return 0",
         'execute if score #pb rpg.tmp matches 2.. run return run title @s actionbar {"text":"Too weak to teach you anything","color":"dark_gray"}',
         "scoreboard players operation #bx rpg.tmp = #mb rpg.tmp",
         f"scoreboard players set #k rpg.tmp {BAND_XP}",
         "scoreboard players operation #bx rpg.tmp *= #k rpg.tmp",
         f"scoreboard players remove #bx rpg.tmp {BAND_XP // 2}",
+        f"scoreboard players set #k rpg.tmp {ASSIST_PCT}",
+        "execute if score #assist rpg.tmp matches 1 run scoreboard players operation #bx rpg.tmp *= #k rpg.tmp",
+        "execute if score #assist rpg.tmp matches 1 run scoreboard players operation #bx rpg.tmp /= #100 rpg.const",
         "scoreboard players operation @s rpg.cxp += #bx rpg.tmp",
         "execute store result storage rpg:tmp lv.x int 1 run scoreboard players get #bx rpg.tmp",
-        "function rpg:lvl/kill_msg with storage rpg:tmp lv",
+        "execute if score #assist rpg.tmp matches 1 run function rpg:lvl/assist_msg with storage rpg:tmp lv",
+        "execute if score #assist rpg.tmp matches 0 run function rpg:lvl/kill_msg with storage rpg:tmp lv",
         "function rpg:class/check_up",
     ])
     fn("lvl/kill_msg", ['$title @s actionbar {"text":"+$(x) class XP","color":"aqua"}'])
+    fn("lvl/assist_msg", ['$title @s actionbar {"text":"+$(x) class XP (assist)","color":"aqua"}'])
 
     fn("admin/mob_level", [  # /function rpg:admin/mob_level {level:40}: relevel the nearest mob
         "$execute as @n[type=#rpg:leveled,distance=..16] run function rpg:lvl/force {level:$(level)}"])
     fn("lvl/force", [*[f"tag @s remove rpg.lb{b}" for b in BANDS], "tag @s add rpg.lv",
                      "$scoreboard players set @s rpg.mlvl $(level)", "data remove entity @s CustomName", "function rpg:lvl/apply"])
-    fn("lvl/uninstall", ["scoreboard objectives remove rpg.mlvl"])
+    fn("lvl/uninstall", ["scoreboard objectives remove rpg.mlvl", "scoreboard objectives remove rpg.krate"])
 
 
 def has_vanilla_loot(h, mob):
@@ -257,7 +292,10 @@ def write_loot(h, mobs):
     def lvl_at_least(n):
         return {"type": "minecraft:entity_scores", "entity": "this", "scores": {"rpg.mlvl": {"min": n}}}
     elite = {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:nbt": "{Tags:[\"rpg.elite\"]}"}}
-    player = {"type": "minecraft:killed_by_player"}
+    # killed by a player who isn't farming (rpg.krate below the guard)
+    player = {"type": "minecraft:all_of", "terms": [
+        {"type": "minecraft:killed_by_player"},
+        {"type": "minecraft:entity_scores", "entity": "attacking_player", "scores": {"rpg.krate": {"max": FARM_HEAT - 1}}}]}
 
     def ench_book():
         return {"type": "minecraft:item", "name": "minecraft:book", "weight": 4,

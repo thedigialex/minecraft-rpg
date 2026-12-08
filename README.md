@@ -266,6 +266,10 @@ Each level above 1 adds **+8% health**, **+2.5% melee and arrow damage** and **+
 
 **Class XP by level:** a kill adds bonus class XP by the monster's band of 10 levels: 20 for Lv 1-10, 60 for 11-20, up to 300 for 71-80. Monsters two or more bands below you give no bonus (from class Lv 71 on, Lv 61-80 monsters always count). The usual combat XP is still added.
 
+**Playing together:** other players within 24 blocks of a kill get half its class XP bonus as an assist (half the elite bonus too), so healers and support classes level with the group.
+
+**Mob farms:** each kill heats up a counter that cools at about 20 kills a minute. Kill much faster than that for long (an AFK farm) and the level bonuses pause until you slow down: no band XP, no elite bonus, no treasure or maps. Normal drops and vanilla XP still come.
+
 The great-structure bosses have fixed levels: The Hollow King 20, The Vine Warden 30, Warlord Krell 35, Sehkara 45, Morvath 50, Archmagus Seren 55, Mother Grimsel 60, Jarnvald 70. Bosses scale at half the normal rate, and their helpers fight at the boss's level.
 
 **Elites:** about 1 monster in 50 is an elite: glowing, 2 levels higher, +50% health, with a gold "★" name and one trait: **Swift** (35% faster), **Armored** (+8 armor, +4 toughness, hard to knock back), **Vampiric** (keeps regenerating, +25% damage) or **Brute** (bigger, +40% damage). An elite drops its loot three times plus a treasure roll, and killing one gives 20 XP points and 100 class XP.
@@ -396,7 +400,7 @@ The names are `warrior_shrine`, `mage_shrine`, `hunter_shrine`, `ancient_ruins`,
 
 ### Great structures
 
-Eight big places, rarer than the others (about one every 600 blocks), each in its own biomes and guarded by a **named mini-boss**. The boss wakes when you get close: a boss bar shows its health to everyone within 40 blocks, and at half health it enters a second, angrier phase.
+Eight big places, rarer than the others (about one every 600 blocks), each in its own biomes and guarded by a **named mini-boss**. The boss wakes when you get close: a boss bar shows its health to everyone within 40 blocks (each boss has its own bar, so two groups can fight the same kind of boss at once), and at half health it enters a second, angrier phase. A boss gets +50% health for each extra player within 48 blocks when it wakes (up to 3 extra). When it falls, everyone within 48 blocks of the killer shares the victory and its 10 levels of XP.
 
 | Structure | Where | What's there | Boss |
 |---|---|---|---|
