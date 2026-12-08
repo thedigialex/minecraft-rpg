@@ -29,7 +29,7 @@ Download both zips from the repo's **Releases** page (or build them yourself, se
 
 ## Using it
 
-- **Menu:** press Esc and click **⚔ RPG Menu**, or type `/trigger rpg.menu`. It opens the RPG menu: **Character & skills** (your class screen), gathering skills, specializations, perks, the area-mode toggle and the minion guide. The Character button shows ✦ and a number when you have skill points to spend, or ⚑ when a path choice is waiting. The chat command version also shows live badges on the Character button.
+- **Menu:** press Esc and click **⚔ RPG Menu**, or type `/trigger rpg.menu`. It opens the RPG menu: **Character & skills** (your class screen), gathering skills, specializations, **Skill perks** (one screen with every skill's level, what its perks give you now and the next one), the area-mode toggle, the minion guide and the **Pets & mounts guide** (pets, dinosaurs, flying mounts and the nursery). The Character button shows ✦ and a number when you have skill points to spend, or ⚑ when a path choice is waiting. The chat command version also shows live badges on the Character button.
 - **Area mode:** the menu's **Area mode** button (or `/trigger rpg.toggle`) cycles **square → line → off**. Square breaks a 3×3 or 5×5 face around the block you mine; line breaks a straight line of 5 or 9 blocks going away from you, in the direction you're looking. While you hold a pickaxe or shovel with the perk, a light-blue particle outline shows exactly which blocks will break. Tree felling and area harvest work in both square and line mode.
 - **Sneak while breaking** to skip area mining, area digging, area harvest or tree felling for that block.
 - **Blocks you placed yourself give no XP** when you break them, to block place-and-break XP farming.

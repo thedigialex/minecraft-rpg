@@ -141,3 +141,88 @@ def build(h):
         "execute at @s as @e[type=minecraft:item,distance=..24] run data modify entity @s Age set value 0s",
     ])
     fn("soul/uninstall", [f"scoreboard objectives remove {o}" for o in ("rpg.soul", "rpg.soult", "rpg.soulp")])
+
+    write_pets_guide(js)
+
+
+GUIDE_W = 320
+PETS_GUIDE = {  # page -> (button label, colour, [(heading, text)])
+    "pets": ("🐾 Pets", "gold", [
+        ("Taming", "Almost any non-human mob can be tamed: animals, spiders, creepers, blazes, golems, fish and more. "
+                   "Bosses, villagers and other human-like mobs can't. Weaken the mob below 30% health, look at it and "
+                   "right-click with a honey bottle. Each try uses one bottle: 30% chance, +4% per Combat level, "
+                   "+25% if it's below 10% health. It works → you get a Pet Charm."),
+        ("Summoning", "Right-click the charm to call your pet or send it back. One pet can be out at a time. "
+                      "Sneak + right-click the charm to see its level, health and damage. Whoever holds a charm owns the pet, "
+                      "so you can trade pets."),
+        ("Fighting", "Your pet follows you, attacks what you attack and defends you. Your class skills never hurt it."),
+        ("Healing", "Right-click your pet with a honey bottle to heal half its health. A dismissed pet heals fully after a minute."),
+        ("Fainting", "A pet that dies faints back into its charm and recovers after 3 minutes. Royal Jelly (2 honey bottles + "
+                     "a glistering melon slice) revives and heals your most recent pet at once."),
+        ("Levels", "Pets gain XP from kills made while they're out and level up to 20: +5% health and +4% damage a level. "
+                   "Bigger mobs start stronger, so an iron golem hits much harder than a rabbit."),
+        ("Travel", "Your pet comes with you through waystones and /trigger home. If you log off or wander far, it returns to its charm."),
+    ]),
+    "dinos": ("🦖 Dinosaurs", "green", [
+        ("Where", "Raptors, triceratops, stegosaurus and the rare T-Rex roam jungles, savannas and badlands. "
+                  "Raptors hunt in packs and attack on sight; the herbivores only fight back. The T-Rex is a world boss."),
+        ("Taming", "Raptors, triceratops and stegosaurus tame like any pet: below 30% health, then a honey bottle. "
+                   "The T-Rex can't be tamed."),
+        ("Eggs", "Dinosaurs sometimes drop their egg and a T-Rex always does. Fossilized random eggs turn up in Excavation "
+                 "treasure, ancient ruins and dig sites. A random egg has a 5% chance to be a T-Rex: the only way to get one as a pet."),
+        ("Raising", "Hatch eggs in an Incubator (see Nursery), then feed the baby until it's grown. "
+                    "Raptors and T-Rexes eat meat; triceratops and stegosaurus eat plants."),
+    ]),
+    "mounts": ("🪽 Flying mounts", "aqua", [
+        ("The mounts", "A griffin, an arcane drake or a great hawk. Any class can ride any of them."),
+        ("Eggs", "Griffin eggs: warrior shrines, bandit camps, pillager outposts, woodland mansions. "
+                 "Drake eggs: mage shrines, wizard towers, bastions, end cities, Nether fortresses. "
+                 "Hawk eggs: hunter shrines, camps, jungle temples, fletcher houses. Ancient ruins can hold any of them."),
+        ("Raising", "Hatch the egg in an Incubator and feed the baby meat until it's grown. A grown mount flies off "
+                    "to wait for your Sky Horn."),
+        ("Sky Horn", "Craft it from a goat horn and any class emblem. Right-click to call your mount and climb on; blow it "
+                     "again to send it away. Raised more than one? Sneak + right-click to choose. It leaves 60 seconds after "
+                     "you walk away from it, and gives you Slow Falling in case you're high up."),
+    ]),
+    "nursery": ("🥚 Nursery", "yellow", [
+        ("Incubator", "Craft it from 3 glass (top), copper ingot, campfire, copper ingot (middle) and 3 hay blocks (bottom). "
+                      "You learn the recipe when you first pick up an egg. Place it like a block."),
+        ("Using it", "Right-click with an egg to put it in, and with fuel to warm it. Right-click with anything else to check on it. "
+                     "Sneak + right-click with an empty hand, or sneak + hit it, to pick it up (the egg comes along but "
+                     "loses its warmth)."),
+        ("Fuel", "Coal or charcoal 1 min, dried kelp block 2 min, blaze rod 2½ min, coal block 10 min; up to 20 minutes stored. "
+                 "An egg needs 10 minutes of warmth. A cold egg doesn't spoil, it just waits."),
+        ("Babies", "The egg hatches into a Pet Charm that belongs to whoever put it in. A baby follows you and can't fight "
+                   "or be hurt. Right-click it with food to feed it, with anything else to see how full it is."),
+        ("Food", "Meat (raw or cooked beef, pork, mutton, chicken, rabbit, cod, salmon): raptors, T-Rexes and mounts. "
+                 "Plants (wheat, carrots, potatoes, beetroot, apples, melon, berries, hay blocks): triceratops, stegosaurus."),
+        ("Growing", "A well-fed baby becomes a juvenile after about 15 minutes out, and is grown after about 35. "
+                    "A hungry baby stops growing until you feed it."),
+    ]),
+}
+
+
+def write_pets_guide(js):
+    """rpg:pets_guide, opened from the menu: a page per topic, each with a back button."""
+    for page, (label, color, sections) in PETS_GUIDE.items():
+        contents = [""]
+        for i, (head, text) in enumerate(sections):
+            contents += [{"text": f"{head}\n", "color": color, "bold": True},
+                         {"text": text + ("" if i == len(sections) - 1 else "\n\n"), "color": "gray"}]
+        js(f"data/rpg/dialog/pets_guide/{page}.json", {
+            "type": "minecraft:notice", "title": {"text": label, "color": color, "bold": True},
+            "body": [{"type": "minecraft:plain_message", "width": GUIDE_W, "contents": contents}],
+            "can_close_with_escape": True, "pause": False, "after_action": "none",
+            "action": {"label": {"text": "← Guide"}, "width": 120,
+                       "action": {"type": "minecraft:show_dialog", "dialog": "rpg:pets_guide"}}})
+    js("data/rpg/dialog/pets_guide.json", {
+        "type": "minecraft:multi_action", "title": {"text": "🐾 Pets & mounts guide", "color": "gold", "bold": True},
+        "body": [{"type": "minecraft:plain_message", "width": GUIDE_W, "contents": {
+            "text": "Tame mobs into pets with honey, hatch dinosaurs and flying mounts from eggs, and raise them in the nursery.",
+            "color": "gray"}}],
+        "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "none",
+        "actions": [{"label": {"text": label, "color": color}, "width": 220,
+                     "action": {"type": "minecraft:show_dialog", "dialog": f"rpg:pets_guide/{page}"}}
+                    for page, (label, color, _) in PETS_GUIDE.items()],
+        "exit_action": {"label": {"text": "← Menu"}, "width": 120,
+                        "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 1"}}})

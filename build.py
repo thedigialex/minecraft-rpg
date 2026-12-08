@@ -121,7 +121,7 @@ PERKS = {
         7: "+1.5 attack damage · +10% knockback resistance",
         8: "Second Wind: Regeneration II below 4 hearts (60s cooldown)",
         9: "+3 hearts max health",
-        10: "+2 attack damage · stronger Bloodlust",
+        10: "+2 attack damage · Bloodlust: stronger Regeneration on every kill",
     },
 }
 
@@ -1275,9 +1275,10 @@ def write_dialog():
              "action": {"type": "minecraft:run_command", "command": "/trigger rpg.ctrig set 22"}},
             {"label": {"text": "Classes & emblems"}, "width": 220,
              "action": {"type": "minecraft:show_dialog", "dialog": "rpg:choose_class"}},
-            *[{"label": ["", {"text": meta["name"], "color": meta["color"]}, {"text": " perks"}], "width": 220,
-               "action": {"type": "minecraft:run_command", "command": f"/trigger rpg.menu set {11 + i}"}}
-              for i, (s, meta) in enumerate(SKILLS.items())],
+            {"label": {"text": "✦ Skill perks", "color": "aqua"}, "width": 220,
+             "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 5"}},
+            {"label": {"text": "🐾 Pets & mounts guide", "color": "gold"}, "width": 220,
+             "action": {"type": "minecraft:show_dialog", "dialog": "rpg:pets_guide"}},
             {"label": {"text": "⛏ Area mode: square → line → off"}, "width": 220,
              "action": {"type": "minecraft:run_command", "command": "/trigger rpg.toggle"}},
             {"label": {"text": "🛠 Minion guide", "color": "gold"}, "width": 220,
@@ -1309,7 +1310,9 @@ def write_menu():
         "execute if score @s rpg.menu matches 4 run function rpg:menu/main",
         "execute if score @s rpg.menu matches 2 run function rpg:menu/class",
         "execute if score @s rpg.menu matches 3 run function rpg:menu/minions",
-        *[f"execute if score @s rpg.menu matches {11 + i} run function rpg:menu/perks/{s}" for i, (s, _) in enumerate(skills)],
+        # 11-16 were the old per-skill perk lists (chat buttons in old messages still send them)
+        "execute if score @s rpg.menu matches 5 run function rpg:menu/perks",
+        "execute if score @s rpg.menu matches 11..16 run function rpg:menu/perks",
         "scoreboard players set @s rpg.menu 0",
         "scoreboard players enable @s rpg.menu",
     ])
@@ -1370,8 +1373,8 @@ def write_menu():
                 {"text": "  "}, {"nbt": "f", "storage": "rpg:menu", "interpret": True, "color": "green"},
                 {"nbt": "e", "storage": "rpg:menu", "interpret": True, "color": "dark_gray"}, {"text": "  "}]
         perks_btn = {"text": "  [Perks]", "color": "aqua",
-                     "click_event": {"action": "run_command", "command": f"/trigger rpg.menu set {11 + i}"},
-                     "hover_event": {"action": "show_text", "value": f"Show {name} perks"}}
+                     "click_event": {"action": "run_command", "command": "/trigger rpg.menu set 5"},
+                     "hover_event": {"action": "show_text", "value": "Show your skill perks"}}
         fn(f"menu/line/{s}", [
             f"scoreboard players operation #lvl rpg.tmp = @s {lvl(s)}",
             f"scoreboard players operation #xp rpg.tmp = @s {xp(s)}",
@@ -1383,14 +1386,55 @@ def write_menu():
                                          {"score": {"name": "#next", "objective": "rpg.tmp"}, "color": "gray"},
                                          {"text": " XP", "color": "gray"}, perks_btn]),
         ])
-        perk_lines = ['tellraw @s ' + snbt(["", icon(s), {"text": f" {name} perks", "color": color, "bold": True}])]
-        for n in range(2, MAX_LEVEL + 1):
-            perk_lines.append(f"execute if score @s {lvl(s)} matches {n}.. run tellraw @s " + snbt(
-                [{"text": f" ✔ Lv {n}: ", "color": "green"}, {"text": PERKS[s][n], "color": "white"}]))
-            perk_lines.append(f"execute unless score @s {lvl(s)} matches {n}.. run tellraw @s " + snbt(
-                [{"text": f" · Lv {n}: ", "color": "dark_gray"}, {"text": PERKS[s][n], "color": "gray"}]))
-        perk_lines.append('tellraw @s {"text":" « back","color":"aqua","click_event":{"action":"run_command","command":"/trigger rpg.menu set 4"}}')
-        fn(f"menu/perks/{s}", perk_lines)
+    write_perks_dialog(skills)
+
+
+PERK_KINDS = [  # a later perk of the same kind replaces the earlier one in the summary
+    ("durability", "free"), ("double", "double"), ("bonus fish", "fish"), ("treasure", "treasure"), ("speed", "speed"),
+    ("3x3", "area"), ("5x5", "area"), ("luck", "luck"), ("attack damage", "damage"), ("max health", "health"),
+    ("knockback", "knockback"), ("bloodlust", "bloodlust"), ("felling (", "felling"),
+]
+
+
+def perk_summary(s, n):
+    """What a skill at level n gives, with superseded perks dropped: '35% double drops · +20% speed · ...'."""
+    kept = {}
+    for lv in range(2, n + 1):
+        for part in PERKS[s][lv].split(" · "):
+            low = part.lower()
+            kind = next((k for key, k in PERK_KINDS if key in low), part)
+            kept.pop(kind, None)
+            kept[kind] = part
+    return " · ".join(kept.values()) or "nothing yet"
+
+
+def write_perks_dialog(skills):
+    """One dialog with every gathering skill: its level, what it gives now and what's next (rpg.menu 5)."""
+    lines = []
+    for s, _ in skills:
+        for n in range(1, MAX_LEVEL + 1):
+            nxt = f"Lv {n + 1}: {PERKS[s][n + 1]}" if n < MAX_LEVEL else "all perks unlocked"
+            sel = f"execute if score @s {lvl(s)} matches {n}" if 1 < n < MAX_LEVEL else \
+                f"execute if score @s {lvl(s)} matches {'..1' if n == 1 else f'{MAX_LEVEL}..'}"
+            lines += [f"{sel} run data modify storage rpg:ui pk_{s} set value {snbt(perk_summary(s, n))}",
+                      f"{sel} run data modify storage rpg:ui nx_{s} set value {snbt(nxt)}"]
+        lines.append(f"execute store result storage rpg:ui lv_{s} int 1 run scoreboard players get @s {lvl(s)}")
+    lines.append("function rpg:menu/perks_show with storage rpg:ui")
+    fn("menu/perks", lines)
+    body = [""]
+    for i, (s, meta) in enumerate(skills):
+        body += [icon(s), {"text": f" {meta['name']} ", "color": meta["color"], "bold": True},
+                 {"text": f"Lv $(lv_{s})\n", "color": "white"},
+                 {"text": f"$(pk_{s})\n", "color": "green"},
+                 {"text": f"Next → $(nx_{s})" + ("" if i == len(skills) - 1 else "\n\n"), "color": "dark_gray"}]
+    d = {"type": "minecraft:multi_action", "title": {"text": "✦ Skill perks", "color": "aqua", "bold": True},
+         "body": [{"type": "minecraft:plain_message", "width": 320, "contents": body}],
+         "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "none",
+         "actions": [{"label": {"text": "📊 Skill XP"}, "width": 150,
+                      "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 4"}}],
+         "exit_action": {"label": {"text": "← Menu"}, "width": 150,
+                         "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 1"}}}
+    fn("menu/perks_show", ["$dialog show @s " + snbt(d)])
 
 
 # ---------------------------------------------------------------- resource pack
