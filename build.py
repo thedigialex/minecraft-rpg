@@ -9,6 +9,7 @@ import shutil
 import sys
 import zipfile
 
+import charms
 import classes
 import comforts
 import dinos
@@ -1588,6 +1589,8 @@ def apply_art_sheets():
     mounts.write_resourcepack(RP)
     dinos.write_resourcepack(RP)
     nursery.write_resourcepack(RP)
+    eggs = sorted(e.split(":")[1] for e in REGISTRY["minecraft:item"]["entries"] if e.endswith("_spawn_egg")) if REGISTRY else []
+    charms.write_resourcepack(RP, eggs, [f"dino_{sp}_icon" for sp in dinos.SPECIES] + [f"mount_{k}_icon" for k in nursery.MOUNT_KINDS])
 
 
 def zip_dir(src, dest):

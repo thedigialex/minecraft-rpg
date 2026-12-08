@@ -436,7 +436,7 @@ The structures are `castle_keep`, `crypt`, `arcane_academy`, `bandit_fortress`, 
 
 Almost any non-human mob can become a pet: animals, spiders, creepers, blazes, ghasts, golems, fish and more. Humans and human-like mobs can't (zombies, skeletons, villagers, illagers, piglins, witches, vexes), and neither can bosses (Ender Dragon, Wither, Warden, Elder Guardian), copper golems, creakings or tadpoles.
 
-- **Taming:** weaken the mob below 30% health, then look at it and tap right-click with a **honey bottle**. Each try uses one bottle. The chance is 30%, +4% per Combat level, +25% if it's below 10% health. If it works, you get a **Pet Charm** that looks like the mob's spawn egg.
+- **Taming:** weaken the mob below 30% health, then look at it and tap right-click with a **honey bottle**. Each try uses one bottle. The chance is 30%, +4% per Combat level, +25% if it's below 10% health. If it works, you get a **Pet Charm**: a gold medallion with the mob's egg on its face (with the resource pack).
 - **Summon / dismiss:** right-click the charm. One pet can be out at a time; summoning another sends the first one back. Sneak + right-click the charm to see its level, XP, health and damage. Whoever holds a charm can summon that pet, so you can trade pets with friends.
 - **Fighting:** your pet follows you, attacks what you attack, and defends you when something hits you. Your class skills don't hurt it.
 - **Healing:** tap right-click on your pet with a honey bottle to heal half its health. A dismissed pet heals fully after resting for a minute.
@@ -490,7 +490,7 @@ Each dinosaur is a body model plus one model per leg. The legs are separate so t
 4. Choose **File → Export → Export Block/Item Model** and save it as `art/dino_models/trex_body.json` (or whichever part it is). Put your texture PNGs next to it or in `art/dino_models/textures/`. Each texture's file name must match the name in the Textures panel.
 5. Run `python build.py`, copy `dist/rpg_skills_resources.zip` to your resource packs, then press **F3+T** in game to reload. If only the resource pack changed, you don't need to reinstall the data pack.
 
-You can change any part on its own. The Pet Charm icon is assembled from the body and legs automatically.
+You can change any part on its own. The Pet Charm icon is assembled from the body and legs automatically and set on the gold medallion.
 
 ## Animations
 
