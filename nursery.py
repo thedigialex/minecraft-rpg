@@ -240,7 +240,7 @@ def build(h):
             "minecraft:lore": [{"text": "Right-click to set it down in front of you.", "color": "gray", "italic": False},
                                {"text": "Put an egg in, then keep it fueled: coal, charcoal,", "color": "gray", "italic": False},
                                {"text": "blaze rods, dried kelp or coal blocks.", "color": "gray", "italic": False},
-                               {"text": "Sneak + right-click with an empty hand to pick it up.", "color": "dark_gray", "italic": False}],
+                               {"text": "Sneak + hit it, or sneak + right-click with an empty hand, to pick it up.", "color": "dark_gray", "italic": False}],
             **CASTABLE}
     js("data/rpg/recipe/incubator.json", {
         "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["GGG", "CFC", "HHH"],
@@ -320,6 +320,14 @@ def build(h):
         "kill @e[type=minecraft:text_display,tag=rpg.incut,distance=..1.6]",
         "execute if block ~ ~ ~ minecraft:barrier run setblock ~ ~ ~ minecraft:air",
         "kill @s",
+    ])
+    fn("nurse/incu_hit", [  # as the interaction: sneak + punch picks it up, a plain punch explains how
+        "data remove entity @s attack",
+        "execute on attacker run tag @s add rpg.clicker",
+        f"execute if entity {clicker} unless entity @a[tag=rpg.clicker,predicate=rpg:sneaking] run "
+        + tell_clicker("Sneak and hit the incubator (or sneak + right-click with an empty hand) to pick it up."),
+        "execute if entity @a[tag=rpg.clicker,predicate=rpg:sneaking] run function rpg:nurse/incu_pickup",
+        "tag @a remove rpg.clicker",
     ])
     fn("nurse/incu_pickup", [  # as the interaction
         *[f"execute if score @s rpg.ikind matches {i} run loot give {clicker} loot rpg:items/{egg_table[k]}"
@@ -624,7 +632,8 @@ def build(h):
     ])
     fn("nurse/grow_all", ["scoreboard players set #ngrow rpg.tmp 0",
                           "execute as @e[type=minecraft:wolf,tag=rpg.pbaby] at @s run function rpg:nurse/grow"])
-    fn("nurse/slow", [  # click boxes or folded wings whose hatchling is gone
+    fn("nurse/slow", [  # click boxes or folded wings whose hatchling is gone; punched incubators
+        "execute as @e[type=minecraft:interaction,tag=rpg.incu] if data entity @s attack at @s run function rpg:nurse/incu_hit",
         "execute as @e[type=minecraft:interaction,tag=rpg.pfeed] at @s run function rpg:nurse/orphan_feed",
         "execute as @e[type=minecraft:item_display,tag=rpg.pextra] run function rpg:nurse/orphan_extra",
     ])

@@ -6,9 +6,10 @@ and the name reads "[Lv 34] Zombie". Killing a mob near your own level gives bon
 """
 
 MAX_LEVEL = 80
-HP_PER_LEVEL = 0.04        # +4% max health per level above 1
+HP_PER_LEVEL = 0.08        # +8% max health per level above 1
 DMG_PER_LEVEL = 0.025      # +2.5% melee and arrow damage per level above 1
 ARMOR_PER_LEVEL = 0.125    # +1 armor per 8 levels
+LEVEL_VERSION = 2         # bump when the scaling changes: mobs leveled before get re-scaled
 BAND_XP = 40               # class XP for a kill in band b: b*BAND_XP - BAND_XP/2
 BANDS = range(1, 9)        # band b = levels 10b-9 .. 10b
 BAND_COLOR = {1: "gray", 2: "green", 3: "aqua", 4: "yellow", 5: "gold", 6: "red", 7: "dark_red", 8: "dark_purple"}
@@ -39,7 +40,8 @@ def build(h):
 
     fn("lvl/load", ["scoreboard objectives add rpg.mlvl dummy",
                     "scoreboard players set #-1 rpg.const -1", "scoreboard players set #1000 rpg.const 1000"])
-    fn("lvl/slow", ["execute as @e[type=#rpg:leveled,tag=!rpg.lv] at @s run function rpg:lvl/assign"])
+    fn("lvl/slow", ["execute as @e[type=#rpg:leveled,tag=!rpg.lv] at @s run function rpg:lvl/assign",
+                    f"execute as @e[type=#rpg:leveled,tag=rpg.lv,tag=!rpg.lv{LEVEL_VERSION}] if score @s rpg.mlvl matches 1.. run function rpg:lvl/apply"])
     fn("lvl/tick", ["execute as @e[type=#minecraft:arrows,tag=!rpg.lva] run function rpg:lvl/arrow"])
 
     # ---- picking the level
@@ -91,6 +93,7 @@ def build(h):
 
     # ---- applying it: #e = levels above 1 that count (bosses count half)
     fn("lvl/apply", [
+        f"tag @s add rpg.lv{LEVEL_VERSION}",
         "scoreboard players operation #e rpg.tmp = @s rpg.mlvl",
         "scoreboard players remove #e rpg.tmp 1",
         "execute if entity @s[tag=rpg.boss] run scoreboard players operation #e rpg.tmp /= #2 rpg.const",
