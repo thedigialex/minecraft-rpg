@@ -1190,7 +1190,7 @@ def write_class_menu(h):
             *sum(([{"text": f"{c['jobs'][0]} Emblem: ", "color": c["color"], "bold": True},
                    {"text": path_line(c) + "\n", "color": "gray"},
                    {"text": f"   {c['blurb']}\n\n", "color": "dark_gray"}] for n, c in CLASSES.items()), [])]}],
-        "can_close_with_escape": True, "pause": False, "after_action": "close",
+        "can_close_with_escape": True, "pause": False, "after_action": "none",
         "action": {"label": {"text": "Back"}, "width": 120,
                    "action": {"type": "minecraft:show_dialog", "dialog": "rpg:menu"}},
     })
@@ -1199,7 +1199,7 @@ def write_class_menu(h):
         "title": {"text": "Reset class?", "color": "red", "bold": True},
         "body": [{"type": "minecraft:plain_message", "contents": {
             "text": "You lose your class, paths, skill points and class level. Gathering skills are kept. You need a new emblem to pick a class again.", "color": "gray"}}],
-        "can_close_with_escape": True, "pause": False, "after_action": "close",
+        "can_close_with_escape": True, "pause": False, "after_action": "none",
         "yes": {"label": {"text": "Reset", "color": "red"},
                 "action": {"type": "minecraft:run_command", "command": "/trigger rpg.ctrig set 99"}},
         "no": {"label": {"text": "Cancel"}, "action": {"type": "minecraft:show_dialog", "dialog": "rpg:menu"}},

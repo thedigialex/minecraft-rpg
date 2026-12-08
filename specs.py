@@ -102,7 +102,7 @@ def build(h):
          "body": [{"type": "minecraft:plain_message", "width": 320, "contents": {
              "text": "At level 5 and 10 of each gathering skill, pick one of two. Hover for details. "
                      "Choices are permanent until a Tome of Forgetting.", "color": "gray"}}],
-         "columns": 2, "can_close_with_escape": True, "pause": False, "after_action": "close",
+         "columns": 2, "can_close_with_escape": True, "pause": False, "after_action": "none",
          "actions": "__A__", "exit_action": {"label": {"text": "← Menu"}, "width": 120,
                                              "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 1"}}}
     fn("spec/ui", ["function rpg:spec/ui_rows", "function rpg:spec/ui_show with storage rpg:ui"])

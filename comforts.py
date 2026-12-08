@@ -180,8 +180,8 @@ def build(h, skills):
          "body": [{"type": "minecraft:plain_message", "width": 240, "contents": {
              "text": f"Travel to a waystone you've found. Costs {WAY_COST_LEVELS} XP level; "
                      f"waystones recharge for {WAY_COOLDOWN // 20} seconds after use.", "color": "gray"}}],
-         "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "close",
-         "actions": "__A__", "exit_action": {"label": {"text": "Stay"}, "width": 120}}
+         "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "none",
+         "actions": "__A__", "exit_action": {"label": {"text": "Stay"}, "width": 120, "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 99"}}}
     fn("way/menu_show", ["$dialog show @s " + json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace('"__A__"', "$(a)")])
 
     # rpg.ctrig WAY_CODE + id, as the player at their position

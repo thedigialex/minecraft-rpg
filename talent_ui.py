@@ -37,7 +37,7 @@ def btn(label, action, tooltip=None, width=W):
 def dialog(title, body, actions="@@!a@@", exit_=None, columns=1, inputs=None):
     d = {"type": "minecraft:multi_action", "title": title,
          "body": [{"type": "minecraft:plain_message", "width": W + 20, "contents": b} for b in body],
-         "columns": columns, "can_close_with_escape": True, "pause": False, "after_action": "close", "actions": actions}
+         "columns": columns, "can_close_with_escape": True, "pause": False, "after_action": "none", "actions": actions}
     if inputs:
         d["inputs"] = inputs
     if exit_:
@@ -381,7 +381,7 @@ def build(h):
                                       "The choice is permanent; only a Tome of Forgetting resets it.", "color": "dark_gray"})
                 page = {"title": {"text": f"{p['name']} (Path {'I' * t})", "color": c["color"], "bold": True},
                         "body": [{"type": "minecraft:plain_message", "width": W + 20, "contents": lines}],
-                        "can_close_with_escape": True, "pause": False, "after_action": "close"}
+                        "can_close_with_escape": True, "pause": False, "after_action": "none"}
                 back = {"label": {"text": "← Other paths"}, "width": 150,
                         "action": {"type": "minecraft:show_dialog", "dialog": f"rpg:path/{cname}_{t}"}}
                 if ready:
@@ -397,8 +397,8 @@ def build(h):
                 "body": [{"type": "minecraft:plain_message", "width": W + 20, "contents": {
                     "text": "Click a path to read about its skills and buffs. You can look at all three before you choose.",
                     "color": "gray"}}],
-                "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "close",
-                "actions": acts, "exit_action": {"label": {"text": "Decide later"}, "width": 120}})
+                "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "none",
+                "actions": acts, "exit_action": {"label": {"text": "Decide later"}, "width": 120, "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 99"}}})
 
     # ---------------- help page
     js("data/rpg/dialog/talent_help.json", {
@@ -429,7 +429,7 @@ def build(h):
             {"text": "Starting over\n", "color": "gold", "bold": True},
             {"text": "A Tome of Forgetting (rare, found in chests) refunds every point and lets you choose your paths again.",
              "color": "gray"}]}],
-        "can_close_with_escape": True, "pause": False, "after_action": "close",
+        "can_close_with_escape": True, "pause": False, "after_action": "none",
         "action": btn({"text": "← Character"}, trig(19), width=120)})
 
     # ---------------- main menu (rpg.menu 1): the Character button shows waiting points or a path choice
@@ -452,8 +452,8 @@ def build(h):
     fn("menu/open_pts", ["$data modify storage rpg:ui a prepend value " + mj(char([{"text": "  ✦ @@pt@@", "color": "gold", "bold": True}]))])
     fn("menu/open_show", ["$dialog show @s " + mj({
         "type": "minecraft:multi_action", "title": {"text": "⚔ RPG Skills", "color": "gold", "bold": True},
-        "body": menu_body, "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "close",
-        "actions": "@@!a@@", "exit_action": {"label": {"text": "Close"}, "width": 120}})])
+        "body": menu_body, "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "none",
+        "actions": "@@!a@@", "exit_action": {"label": {"text": "Close"}, "width": 120, "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 99"}}})])
 
     # ---------------- level-up nudge: which pool the new point went to
     nudge = []
@@ -519,7 +519,7 @@ def build(h):
 
     # ---------------- rpg.ctrig handler
     tr = ["scoreboard players operation #t rpg.tmp = @s rpg.ctrig",
-          "scoreboard players set @s rpg.ctrig 0", "scoreboard players enable @s rpg.ctrig"]
+          "scoreboard players set @s rpg.ctrig 0", "scoreboard players enable @s rpg.ctrig", "dialog clear @s"]
     for cname, c in CLASSES.items():
         tr.append(f"execute if score #t rpg.tmp matches {c['id']} run tellraw @s "
                   + snbt(["", {"text": f"[RPG] Craft a {c['jobs'][0]} Emblem and right-click it: ", "color": "yellow"},

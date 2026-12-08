@@ -1273,10 +1273,10 @@ def write_dialog():
         "type": "minecraft:multi_action",
         "title": {"text": "⚔ RPG Skills", "color": "gold", "bold": True},
         "external_title": {"text": "⚔ RPG Menu"},
-        "body": body, "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "close",
+        "body": body, "columns": 1, "can_close_with_escape": True, "pause": False, "after_action": "none",
         "actions": [{"label": {"text": "⚔ Character & skills", "color": "light_purple"}, "width": 220,
                      "action": {"type": "minecraft:run_command", "command": "/trigger rpg.ctrig set 19"}}, *rest],
-        "exit_action": {"label": {"text": "Close"}, "width": 120},
+        "exit_action": {"label": {"text": "Close"}, "width": 120, "action": {"type": "minecraft:run_command", "command": "/trigger rpg.menu set 99"}},
     })
     js("data/minecraft/tags/dialog/quick_actions.json", {"values": ["rpg:menu"]})
     js("data/minecraft/tags/dialog/pause_screen_additions.json", {"values": ["rpg:menu"]})
@@ -1286,6 +1286,9 @@ def write_dialog():
 def write_menu():
     skills = list(SKILLS.items())
     fn("menu/handle", [
+        # dialogs stay open after a click (after_action none): closing them would drop back to the pause
+        # screen, which freezes single-player before the click is handled
+        "dialog clear @s",
         "execute if score @s rpg.menu matches 1 run function rpg:menu/open",
         "execute if score @s rpg.menu matches 4 run function rpg:menu/main",
         "execute if score @s rpg.menu matches 2 run function rpg:menu/class",
@@ -1295,6 +1298,7 @@ def write_menu():
         "scoreboard players enable @s rpg.menu",
     ])
     fn("menu/toggle", [
+        "dialog clear @s",
         # cycle: square -> line -> off -> square
         "scoreboard players set #st rpg.tmp 0",
         "execute if score @s rpg.amode matches 1 run scoreboard players set #st rpg.tmp 1",
