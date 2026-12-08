@@ -44,7 +44,7 @@ BIOME_BONUS = {
     "hard": (5, ["#minecraft:is_jungle", "#minecraft:is_badlands", "minecraft:dark_forest", "minecraft:pale_garden",
                  "minecraft:swamp", "minecraft:mangrove_swamp", "minecraft:snowy_slopes", "minecraft:frozen_peaks",
                  "minecraft:jagged_peaks", "minecraft:stony_peaks", "minecraft:ice_spikes", "minecraft:soul_sand_valley",
-                 "minecraft:basalt_deltas"]),
+                 "minecraft:basalt_deltas", "minecraft:ice_caves"]),
     "deep": (15, ["minecraft:deep_dark"]),
 }
 

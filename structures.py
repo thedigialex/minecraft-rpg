@@ -10,7 +10,7 @@ import os
 import random
 import struct
 
-DATA_VERSION = 5023  # 26.3 world_version
+DATA_VERSION = 5136  # 26.4 world_version
 
 # ---------------------------------------------------------------- NBT
 

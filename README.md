@@ -1,6 +1,6 @@
 # RPG Skills: skills, classes and minions
 
-A data pack and resource pack that turn Minecraft Java into a light RPG. No mods: it runs on vanilla **26.3** (also tested on **26.4-rc-1**), single-player or on a server.
+A data pack and resource pack that turn Minecraft Java into a light RPG. No mods: it runs on vanilla **26.4** (the data pack needs 26.4 or newer, so update the game first), single-player or on a server.
 
 **What's in it**
 

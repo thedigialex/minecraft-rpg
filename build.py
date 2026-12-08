@@ -1,4 +1,4 @@
-"""Builds the RPG Skills data pack + resource pack for Minecraft Java 26.3+.
+"""Builds the RPG Skills data pack + resource pack for Minecraft Java 26.4+.
 
 Usage:  python build.py [path/to/vanilla/generated]   (optional: validates ids against registries.json)
 Output: datapack/rpg_skills, resourcepack/rpg_resources, dist/*.zip
@@ -38,7 +38,7 @@ DP = os.path.join(ROOT, "datapack", "rpg_skills")
 RP = os.path.join(ROOT, "resourcepack", "rpg_resources")
 DIST = os.path.join(ROOT, "dist")
 
-DATA_FORMAT = (121, 129)      # 26.3 .. 26.4
+DATA_FORMAT = (129, 129)      # 26.4 (it names 26.4-only mobs, so it can't load on 26.3)
 RESOURCE_FORMAT = (97, 104)
 
 # ---------------------------------------------------------------- tuning
@@ -189,7 +189,7 @@ KILL_XP = {
     "pillager": 12, "vindicator": 15, "evoker": 30, "illusioner": 30, "ravager": 40, "vex": 5,
     "phantom": 12, "guardian": 15, "elder_guardian": 100, "shulker": 15, "silverfish": 2,
     "endermite": 3, "breeze": 20, "creaking": 20, "warden": 200, "wither": 300, "ender_dragon": 500,
-    "zombie_nautilus": 10,
+    "zombie_nautilus": 10, "frostbite": 12,
 }
 
 # replanting: product item -> (crop block, seed item, soil block)
