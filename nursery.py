@@ -1,9 +1,9 @@
-"""Nursery: eggs, the Incubator, hatchlings that grow up, and the Sky Horn.
+"""Nursery: eggs, the Incubator, hatchlings that grow up, and mount charms.
 
 Dinosaur and Sky Mount eggs hatch in an Incubator kept warm with fuel. The hatchling is a pet (pets.py) with
 a growth stage in its record: it follows you, doesn't fight, and grows while its belly is full. Fed babies become
-juveniles, then adults. A grown dinosaur is an ordinary pet; a grown Sky Mount answers your Sky Horn instead
-(goat horn + any class emblem), which calls whichever of your raised mounts you picked.
+juveniles, then adults. A grown dinosaur is an ordinary pet; a grown Sky Mount leaves the pet system and its charm
+becomes a Mount Charm that calls it to ride (whoever holds the charm can call it). Old Sky Horns still work.
 
 Incubator: an interaction (tag rpg.incu; scores rpg.ikind = egg kind, rpg.iheat = seconds of fuel, rpg.iprog =
 seconds warmed, rpg.oid = who put the egg in) with a barrier for collision, an item display for the nest, one
@@ -211,7 +211,7 @@ def write_resourcepack(rp):
 # ---------------------------------------------------------------- data pack
 def build(h):
     fn, js, snbt = h["fn"], h["js"], h["snbt"]
-    objs = ["rpg.ikind", "rpg.iheat", "rpg.iprog", "rpg.nhung", "rpg.msel", "rpg.mmig", "rpg.hcraft", "rpg.hok", "rpg.nrec",
+    objs = ["rpg.ikind", "rpg.iheat", "rpg.iprog", "rpg.nhung", "rpg.msel", "rpg.mmig", "rpg.hcraft", "rpg.hok", "rpg.nrec", "rpg.mcm",
             *[f"rpg.m_{c}" for c in MOUNT_KINDS]]
     say = lambda text, color="gray": "tellraw @s " + snbt({"text": f"[RPG] {text}", "color": color})  # noqa: E731
     clicker = "@a[tag=rpg.clicker,limit=1]"
@@ -254,7 +254,7 @@ def build(h):
     js("data/rpg/tags/item/incubator_fuel.json", {"values": [f"minecraft:{i}" for i, _ in FUEL]})
     fn("admin/give_nursery", ["loot give @s loot rpg:items/incubator", *[f"loot give @s loot rpg:items/{egg_table[k]}" for k in KINDS],
                               "give @s minecraft:coal 32", "give @s minecraft:beef 32", "give @s minecraft:wheat 32",
-                              "loot give @s loot rpg:items/sky_whistle"])
+                              *[f"loot give @s loot rpg:items/mount_charm_{c}" for c in MOUNT_KINDS]])
 
     # mount eggs in vanilla chests (structure chests get theirs in structures.py)
     h.setdefault("chest_extra", {})
@@ -471,7 +471,7 @@ def build(h):
                                {"text": " popped out of the incubator with its charm. Summon it and feed it ", "color": "gray", "bold": False},
                                {"text": "($(diet))", "color": "yellow", "bold": False},
                                {"text": " to make it grow.", "color": "gray", "bold": False}]),
-        "recipe give @s rpg:royal_jelly", "recipe give @s rpg:sky_horn"])
+        "recipe give @s rpg:royal_jelly"])
 
     # ---------------- summoning a hatchling (called from pet/summon)
     fn("nurse/prep", ["$data modify storage rpg:tmp pr merge from storage rpg:nurse s.$(kind)_$(stage)"])
@@ -611,12 +611,12 @@ def build(h):
         "$execute unless score @s rpg.msel matches 1.. run function rpg:nurse/select_$(kind)",
         "$clear @s *[minecraft:custom_data~{rpg_pet:$(uid)}]",
         "scoreboard players reset @s rpg.puid",
-        "recipe give @s rpg:sky_horn",
+        "$loot give @s loot rpg:items/mount_charm_$(kind)",
         "$tellraw @s " + snbt([{"text": "✦ Your $(fb) is fully grown! ", "color": "aqua", "bold": True},
-                               {"text": "It's ready to carry you. Call it with a ", "color": "gray", "bold": False},
-                               {"text": "Sky Horn", "color": "aqua", "bold": False},
-                               {"text": " (craft a goat horn with any class emblem). Sneak + right-click the horn to choose "
-                                        "which of your mounts it calls.", "color": "gray", "bold": False}]),
+                               {"text": "It's ready to carry you. Its charm is now a ", "color": "gray", "bold": False},
+                               {"text": "Mount Charm", "color": "aqua", "bold": False},
+                               {"text": ": right-click it to call your mount and climb on, and again to send it away.",
+                                "color": "gray", "bold": False}]),
     ])
 
     # ---------------- every tick / every 10 ticks
@@ -647,7 +647,20 @@ def build(h):
     fn("nurse/player_slow", [
         "execute unless score @s rpg.mmig matches 1 run function rpg:nurse/migrate",
         "execute unless score @s rpg.nrec matches 1 if items entity @s container.* *[minecraft:custom_data~{rpg_egg:1b}] run function rpg:nurse/first_egg",
+        "execute unless score @s rpg.mcm matches 1 run function rpg:nurse/charm_migrate",
     ])
+    # mounts raised before charms replaced the Sky Horn get a charm each, once
+    fn("nurse/charm_migrate", [
+        "scoreboard players set @s rpg.mcm 1",
+        *[f"execute if score @s rpg.m_{c} matches 1 run loot give @s loot rpg:items/mount_charm_{c}" for c in MOUNT_KINDS],
+        "execute if score @s rpg.m_griffin matches 1 run return run function rpg:nurse/charm_migrate_msg",
+        "execute if score @s rpg.m_drake matches 1 run return run function rpg:nurse/charm_migrate_msg",
+        "execute if score @s rpg.m_hawk matches 1 run return run function rpg:nurse/charm_migrate_msg",
+    ])
+    fn("nurse/charm_migrate_msg", ["tellraw @s " + snbt([
+        {"text": "[RPG] ", "color": "aqua"},
+        {"text": "Your mounts now come from Mount Charms: you got one for each mount you've raised. "
+                 "Right-click a charm to call that mount.", "color": "gray"}])])
     fn("nurse/first_egg", [
         "scoreboard players set @s rpg.nrec 1",
         "recipe give @s rpg:incubator",
@@ -666,7 +679,29 @@ def build(h):
     for i, c in enumerate(MOUNT_KINDS, 1):
         fn(f"nurse/select_{c}", [f"scoreboard players set @s rpg.msel {i}"])
 
-    # ---------------- Sky Horn: goat horn + any class emblem
+    # ---------------- Mount Charms: right-click calls that mount, again sends it away
+    for c in MOUNT_KINDS:
+        js(f"data/rpg/loot_table/items/mount_charm_{c}.json", {"type": "minecraft:command", "pools": [{"rolls": 1, "entries": [
+            {"type": "minecraft:item", "name": "minecraft:paper", "modifier": {"type": "minecraft:set_components", "components": {
+                "minecraft:item_model": f"rpg:mount_{c}_icon",
+                "minecraft:item_name": {"text": f"{kind_name(c)} Charm", "color": "aqua"},
+                "minecraft:custom_data": {"rpg_token": True, "rpg_mcharm": True, "rpg_mount": c},
+                "minecraft:max_stack_size": 1, "minecraft:enchantment_glint_override": True,
+                "minecraft:rarity": "rare",
+                "minecraft:lore": [{"text": t, "color": "gray", "italic": False} for t in (
+                    f"Your grown {kind_name(c).lower()}.", "Right-click: call it and climb on,", "or send it away.")],
+                **CASTABLE}}}]}]})
+    fn("nurse/charm_read", [  # as the player, $(slot) holds a Mount Charm
+        *[f'$execute if items entity @s $(slot) *[minecraft:custom_data~{{rpg_mount:"{c}"}}] run return run function rpg:nurse/charm_call_{c}'
+          for c in MOUNT_KINDS]])
+    for c in MOUNT_KINDS:
+        fn(f"nurse/charm_call_{c}", [
+            'execute if score @s rpg.cdw matches 1.. run return run function rpg:class/msg {text:"Your mount needs a moment",color:"gray"}',
+            "scoreboard players set @s rpg.cdw 100",
+            f'function rpg:class/mount/summon {{harness:"{HARNESS[c]}",creature:"{c}"}}',
+        ])
+
+    # ---------------- old Sky Horns (no longer craftable) still call your chosen mount
     fn("nurse/horn", [  # as the player (right-clicked a Sky Horn / old Sky Whistle)
         "scoreboard players set #n rpg.tmp 0",
         *[f"execute if score @s rpg.m_{c} matches 1 run scoreboard players add #n rpg.tmp 1" for c in MOUNT_KINDS],
@@ -701,29 +736,6 @@ def build(h):
         *[f"execute if score @s rpg.msel matches {i} if score @s rpg.m_{c} matches 1 run return 0" for i, c in enumerate(MOUNT_KINDS, 1)],
         "function rpg:nurse/horn_step",
     ])
-    # the recipe can't tell an emblem from plain paper, so check what went in and refund a paper craft
-    js("data/rpg/advancement/nurse/horn_crafted.json", {
-        "criteria": {"craft": {"trigger": "minecraft:recipe_crafted", "conditions": {"recipes": "rpg:sky_horn"}}},
-        "rewards": {"function": "rpg:nurse/horn_crafted"}})
-    js("data/rpg/advancement/nurse/horn_emblem.json", {
-        "criteria": {cname: {"trigger": "minecraft:recipe_crafted", "conditions": {
-            "recipes": "rpg:sky_horn",
-            "ingredients": [{"items": "minecraft:paper", "predicates": {"minecraft:custom_data": f'{{rpg_emblem:"{cname}"}}'}}]}}
-            for cname in CLASSES},
-        "requirements": [list(CLASSES)],
-        "rewards": {"function": "rpg:nurse/horn_emblem"}})
-    fn("nurse/horn_crafted", ["advancement revoke @s only rpg:nurse/horn_crafted", "scoreboard players set @s rpg.hcraft 1"])
-    fn("nurse/horn_emblem", ["advancement revoke @s only rpg:nurse/horn_emblem", "scoreboard players set @s rpg.hok 1"])
-    fn("nurse/horn_check", [  # next tick after crafting a horn
-        "execute unless score @s rpg.hok matches 1 run function rpg:nurse/horn_refund",
-        "scoreboard players set @s rpg.hcraft 0", "scoreboard players set @s rpg.hok 0",
-    ])
-    fn("nurse/horn_refund", [
-        "clear @s *[minecraft:custom_data~{rpg_whistle:1b}] 1",
-        "give @s minecraft:goat_horn", "give @s minecraft:paper",
-        say("A Sky Horn needs a class emblem, not plain paper. You got your goat horn and paper back.", "red"),
-    ])
-
     # testing shortcuts
     fn("admin/hatch_now", ["execute as @e[type=minecraft:interaction,tag=rpg.incu,distance=..6,sort=nearest,limit=1] "
                            f"if score @s rpg.ikind matches 1.. run scoreboard players set @s rpg.iprog {HATCH_SECS - 3}",

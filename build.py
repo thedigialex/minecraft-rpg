@@ -457,7 +457,6 @@ def build():
         "execute if score @s rpg.class matches 1.. run function rpg:class/gain",
         "execute if score @s rpg.ctrig matches 1.. run function rpg:class/trigger",
         "function rpg:comforts/tick",
-        "execute if score @s rpg.hcraft matches 1.. run function rpg:nurse/horn_check",
         "execute if score @s rpg.class matches 1.. run function rpg:class/tick",
         *[f"execute if score #c.{s} rpg.tmp matches 1.. run function rpg:skills/{s}/event"
           for s in ("mining", "woodcutting", "excavation", "farming")],
@@ -1084,7 +1083,6 @@ def build():
         *[f"loot give @s loot rpg:items/emblem_{c}" for c in classes.CLASSES],
         *[f"loot give @s loot rpg:items/seal_{c}_{t}" for c in classes.CLASSES for t in classes.JOB_LEVELS],
         *[f"loot give @s loot rpg:items/{w[0]}" for w in classes.WEAPONS.values()],
-        "loot give @s loot rpg:items/sky_whistle",
         "loot give @s loot rpg:items/tome",
     ])
     # the corner HUD was removed: delete the per-player boss bars it left in worlds

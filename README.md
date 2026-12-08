@@ -101,7 +101,7 @@ Using a **different** emblem switches class. You lose your class, job and class 
 - **Warrior and Mage:** right-click with the class weapon to cast the selected skill.
 - **Hunter:** shoot normally. The selected skill powers up that shot. Hunters also have **permanent Speed I** at every job.
 - **Hunter's Evasive Roll:** select it and start drawing your bow to dash backwards.
-- **Sky Horn** (5s cooldown, no mana): right-click it to summon a flying mount you've raised and climb on: a **griffin**, an **arcane drake** or a **great hawk**, with flapping wings. Craft it from a **goat horn and any class emblem**, and raise the mount from an egg in the [Nursery](#nursery). Any class can ride any of them; if you've raised more than one, sneak + right-click to choose which one comes. It flies twice as fast as a normal happy ghast. It stays while you ride it or stand within 8 blocks of it. Once you're farther away it leaves after 60 seconds, and you get Slow Falling for 15 seconds in case you're high up. Blow the horn again while it's out to send it away. Old Sky Whistles still work as horns, and anyone who had reached class Lv 30 before this update keeps their class's mount.
+- **Mount Charm** (5s cooldown, no mana): when a flying mount you raised from an egg is fully grown, its charm becomes a Mount Charm (a **griffin**, an **arcane drake** or a **great hawk**, with flapping wings). Right-click it to call the mount and climb on; right-click again while it's out to send it away. Any class can ride any of them, and whoever holds the charm can call that mount. It flies twice as fast as a normal happy ghast. It stays while you ride it or stand within 8 blocks of it. Once you're farther away it leaves after 60 seconds, and you get Slow Falling for 15 seconds in case you're high up. The Sky Horn is gone: old horns still work, and players who had already raised mounts get a charm for each one.
 - **Charge and Blink grow with class level:** range goes from 6 to 12 blocks (Charge) and 12 to 24 blocks (Blink), and their cooldown drops to half at class Lv 30.
 - **F (swap hands)** with your class weapon cycles through your 3 equipped skills.
 - **Skills cost a little hunger** as well as mana: about ¼ of a hunger point for a 10-mana skill, up to about 1½ points for Meteor (60 mana).
@@ -117,7 +117,7 @@ Testing commands:
 /function rpg:admin/full_mana
 /function rpg:admin/give_class_items
 ```
-`set_path` picks a path without a seal: tier 1 or 2, path 1–3 in the order the path menu lists them. `max_ranks` puts every skill and buff you have at rank 5. `give_class_items` gives every emblem, seal and starter weapon, the Sky Horn and a Tome of Forgetting, plus the Handbook and all 4 recipe books. `/function rpg:admin/give_books` gives just the books. (Data packs can't add items to the creative inventory, so this is the way to review them.)
+`set_path` picks a path without a seal: tier 1 or 2, path 1–3 in the order the path menu lists them. `max_ranks` puts every skill and buff you have at rank 5. `give_class_items` gives every emblem, seal and starter weapon, and a Tome of Forgetting, plus the Handbook and all 4 recipe books. `/function rpg:admin/give_books` gives just the books. (Data packs can't add items to the creative inventory, so this is the way to review them.)
 
 ### Mage wands
 
@@ -477,9 +477,9 @@ Flying mounts and dinosaurs both start as eggs. Keep the egg warm until it hatch
 - **Fuel:** coal or charcoal (1 minute), dried kelp block (2 minutes), blaze rod (2½ minutes) or coal block (10 minutes). It holds up to 20 minutes of heat. An egg needs **10 minutes of warmth** to hatch. A cold egg doesn't spoil; it just stops until you add more fuel.
 - **Hatching:** the egg pops out as a Pet Charm ("Baby Griffin" and so on). It belongs to whoever put the egg in. Summon it with the charm like any pet.
 - **Babies:** a baby follows you around and can't fight or be hurt. Right-click it with food to feed it: **meat** for raptors, T-Rexes and all three mounts (raw or cooked beef, pork, mutton, chicken, rabbit, cod or salmon), **plants** for triceratops and stegosaurus (wheat, carrots, potatoes, beetroot, apples, melon slices, sweet or glow berries, hay blocks). Right-click with anything else to see how full it is and how close it is to growing. A full baby grows while it's out; a hungry one stops growing and tells you it's hungry.
-- **Growing up:** after about **15 minutes** of being fed it becomes a juvenile (bigger), and after about **35 minutes** in all it's grown. A grown dinosaur becomes a normal dinosaur pet. A grown mount flies off to wait for your [Sky Horn](#classes-phase-2): the charm goes away and the horn can call it from then on.
+- **Growing up:** after about **15 minutes** of being fed it becomes a juvenile (bigger), and after about **35 minutes** in all it's grown. A grown dinosaur becomes a normal dinosaur pet. A grown mount's charm becomes a [Mount Charm](#classes-phase-2) that calls it to ride.
 
-Testing: `/function rpg:admin/give_nursery` gives an Incubator, one egg of each kind, coal, beef, wheat and a Sky Horn. `/function rpg:admin/hatch_now` makes the nearest egg hatch in a few seconds, and `/function rpg:admin/grow_now` moves your baby to the next stage.
+Testing: `/function rpg:admin/give_nursery` gives an Incubator, one egg of each kind, coal, beef, wheat and a Mount Charm for each flying mount. `/function rpg:admin/hatch_now` makes the nearest egg hatch in a few seconds, and `/function rpg:admin/grow_now` moves your baby to the next stage.
 
 ### Editing the dinosaur models in Blockbench
 

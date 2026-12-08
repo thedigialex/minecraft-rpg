@@ -178,11 +178,11 @@ PETS_GUIDE = {  # page -> (button label, colour, [(heading, text)])
         ("Eggs", "Griffin eggs: warrior shrines, bandit camps, pillager outposts, woodland mansions. "
                  "Drake eggs: mage shrines, wizard towers, bastions, end cities, Nether fortresses. "
                  "Hawk eggs: hunter shrines, camps, jungle temples, fletcher houses. Ancient ruins can hold any of them."),
-        ("Raising", "Hatch the egg in an Incubator and feed the baby meat until it's grown. A grown mount flies off "
-                    "to wait for your Sky Horn."),
-        ("Sky Horn", "Craft it from a goat horn and any class emblem. Right-click to call your mount and climb on; blow it "
-                     "again to send it away. Raised more than one? Sneak + right-click to choose. It leaves 60 seconds after "
-                     "you walk away from it, and gives you Slow Falling in case you're high up."),
+        ("Raising", "Hatch the egg in an Incubator and feed the baby meat until it's grown. When it's grown, its charm "
+                    "becomes a Mount Charm."),
+        ("Riding", "Right-click the Mount Charm to call your mount and climb on; right-click again to send it away. "
+                   "It leaves 60 seconds after you walk away from it, and gives you Slow Falling in case you're high up. "
+                   "Whoever holds the charm can call the mount, so keep it safe (or lend it to a friend)."),
     ]),
     "nursery": ("🥚 Nursery", "yellow", [
         ("Incubator", "Craft it from 3 glass (top), copper ingot, campfire, copper ingot (middle) and 3 hay blocks (bottom). "

@@ -8,7 +8,6 @@ from classes import (BUFF_CODES, CASTABLE, CLASSES, JOB_LEVELS, MAX_RANK, RANK_C
 
 POINT_RANGES = {0: (2, 9), 1: (10, 29), 2: (30, 55)}   # class levels whose level-up gives that tier a point
 RANK_POWER, RANK_CD, RANK_RANGE = 15, 6, 25           # % per rank above 1: power, cooldown cut, dash range
-WHISTLE_LEVEL = JOB_LEVELS[2]
 WHISTLE_CD = 100
 TALENT_VERSION = 2   # rpg.tv: 1 = paths with 3 skills, 2 = paths with 4 skills (buff codes moved up by one)
 TOME_CHESTS = {"stronghold_library": 15, "ancient_city": 10, "end_city_treasure": 10, "woodland_mansion": 10,
@@ -51,7 +50,7 @@ def build(h):
     fn, js, snbt = h["fn"], h["js"], h["snbt"]
     codes = list(SKILL_CODES)
 
-    # ---------------- items: Sky Whistle and Tome of Forgetting
+    # ---------------- items: Tome of Forgetting
     token_use = {"minecraft:consumable": CASTABLE["minecraft:consumable"]}
 
     def item(custom, name, color, model, lore, stack):
@@ -59,16 +58,9 @@ def build(h):
                 "minecraft:custom_data": dict(custom, rpg_token=True), "minecraft:enchantment_glint_override": True,
                 "minecraft:max_stack_size": stack,
                 "minecraft:lore": [{"text": l, "color": "gray", "italic": False} for l in lore], **token_use}
-    whistle = item({"rpg_whistle": True}, "Sky Horn", "aqua", "minecraft:goat_horn",
-                   ["Right-click: call your Sky Mount, or send it away.", "Sneak + right-click: choose which mount it calls.",
-                    "Raise a griffin, drake or hawk from an egg first."], 1)
-    js("data/rpg/recipe/sky_horn.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
-                                         "ingredients": ["minecraft:goat_horn", TOKEN_BASE],
-                                         "result": {"id": TOKEN_BASE, "components": whistle}})
-    h["recipes"].append("rpg:sky_horn")
     tome = item({"rpg_tome": True}, "Tome of Forgetting", "dark_purple", "minecraft:enchanted_book",
                 ["Right-click twice to forget your paths,", "skill points and specializations.", "Your levels are kept."], 16)
-    for name, comps in (("sky_whistle", whistle), ("tome", tome)):
+    for name, comps in (("tome", tome),):
         js(f"data/rpg/loot_table/items/{name}.json", {"type": "minecraft:command", "pools": [{"rolls": 1, "entries": [
             {"type": "minecraft:item", "name": TOKEN_BASE, "modifier": {"type": "minecraft:set_components", "components": comps}}]}]})
     tome_entry = {"type": "minecraft:item", "name": TOKEN_BASE,
@@ -119,8 +111,6 @@ def build(h):
         *[f"scoreboard players set @s rpg.cd{k} 0" for k in codes],
         "function rpg:talent/recount",
         "function rpg:talent/check_pending",
-        f"execute if score @s rpg.clvl matches {WHISTLE_LEVEL}.. run loot give @s loot rpg:items/sky_whistle",
-        f"execute unless score @s rpg.clvl matches {WHISTLE_LEVEL}.. if score #oldjob rpg.tmp matches 2.. run loot give @s loot rpg:items/sky_whistle",
         "function rpg:class/apply",
         f"scoreboard players set @s rpg.tv {TALENT_VERSION}",
         "tellraw @s " + snbt(["", {"text": "[RPG] Classes now have paths, skill points and a 3-skill loadout. ", "color": "gold"},

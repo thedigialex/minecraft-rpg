@@ -652,6 +652,7 @@ def build(h):
         for tier in JOB_LEVELS:
             read.append(f'$execute if items entity @s $(slot) *[minecraft:custom_data~{{rpg_seal:"{cname}_{tier}"}}] run return run function rpg:class/seal/{cname}_{tier} {{slot:"$(slot)"}}')
     read += ['$execute if items entity @s $(slot) *[minecraft:custom_data~{rpg_whistle:1b}] run return run function rpg:class/whistle',
+             '$execute if items entity @s $(slot) *[minecraft:custom_data~{rpg_mcharm:1b}] run return run function rpg:nurse/charm_read {slot:"$(slot)"}',
              '$execute if items entity @s $(slot) *[minecraft:custom_data~{rpg_tome:1b}] run return run function rpg:class/tome {slot:"$(slot)"}']
     fn("class/token/read", read)
     fn("class/token/take", ['$item modify entity @s $(slot) {type:"minecraft:set_count",count:-1,add:true}'])
