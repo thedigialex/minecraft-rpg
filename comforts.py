@@ -46,6 +46,9 @@ def build(h, skills):
         "execute if score @s rpg.wcd matches 1.. run scoreboard players remove @s rpg.wcd 10",
         "execute if score @s rpg.rested matches 1.. run function rpg:rested/slow",
     ])
+    # a light column over every waystone a player is near, so they can be spotted from afar
+    fn("way/beam", ["execute as @e[type=interaction,tag=rpg.waystone] at @s if entity @a[distance=..96] run "
+                    "particle minecraft:end_rod ~ ~10 ~ 0.05 2.5 0.05 0.01 3 force @a[distance=..96]"])
 
     # ---------------- Well Rested
     js("data/rpg/advancement/rested/slept.json", {"criteria": {"sleep": {"trigger": "minecraft:slept_in_bed"}},
@@ -237,7 +240,7 @@ def build(h, skills):
         "return 0",
     ])
     # build a waystone a couple of blocks in front of you
-    fn("admin/waystone", ["execute rotated ~ 0 positioned ^ ^ ^3 align xyz positioned ~-1 ~-1 ~-1 run place template rpg:waystone/0",
+    fn("admin/waystone", ["execute rotated ~ 0 positioned ^ ^ ^6 align xyz positioned ~-4 ~-1 ~-4 run place template rpg:waystone/0",
                           "tellraw @s " + snbt({"text": "[RPG] Waystone built. Right-click it to discover it.", "color": "gray"})])
 
     # ---------------- home waystones

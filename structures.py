@@ -538,15 +538,44 @@ def well(t):
     t.set(1, 3, 1, "iron_chain[axis=y]")
 
 
+WAYSTONE_STYLES = [  # (floor blocks, dais, obelisk, trim)
+    (("stone_bricks", "mossy_stone_bricks", "cracked_stone_bricks"), "polished_andesite", "stone_bricks", "stone_brick"),
+    (("deepslate_bricks", "cracked_deepslate_bricks", "deepslate_tiles"), "polished_deepslate", "deepslate_bricks", "deepslate_brick"),
+    (("stone_bricks", "mossy_stone_bricks", "mossy_cobblestone"), "polished_diorite", "stone_bricks", "mossy_stone_brick"),
+]
+
+
 def waystone(t):
-    t.set(1, 0, 1, "stone_bricks")
-    t.fill(1, 1, 1, 1, 2, 1, "stone_bricks")
-    t.set(1, 3, 1, "chiseled_stone_bricks")
-    t.set(1, 4, 1, "lantern[hanging=false]")
-    t.ents.append((1, 1, 1, {"id": "minecraft:interaction", "width": Float(1.3), "height": Float(3.4), "response": Byte(1),
+    """A 9x9 shrine: a round stone floor, a raised dais with steps, a tall obelisk crowned with light and four
+    soul-lantern posts. The obelisk is the click point."""
+    floor, dais, stone, trim = WAYSTONE_STYLES[t.r.randrange(len(WAYSTONE_STYLES))]
+    c = 4
+    for x in range(9):
+        for z in range(9):
+            d = ((x - c) ** 2 + (z - c) ** 2) ** 0.5
+            if d <= 4.4:
+                t.set(x, 0, z, t.r.choice(floor))
+            if d <= 2.4:
+                t.set(x, 1, z, dais)
+    for x, z, f in ((c, 1, "south"), (c, 7, "north"), (1, c, "east"), (7, c, "west")):
+        t.set(x, 1, z, f"{trim}_stairs[facing={f},half=bottom]")
+    t.set(c, 2, c, "chiseled_stone_bricks")
+    t.set(c, 3, c, stone)
+    t.set(c, 4, c, "lodestone")
+    t.set(c, 5, c, stone)
+    t.set(c, 6, c, "chiseled_stone_bricks")
+    t.set(c, 7, c, "sea_lantern")
+    t.set(c, 8, c, "end_rod[facing=up]")
+    for dx, dz, f in ((0, -1, "south"), (0, 1, "north"), (-1, 0, "east"), (1, 0, "west")):
+        t.set(c + dx, 6, c + dz, f"{trim}_stairs[facing={f},half=top]")
+    for x, z in ((1, 1), (7, 1), (1, 7), (7, 7)):
+        t.fill(x, 1, z, x, 2, z, f"{trim}_wall")
+        t.set(x, 3, z, "soul_lantern[hanging=false]")
+    t.ents.append((c, 2, c, {"id": "minecraft:interaction", "width": Float(1.3), "height": Float(6.0), "response": Byte(1),
                              "Tags": ["rpg.waystone"]}))  # right-click: discover / travel (comforts.py)
-    for x, z in ((0, 1), (2, 1), (1, 0), (1, 2)):
-        if t.r.random() < 0.6:
+    for _ in range(6):
+        x, z = t.r.randrange(9), t.r.randrange(9)
+        if (x, 1, z) not in t.blocks and t.blocks.get((x, 0, z)):
             t.set(x, 1, z, "moss_carpet")
 
 
@@ -569,7 +598,7 @@ STRUCTURES = {
     "standing_stones": (standing_stones, 4, "dressing", "land", -1, "none"),
     "rest_spot": (rest_spot, 2, "dressing", "land", -1, "beard_thin"),
     "well": (well, 2, "dressing", "open", -1, "beard_thin"),
-    "waystone": (waystone, 3, "dressing", "land", -1, "none"),
+    "waystone": (waystone, 3, "dressing", "land", -1, "beard_thin"),
 }
 PROCESSORS = {"ancient_ruins": "rpg:ruin_decay"}  # name -> processor list
 # group -> (spacing, separation in chunks, salt); about one RPG structure every ~300 blocks, dressing every ~150

@@ -55,6 +55,8 @@ Players from older versions lose the recipes they were given for free, and their
 
 ## Testing commands (need cheats or op)
 
+The pack turns off command feedback once (`send_command_feedback`), so menu clicks don't print "Triggered [RPG Class]" in chat. Run `/gamerule send_command_feedback true` to see command results again; the pack won't turn it back off.
+
 ```
 /function rpg:admin/set_level {skill:"mining",level:10}
 /function rpg:admin/max_all
@@ -355,7 +357,7 @@ New places generate in **newly explored chunks** of the Overworld (areas you've 
 | Landmarks | Warrior Shrine, Mage Shrine, Hunter Shrine, Ancient Ruins | A chest with class loot: a chance of that class's emblem, recipe books, and a Tome of Forgetting. The ruins are crumbling and may hold a Seal of Paths. |
 | Camps | Hunter's Lodge, Wizard Tower, Market Stalls, Homestead | Villagers who live and trade there (fletcher, librarian, farmer, armorer and others), animals, and a chest or barrel of supplies. |
 | Danger | Bandit Camp, Graveyard, Monster Den | Pillagers and a vindicator guard the bandit camp and keep spawning there. Zombies and skeletons rise in the graveyard at night, and its crypt has a spawner. The den has a spider or skeleton spawner. Each has a loot chest. |
-| Dressing | Fallen Log, Standing Stones, Rest Spot, Well, Waystone | Small decorations. The rest spot has a lit campfire and a barrel with a few supplies. Waystones are fast-travel points (below). |
+| Dressing | Fallen Log, Standing Stones, Rest Spot, Well, Waystone | Small decorations. The rest spot has a lit campfire and a barrel with a few supplies. Waystones are fast-travel points (below): a round stone shrine with a tall obelisk crowned by a sea lantern, soul-lantern posts, and a column of light above it that shows from up to 96 blocks away. |
 
 Testing commands:
 ```
@@ -391,7 +393,7 @@ The structures are `castle_keep`, `crypt`, `arcane_academy`, `bandit_fortress`, 
 
 ## Travel, rest and combat feedback
 
-- **Waystones:** right-click a waystone's pillar to discover it. Right-click any waystone you've found to open a list of the others and travel to one. Each trip costs 1 XP level (free in creative), and waystones recharge for 30 seconds after you use one. Only waystones generated after this update can be clicked; `/function rpg:admin/waystone` builds a working one a few blocks in front of you.
+- **Waystones:** right-click a waystone's obelisk to discover it. Waystones that generated before the shrine update keep their small pillar but still get the light column. Right-click any waystone you've found to open a list of the others and travel to one. Each trip costs 1 XP level (free in creative), and waystones recharge for 30 seconds after you use one. Only waystones generated after this update can be clicked; `/function rpg:admin/waystone` builds a working one a few blocks in front of you.
 - **Home Waystone:** discovering your first waystone unlocks the recipe: an ender pearl on top, stone brick / compass / stone brick in the middle, three stone bricks on the bottom. Right-click it to build your personal waystone two blocks in front of you (it needs solid ground and a clear 1x4 space, and works in any dimension). Then:
   - every waystone's travel list has a **⌂ Home** button;
   - `/trigger home` takes you home from anywhere after standing still for 3 seconds (moving cancels it);
@@ -400,7 +402,7 @@ The structures are `castle_keep`, `crypt`, `arcane_academy`, `bandit_fortress`, 
   - placing another home waystone moves your home (the old pillar stays until you pick it up).
   `/function rpg:admin/give_home` gives one.
 - **Well Rested:** sleeping in a bed gives +50% skill XP and class XP for the next 10 minutes of play. XP messages show "☾ rested" while it lasts, and chat tells you when it wears off.
-- **Damage numbers:** class skill hits show the damage dealt floating above the target. Colours: purple magic, aqua frost, yellow lightning, gold explosions, green arrows, white physical.
+- **Damage numbers:** class skill hits show the damage dealt in large numbers floating above the target. Colours: purple magic, aqua frost, yellow lightning, gold explosions, green arrows, white physical.
 
 ## Pets
 

@@ -364,6 +364,10 @@ def build():
         if i:
             L.append(f"scoreboard players set #t{i} rpg.const {t}")
     L += ["scoreboard players set #10 rpg.const 10",
+          # menu buttons run /trigger, and its "Triggered [RPG Class]" chat line means nothing to players: turn command
+          # feedback off once, so anyone who turns it back on keeps it
+          "execute unless score #cfb rpg.const matches 1 run gamerule send_command_feedback false",
+          "scoreboard players set #cfb rpg.const 1",
           "data modify storage rpg:menu bars_f set value " + snbt(["■" * i for i in range(11)]),
           "data modify storage rpg:menu bars_e set value " + snbt(["■" * (10 - i) for i in range(11)]),
           "gamerule block_drops true",
@@ -414,6 +418,7 @@ def build():
         "function rpg:nurse/slow",
         "function rpg:boss/slow",
         "function rpg:lvl/slow",
+        "function rpg:way/beam",
         "execute as @e[type=player] at @s run function rpg:player/slow",
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players set #aura rpg.tmp 0",
     ])
