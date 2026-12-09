@@ -108,7 +108,7 @@ def stage_entry(k, stage):
         b = d["pet_scale"] * bf
         nbt = dinos.part_nbt(k, ctx, "body", [])
         extra = f',lctx:"{ctx}"'
-    iw = max(0.7, min(3.0, length * 0.55))
+    iw = max(0.7, min(3.0, length * 0.8))
     ih = max(0.6, min(3.5, h + 0.1))
     return f"{{nbt:{nbt},bscale:{b:.3f}d,iw:{iw:.2f}f,ih:{ih:.2f}f{extra}}}"
 
@@ -487,9 +487,25 @@ def build(h):
         "scoreboard players set @s rpg.nhung 0",
     ])
     fn("nurse/wings_for", ["$function rpg:nurse/wings/$(kind)_$(stage)"])
-    fn("nurse/follow", [  # as a hatchling's brain, every tick: keep its click box on it
+    # no distance limit: a hatchling that teleports to catch up with you used to leave its box behind for good
+    fn("nurse/follow", [  # as a hatchling's brain, every tick: keep its click box on it, or make a new one
         "scoreboard players operation #ps rpg.tmp = @s rpg.pser",
-        "execute as @e[type=minecraft:interaction,tag=rpg.pfeed,distance=..6] if score @s rpg.pser = #ps rpg.tmp run tp @s ~ ~ ~",
+        "scoreboard players set #fd rpg.tmp 0",
+        "execute as @e[type=minecraft:interaction,tag=rpg.pfeed] if score @s rpg.pser = #ps rpg.tmp run function rpg:nurse/follow_tp",
+        "execute if score #fd rpg.tmp matches 0 run function rpg:nurse/refeed",
+    ])
+    fn("nurse/follow_tp", ["tp @s ~ ~ ~", "scoreboard players set #fd rpg.tmp 1"])
+    fn("nurse/refeed", ["execute store result storage rpg:tmp rf.uid int 1 run scoreboard players get @s rpg.puid",
+                        "function rpg:nurse/refeed_rec with storage rpg:tmp rf"])
+    fn("nurse/refeed_rec", ["$execute unless data storage rpg:pets all[{uid:$(uid)}].stage run return 0",
+                            "$data modify storage rpg:tmp rf2 set from storage rpg:pets all[{uid:$(uid)}]",
+                            "function rpg:nurse/refeed_size with storage rpg:tmp rf2"])
+    fn("nurse/refeed_size", ["$data modify storage rpg:tmp rf3 set from storage rpg:nurse s.$(kind)_$(stage)",
+                             "function rpg:nurse/refeed_make with storage rpg:tmp rf3"])
+    fn("nurse/refeed_make", [
+        '$summon minecraft:interaction ~ ~ ~ {Tags:["rpg.pfeed","rpg.ally","rpg.fnew"],width:$(iw)f,height:$(ih)f,response:1b}',
+        *[f"scoreboard players operation @n[type=minecraft:interaction,tag=rpg.fnew] {o} = @s {o}" for o in ("rpg.puid", "rpg.pser", "rpg.oid")],
+        "tag @e[type=minecraft:interaction,tag=rpg.fnew] remove rpg.fnew",
     ])
     fn("nurse/unfeed", [  # as a hatchling's brain, when it's removed
         "scoreboard players operation #ps rpg.tmp = @s rpg.pser",
