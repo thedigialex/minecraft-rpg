@@ -238,35 +238,3 @@ def write_resourcepack(rp):
     hidden = os.path.join(rp, "assets", "rpg", "textures", "entity", "equipment", "happy_ghast_body", "mount_hidden.png")
     os.makedirs(os.path.dirname(hidden), exist_ok=True)
     Image.new("RGBA", (128, 128), (0, 0, 0, 0)).save(hidden)
-
-
-def preview(path):
-    """Side, top and front orthographic views of every creature (body + wings at their offsets)."""
-    from PIL import Image, ImageDraw
-    px = 12                        # screen pixels per model pixel
-    k = SCALE / 16                 # model pixel -> block
-    views = [("side", 2, 1, 0), ("top", 2, 0, 1), ("front", 0, 1, 2)]  # (name, screen-x axis, screen-y axis, depth axis)
-    w, h = 64 * px, 48 * px
-    img = Image.new("RGB", (w * 3, h * len(CREATURES)), (40, 44, 52))
-    dr = ImageDraw.Draw(img)
-    for row, creature in enumerate(CREATURES):
-        world = []
-        for part, boxes in parts(creature).items():
-            ox, oy, oz = 0.0, 0.0, 0.0
-            if part != "body":
-                side = WING_POS[0] if part == "wing_r" else -WING_POS[0]
-                ox, oy, oz = side, WING_POS[1] - BODY_Y, -WING_POS[2]
-            for x0, y0, z0, x1, y1, z1, c in (b[:7] for b in boxes):
-                world.append(((x0 * k + ox, y0 * k + oy, z0 * k + oz), (x1 * k + ox, y1 * k + oy, z1 * k + oz), c))
-        for col, (name, ax, ay, ad) in enumerate(views):
-            cx, cy = col * w + w // 2, row * h + h // 2
-            for lo, hi, c in sorted(world, key=lambda b: -b[1][ad] if name != "top" else b[1][1]):
-                if name == "top":
-                    pass
-                x0, x1 = lo[ax] * 8 * px, hi[ax] * 8 * px
-                y0, y1 = lo[ay] * 8 * px, hi[ay] * 8 * px
-                if name in ("side", "front"):
-                    y0, y1 = -y1, -y0
-                dr.rectangle([cx + x0, cy + y0, cx + x1, cy + y1], fill=PALETTE[c], outline=(0, 0, 0))
-            dr.text((col * w + 6, row * h + 6), f"{creature} {name}", fill=(255, 255, 255))
-    img.save(path)

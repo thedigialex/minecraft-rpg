@@ -1,4 +1,4 @@
-"""Class paths, skill points and ranks, the 3-slot loadout, Tome of Forgetting, Sky Whistle and migration.
+"""Class paths, skill points and ranks, the 3-slot loadout, Tome of Forgetting, old Sky Horns and migration.
 
 Codes name a skill or buff by its place, not its id: base skills 1-3, Path I skills 11-14 and buffs 15-16,
 Path II skills 21-24 and buffs 25-26. What a code means depends on the player's class and chosen paths.
@@ -8,7 +8,6 @@ from classes import (BUFF_CODES, CASTABLE, CLASSES, JOB_LEVELS, MAX_RANK, RANK_C
 
 POINT_RANGES = {0: (2, 9), 1: (10, 29), 2: (30, 55)}   # class levels whose level-up gives that tier a point
 RANK_POWER, RANK_CD, RANK_RANGE = 15, 6, 25           # % per rank above 1: power, cooldown cut, dash range
-WHISTLE_CD = 100
 TALENT_VERSION = 2   # rpg.tv: 1 = paths with 3 skills, 2 = paths with 4 skills (buff codes moved up by one)
 TOME_CHESTS = {"stronghold_library": 15, "ancient_city": 10, "end_city_treasure": 10, "woodland_mansion": 10,
                "bastion_treasure": 8}
@@ -268,7 +267,7 @@ def build(h):
             show.append(f"execute if score @s rpg.class matches {c['id']} if score @s rpg.pend matches {t} run return run dialog show @s rpg:path/{cname}_{t}")
     fn("talent/show_pending", show + ['function rpg:class/msg {text:"No path choice is waiting",color:"gray"}'])
 
-    # ---------------- seals, tome, whistle (right-click tokens)
+    # ---------------- seals, tome, old Sky Horns (right-click tokens)
     for cname, c in CLASSES.items():
         for t, lv in JOB_LEVELS.items():
             lines = [f"execute unless score @s rpg.class matches {c['id']} run return run function rpg:class/msg "

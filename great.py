@@ -1129,11 +1129,6 @@ BOSS_PARTY_HP = 0.5     # +50% health per extra player nearby when the boss wake
 BOSS_PARTY_MAX = 3      # extra players that count
 
 
-def boss_hp(bid, b):
-    """Max health once the level is applied: bosses scale at half the rate of other mobs (mob_levels.lvl/apply)."""
-    return int(b["hp"] * (1 + (BOSS_LEVEL[bid] - 1) // 2 * mob_levels.HP_PER_LEVEL))
-
-
 BOSS_LOOT = {
     "castle": [pool([relic("diamond_sword", "Hollow King's Blade", "gold", ["Taken from the throne of the Hollow King."],
                            ench(sharpness=5, looting=3, unbreaking=3))]),

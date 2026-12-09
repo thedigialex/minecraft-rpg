@@ -293,10 +293,6 @@ Some cooked foods give a short buff when you eat them (on top of their normal fo
 | Cooked salmon or cod | Water Breathing for 1 minute |
 | A slice of cake | Luck for 5 minutes |
 
-## Returning as a soul
-
-When you respawn after dying, chat shows **[Return as a soul]**. Click it within 5 minutes to go back near where you died: you land on safe ground within 8 blocks of the spot (in caves too, never in lava), in the same dimension. For 20 seconds you're a soul: invisible, fire-proof, able to breathe underwater and very hard to hurt (Resistance IV), with a short slow fall, so you can grab your things or get away. While you're a soul, dropped items around you don't despawn. If there's no safe ground near the spot (the End's void, for example), the button tells you so and you stay put.
-
 ## Dig sites
 
 Great structures (except the witch coven) and ancient ruins hide a few patches of **suspicious sand or gravel** in their floors. Brush them for pottery sherds, emeralds, gold, the odd diamond, fossilized dinosaur eggs, a rare enchanted golden apple, and a **Torn Page**: a short piece of that place's story (The Hollow King, Morvath, Archmagus Seren, Warlord Krell, Sehkara, The Vine Warden, Jarnvald, and the older kingdom behind the ruins).

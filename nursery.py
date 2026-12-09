@@ -211,7 +211,7 @@ def write_resourcepack(rp):
 # ---------------------------------------------------------------- data pack
 def build(h):
     fn, js, snbt = h["fn"], h["js"], h["snbt"]
-    objs = ["rpg.ikind", "rpg.iheat", "rpg.iprog", "rpg.nhung", "rpg.msel", "rpg.mmig", "rpg.hcraft", "rpg.hok", "rpg.nrec", "rpg.mcm",
+    objs = ["rpg.ikind", "rpg.iheat", "rpg.iprog", "rpg.nhung", "rpg.msel", "rpg.mmig", "rpg.nrec", "rpg.mcm",
             *[f"rpg.m_{c}" for c in MOUNT_KINDS]]
     say = lambda text, color="gray": "tellraw @s " + snbt({"text": f"[RPG] {text}", "color": color})  # noqa: E731
     clicker = "@a[tag=rpg.clicker,limit=1]"
@@ -616,7 +616,7 @@ def build(h):
         {"text": "✦ Your ", "color": "gold", "bold": True}, {"translate": "$(tkey)", "fallback": "$(fb)", "color": "gold", "bold": True},
         {"text": " is fully grown! ", "color": "gold", "bold": True},
         {"text": "It fights beside you now, and levels up like any pet.", "color": "gray", "bold": False}])])
-    fn("nurse/grown_mount", [  # as the brain, $(uid): the mount leaves the pet system and answers the Sky Horn
+    fn("nurse/grown_mount", [  # as the brain, $(uid): the mount leaves the pet system; its charm becomes a Mount Charm
         "$data modify storage rpg:tmp ngm set from storage rpg:pets all[{uid:$(uid)}]",
         "$data remove storage rpg:pets all[{uid:$(uid)}]",
         "execute as @a if score @s rpg.id = #oid rpg.tmp run function rpg:nurse/grant with storage rpg:tmp ngm",

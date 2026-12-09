@@ -445,21 +445,6 @@ def write_starters(folder):
     print(f"starter models in {models}")
 
 
-def preview(path):
-    """Side views of every species at its in-game size (1 block = 32 px)."""
-    from PIL import Image, ImageDraw
-    px = 32
-    img = Image.new("RGB", (8 * px * len(SPECIES), 5 * px), (40, 44, 52))
-    dr = ImageDraw.Draw(img)
-    for col, (sp, d) in enumerate(SPECIES.items()):
-        k = d["scale"] / 16 * px
-        ox, oy = col * 8 * px + 4 * px, 5 * px - 4
-        for x0, y0, z0, x1, y1, z1, c in sorted((b[:7] for b in icon_boxes(sp)), key=lambda b: b[0]):
-            dr.rectangle([ox + z0 * k, oy - y1 * k, ox + z1 * k, oy - y0 * k], fill=PALETTE[c], outline=(0, 0, 0))
-        dr.text((col * 8 * px + 6, 6), d["name"], fill=(255, 255, 255))
-    img.save(path)
-
-
 # ---------------------------------------------------------------- data pack
 def build(h):
     fn, js, snbt = h["fn"], h["js"], h["snbt"]

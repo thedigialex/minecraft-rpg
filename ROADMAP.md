@@ -14,7 +14,7 @@ What's done, what might come next, and what's known to be rough. Ideas and bug r
 - Dinosaurs, first version: raptor, triceratops, stegosaurus and a T-Rex world boss in jungles, savannas and badlands; tameable, and hatchable from eggs.
 - Great structures with mini-bosses: Ruined Castle (The Hollow King), Crypt (Morvath the Lich), Arcane Academy (Archmagus Seren) and Bandit Fortress (Warlord Krell), Sun Temple (Sehkara), Jungle Ziggurat (The Vine Warden), Frost Giant's Hall (Jarnvald) and Witch Coven (Mother Grimsel).
 - Class levels to 100 with stat points and Mastery at Lv 60 and 80; monster levels 1-80 by distance, biome, depth and dimension; class XP by monster level; fixed boss levels.
-- Elite monsters, loot and XP by monster level, maps to great structures, night and storm levels, food buffs, returning as a soul, dig sites with lore pages.
+- Elite monsters, loot and XP by monster level, maps to great structures, night and storm levels, food buffs, dig sites with lore pages.
 - Nursery: mount and dinosaur eggs, a fuelled Incubator, babies that follow you and grow when fed; grown flying mounts are called from their Mount Charm (the Sky Horn was retired). Pet charms show a gold medallion.
 
 ## Future plans (may or may not happen)

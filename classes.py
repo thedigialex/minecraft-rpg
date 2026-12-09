@@ -312,7 +312,6 @@ FOOD_MANA = {"sweet_berries": 5, "glow_berries": 10, "melon_slice": 5, "honey_bo
              "golden_carrot": 20, "suspicious_stew": 20, "golden_apple": 40, "enchanted_golden_apple": 100}
 GATHER_DIVISOR = 2                  # class XP = combat XP x2 + gathering XP / this + vanilla XP points
 BAR_COLOR = {"warrior": "red", "mage": "purple", "hunter": "green"}
-MOUNT_HARNESS = {"warrior": "red_harness", "mage": "purple_harness", "hunter": "lime_harness"}
 MOUNT_SPEED = 0.1                   # happy ghast default is 0.05
 MOUNT_SCALE = 0.6
 MOUNT_IDLE = 1200                   # ticks with the owner away (not riding, not within 8 blocks) before it leaves
@@ -799,7 +798,7 @@ def build(h):
         "playsound minecraft:item.trident.thunder player @a ~ ~ ~ 0.6 1.6",
     ])
 
-    # Sky Mount (Sky Whistle): an invisible happy ghast does the flying, item displays draw the creature
+    # Sky Mount (called by a Mount Charm): an invisible happy ghast does the flying, item displays draw the creature
     def transform(angle=0.0, s=mounts.SCALE):
         half = math.radians(angle) / 2
         return (f"{{left_rotation:[0f,0f,{math.sin(half):.4f}f,{math.cos(half):.4f}f],right_rotation:[0f,0f,0f,1f],"
