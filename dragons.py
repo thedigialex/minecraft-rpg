@@ -49,12 +49,12 @@ FX = {  # breath particles per step
     "white": ["particle minecraft:snowflake ~ ~ ~ 0.35 0.35 0.35 0.03 6",
               "particle minecraft:dust{color:[0.8,0.95,1.0],scale:2.2} ~ ~ ~ 0.4 0.4 0.4 0 3"],
 }
-PLAYER_HIT = {  # a breath that reaches a player; the wyrm is tagged rpg.dme
-    "red": ["damage @s 10 minecraft:dragon_breath by @n[tag=rpg.dme]"],
-    "green": ["damage @s 6 minecraft:dragon_breath by @n[tag=rpg.dme]", "effect give @s minecraft:poison 6 1",
+PLAYER_HIT = {  # a breath that reaches a player; the wyrm is tagged rpg.wme
+    "red": ["damage @s 10 minecraft:dragon_breath by @n[tag=rpg.wme]"],
+    "green": ["damage @s 6 minecraft:dragon_breath by @n[tag=rpg.wme]", "effect give @s minecraft:poison 6 1",
               'summon minecraft:area_effect_cloud ~ ~ ~ {Radius:2.5f,RadiusPerTick:-0.01f,Duration:120,'
               'potion_contents:{custom_color:4031026,custom_effects:[{id:"minecraft:poison",amplifier:0b,duration:60}]}}'],
-    "white": ["damage @s 6 minecraft:dragon_breath by @n[tag=rpg.dme]", "effect give @s minecraft:slowness 4 2",
+    "white": ["damage @s 6 minecraft:dragon_breath by @n[tag=rpg.wme]", "effect give @s minecraft:slowness 4 2",
               "effect give @s minecraft:freezing 6 0"],
 }
 MOB_HIT = {  # your dragon's breath on a mob (after class/hit_once)
@@ -209,10 +209,10 @@ def register(s):
             "wake": 18, "cd": 6, "cd2": 4, "gear": {}, "awake": d["awake"], "rage": d["rage"],
             "add": "", "adds": 0, "phase": [], "phase_adds": 0,
             "ability": [f"function rpg:dragon/breath_{v}"],
-            "tags": ["rpg.dragon", "rpg.dnew"], "glow": False,
+            "tags": ["rpg.wyrm", "rpg.wnew"], "glow": False,
             "nbt": 'NoAI:1b,Silent:1b,active_effects:[{id:"minecraft:invisibility",duration:-1,amplifier:0b,show_particles:0b},'
                    '{id:"minecraft:fire_resistance",duration:-1,amplifier:0b,show_particles:0b}],',
-            "on_spawn": ["execute as @e[tag=rpg.dnew] at @s run function rpg:dragon/init"],
+            "on_spawn": ["execute as @e[tag=rpg.wnew] at @s run function rpg:dragon/init"],
             "tick": f"rpg:dragon/t_{v}",
         }
         great.BOSS_LEVEL[bid(v)] = LEVEL
@@ -243,7 +243,7 @@ def build(h):
     hx, hy, hz = (c * BOSS_SCALE / 16 for c in mounts.HINGE_PX)
     def players(r, extra=""):
         return f"@a[distance=..{r},gamemode=!spectator,gamemode=!creative{extra}]"
-    me = "@n[tag=rpg.dme]"
+    me = "@n[tag=rpg.wme]"
 
     def tf(angle=0.0, s=BOSS_SCALE):
         import math
@@ -252,22 +252,22 @@ def build(h):
                 f"translation:[0f,0f,0f],scale:[{s}f,{s}f,{s}f]}}")
 
     fn("dragon/load", [f"scoreboard objectives add {o} dummy" for o in OBJS])
-    fn("dragon/uninstall", ["kill @e[type=minecraft:item_display,tag=rpg.dpart]", *[f"scoreboard objectives remove {o}" for o in OBJS]])
+    fn("dragon/uninstall", ["kill @e[type=minecraft:item_display,tag=rpg.wpart]", *[f"scoreboard objectives remove {o}" for o in OBJS]])
     fn("dragon/tick", [
         "scoreboard players remove @a[scores={rpg.dbcd=1..}] rpg.dbcd 1",
-        "execute unless entity @e[type=minecraft:item_display,tag=rpg.dpart,limit=1] run return 0",
+        "execute unless entity @e[type=minecraft:item_display,tag=rpg.wpart,limit=1] run return 0",
         "scoreboard players add #dflap rpg.tmp 1",
         "execute if score #dflap rpg.tmp matches 8.. run function rpg:dragon/flap",
         # parts whose wyrm died (or went out of reach) crumble
-        "scoreboard players add @e[type=minecraft:item_display,tag=rpg.dpart] rpg.life 1",
-        "execute as @e[type=minecraft:item_display,tag=rpg.dbody,scores={rpg.life=4..}] at @s run function rpg:dragon/fall",
-        "kill @e[type=minecraft:item_display,tag=rpg.dpart,scores={rpg.life=4..}]",
+        "scoreboard players add @e[type=minecraft:item_display,tag=rpg.wpart] rpg.life 1",
+        "execute as @e[type=minecraft:item_display,tag=rpg.wbody,scores={rpg.life=4..}] at @s run function rpg:dragon/fall",
+        "kill @e[type=minecraft:item_display,tag=rpg.wpart,scores={rpg.life=4..}]",
     ])
     fn("dragon/flap", [
         "scoreboard players set #dflap rpg.tmp 0",
         "scoreboard players add #dfdir rpg.tmp 1",
         "execute if score #dfdir rpg.tmp matches 2.. run scoreboard players set #dfdir rpg.tmp 0",
-        *[f"execute if score #dfdir rpg.tmp matches {d} as @e[type=minecraft:item_display,tag=rpg.dwing_{side}] run data merge entity @s "
+        *[f"execute if score #dfdir rpg.tmp matches {d} as @e[type=minecraft:item_display,tag=rpg.wwing_{side}] run data merge entity @s "
           f"{{start_interpolation:0,transformation:{tf(a if side == 'r' else -a)}}}"
           for d, a in ((0, 32), (1, -22)) for side in ("r", "l")],
     ])
@@ -279,7 +279,7 @@ def build(h):
 
     # ---- waking: remember the hoard, rise off it
     fn("dragon/init", [
-        "tag @s remove rpg.dnew",
+        "tag @s remove rpg.wnew",
         *[f"execute store result score @s rpg.dh{a} run data get entity @s Pos[{i}] 10" for i, a in enumerate("xyz")],
         "scoreboard players set @s rpg.dst 4", "scoreboard players set @s rpg.dtm 0",
         "scoreboard players set @s rpg.dang 0", "scoreboard players set @s rpg.dcy 0",
@@ -292,6 +292,8 @@ def build(h):
                              "execute at @s run function rpg:dragon/place",
                              f"execute if score #dfound rpg.tmp matches 0 at @s run function rpg:dragon/parts_{v}"])
     fn("dragon/fly", [
+        # a wyrm that never recorded its hoard makes wherever it is now its home
+        "execute unless score @s rpg.dhy matches -2147483648.. run function rpg:dragon/init",
         "scoreboard players add @s rpg.dtm 1",
         "execute if data entity @s {HurtTime:10s} run playsound minecraft:entity.ender_dragon.hurt hostile @a[distance=..48] ~ ~ ~ 1.5 1.1",
         *[f"execute store result storage rpg:tmp dg.{a} double 0.1 run scoreboard players get @s rpg.dh{a}" for a in "xyz"],
@@ -309,11 +311,11 @@ def build(h):
     fn("dragon/count_near", [f"$execute positioned $(x) $(y) $(z) store result score #pn rpg.tmp if entity {players(LEASH)}"])
     # fly toward a point: $(x) $(y) $(z), turned $(a) degrees and moved $(r) out and $(h) up; $(sp) blocks this tick
     fn("dragon/goto", [
-        '$execute positioned $(x) $(y) $(z) rotated $(a) 0 positioned ^ ^$(h) ^$(r) run summon minecraft:marker ~ ~ ~ {Tags:["rpg.dgoal"]}',
-        "$execute store success score #arr rpg.tmp if entity @n[type=minecraft:marker,tag=rpg.dgoal,distance=..$(sp)]",
-        "execute if score #arr rpg.tmp matches 1 at @n[type=minecraft:marker,tag=rpg.dgoal] run tp @s ~ ~ ~",
-        "$execute if score #arr rpg.tmp matches 0 facing entity @n[type=minecraft:marker,tag=rpg.dgoal] feet run tp @s ^ ^ ^$(sp) ~ ~",
-        "kill @e[type=minecraft:marker,tag=rpg.dgoal]",
+        '$execute positioned $(x) $(y) $(z) rotated $(a) 0 positioned ^ ^$(h) ^$(r) run summon minecraft:marker ~ ~ ~ {Tags:["rpg.wgoal"]}',
+        "$execute store success score #arr rpg.tmp if entity @n[type=minecraft:marker,tag=rpg.wgoal,distance=..$(sp)]",
+        "execute if score #arr rpg.tmp matches 1 at @n[type=minecraft:marker,tag=rpg.wgoal] run tp @s ~ ~ ~",
+        "$execute if score #arr rpg.tmp matches 0 facing entity @n[type=minecraft:marker,tag=rpg.wgoal] feet run tp @s ^ ^ ^$(sp) ~ ~",
+        "kill @e[type=minecraft:marker,tag=rpg.wgoal]",
     ])
 
     def go(a="0", h=0, r=0, sp=0.5, src="dg"):
@@ -351,10 +353,10 @@ def build(h):
     ])
     fn("dragon/to_land", ["scoreboard players set @s rpg.dcy 0", *state(2)])
     fn("dragon/to_swoop", [
-        "tag @s add rpg.dme",
+        "tag @s add rpg.wme",
         "scoreboard players set #sw rpg.tmp 0",
         "function rpg:dragon/swoop_pick with storage rpg:tmp dh",
-        "tag @s remove rpg.dme",
+        "tag @s remove rpg.wme",
         "execute if score #sw rpg.tmp matches 0 run return run scoreboard players set @s rpg.dtm 0",
         *state(1),
         "playsound minecraft:entity.ender_dragon.growl hostile @a[distance=..48] ~ ~ ~ 2 1.3",
@@ -368,15 +370,15 @@ def build(h):
     ])
     fn("dragon/st_swoop", [
         *go(sp=SWOOP_SPEED, src="ds"),
-        "tag @s add rpg.dme",
-        f"execute positioned ~ ~1.5 ~ as {players(3.5, ',tag=!rpg.dhit')} run function rpg:dragon/swoop_hit",
-        "tag @s remove rpg.dme",
+        "tag @s add rpg.wme",
+        f"execute positioned ~ ~1.5 ~ as {players(3.5, ',tag=!rpg.whit')} run function rpg:dragon/swoop_hit",
+        "tag @s remove rpg.wme",
         "execute if score #arr rpg.tmp matches 1 run return run function rpg:dragon/swoop_end",
         "execute if score @s rpg.dtm matches 60.. run function rpg:dragon/swoop_end",
     ])
-    fn("dragon/swoop_hit", ["tag @s add rpg.dhit", f"damage @s {SWOOP_HIT} minecraft:mob_attack by {me}",
+    fn("dragon/swoop_hit", ["tag @s add rpg.whit", f"damage @s {SWOOP_HIT} minecraft:mob_attack by {me}",
                             "particle minecraft:sweep_attack ~ ~1 ~ 0.4 0.4 0.4 0 3"])
-    fn("dragon/swoop_end", ["tag @a remove rpg.dhit", *state(0),
+    fn("dragon/swoop_end", ["tag @a remove rpg.whit", *state(0),
                             "playsound minecraft:entity.ender_dragon.flap hostile @a[distance=..48] ~ ~ ~ 2 0.8"])
     fn("dragon/st_land", [
         *go(h=0.0, sp=0.45),
@@ -402,10 +404,10 @@ def build(h):
     fn("dragon/attack", [  # a bite at whoever is in front, a tail swipe at whoever is behind
         f"scoreboard players set @s rpg.datk {ATTACK_T[0]}",
         f"execute if score #ph rpg.tmp matches 1 run scoreboard players set @s rpg.datk {ATTACK_T[1]}",
-        "tag @s add rpg.dme",
+        "tag @s add rpg.wme",
         f"execute rotated ~ 0 positioned ^ ^1 ^4 if entity {players(3.2)} run function rpg:dragon/bite",
         f"execute rotated ~ 0 positioned ^ ^1 ^-5 if entity {players(3.8)} run function rpg:dragon/tail",
-        "tag @s remove rpg.dme",
+        "tag @s remove rpg.wme",
     ])
     fn("dragon/bite", [f"execute as {players(3.2)} run damage @s {BITE} minecraft:mob_attack by {me}",
                        "particle minecraft:crit ~ ~1 ~ 1 0.5 1 0.3 20",
@@ -426,24 +428,24 @@ def build(h):
     fn("dragon/place", [  # as the wyrm, at it
         "scoreboard players operation #oid rpg.tmp = @s rpg.bsn",
         "scoreboard players set #dfound rpg.tmp 0",
-        f"execute rotated ~ 0 positioned ^ ^{BODY_UP} ^ as @e[type=minecraft:item_display,tag=rpg.dbody,distance=..32] "
+        f"execute rotated ~ 0 positioned ^ ^{BODY_UP} ^ as @e[type=minecraft:item_display,tag=rpg.wbody,distance=..32] "
         "if score @s rpg.oid = #oid rpg.tmp run function rpg:dragon/place_part",
-        f"execute rotated ~ 0 positioned ^-{hx:.3f} ^{BODY_UP + hy:.3f} ^{hz:.3f} as @e[type=minecraft:item_display,tag=rpg.dwing_r,distance=..32] "
+        f"execute rotated ~ 0 positioned ^-{hx:.3f} ^{BODY_UP + hy:.3f} ^{hz:.3f} as @e[type=minecraft:item_display,tag=rpg.wwing_r,distance=..32] "
         "if score @s rpg.oid = #oid rpg.tmp run function rpg:dragon/place_part",
-        f"execute rotated ~ 0 positioned ^{hx:.3f} ^{BODY_UP + hy:.3f} ^{hz:.3f} as @e[type=minecraft:item_display,tag=rpg.dwing_l,distance=..32] "
+        f"execute rotated ~ 0 positioned ^{hx:.3f} ^{BODY_UP + hy:.3f} ^{hz:.3f} as @e[type=minecraft:item_display,tag=rpg.wwing_l,distance=..32] "
         "if score @s rpg.oid = #oid rpg.tmp run function rpg:dragon/place_part",
     ])
     fn("dragon/place_part", ["tp @s ~ ~ ~ ~ ~", "scoreboard players set @s rpg.life 0", "scoreboard players set #dfound rpg.tmp 1"])
     for v in VARIANTS:
         fn(f"dragon/parts_{v}", [  # as the wyrm: draw it (on waking, or again if its parts were lost)
-            *[f'summon minecraft:item_display ~ ~{BODY_UP} ~ {{Tags:["rpg.dpart","rpg.d{p}","rpg.dnewp"],teleport_duration:3,'
+            *[f'summon minecraft:item_display ~ ~{BODY_UP} ~ {{Tags:["rpg.wpart","rpg.w{p}","rpg.wnewp"],teleport_duration:3,'
               f'interpolation_duration:8,view_range:4f,item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"{model}"}}}},'
               f"transformation:{tf()}}}"
               for p, model in (("body", f"rpg:dragon_{v}_body"), ("wing_r", f"rpg:mount_dragon_{v}_wing_r"),
                                ("wing_l", f"rpg:mount_dragon_{v}_wing_l"))],
-            "scoreboard players operation @e[type=minecraft:item_display,tag=rpg.dnewp] rpg.oid = @s rpg.bsn",
-            "scoreboard players set @e[type=minecraft:item_display,tag=rpg.dnewp] rpg.life 0",
-            "tag @e[type=minecraft:item_display,tag=rpg.dnewp] remove rpg.dnewp",
+            "scoreboard players operation @e[type=minecraft:item_display,tag=rpg.wnewp] rpg.oid = @s rpg.bsn",
+            "scoreboard players set @e[type=minecraft:item_display,tag=rpg.wnewp] rpg.life 0",
+            "tag @e[type=minecraft:item_display,tag=rpg.wnewp] remove rpg.wnewp",
             "function rpg:dragon/place",
         ])
 
@@ -451,22 +453,22 @@ def build(h):
     for v, d in VARIANTS.items():
         fn(f"dragon/breath_{v}", [  # as the wyrm, at it
             "execute unless entity @p[distance=..30,gamemode=!spectator,gamemode=!creative] run return 0",
-            "tag @s add rpg.dme",
+            "tag @s add rpg.wme",
             f"scoreboard players set #steps rpg.tmp {BREATH_STEPS}",
             f"execute rotated ~ 0 positioned ^ ^{HEAD[0]} ^{HEAD[1]} facing entity @p[distance=..30,gamemode=!spectator,gamemode=!creative] eyes "
             f"run function rpg:dragon/bray_{v}",
-            "tag @s remove rpg.dme",
-            "tag @a remove rpg.dhit",
+            "tag @s remove rpg.wme",
+            "tag @a remove rpg.whit",
             "playsound minecraft:entity.ender_dragon.shoot hostile @a[distance=..48] ~ ~ ~ 2 0.7",
         ])
         fn(f"dragon/bray_{v}", [
             "execute unless block ~ ~ ~ #rpg:passable run return 0",
             *FX[v],
-            f"execute as {players(1.8, ',tag=!rpg.dhit')} at @s run function rpg:dragon/bhit_{v}",
+            f"execute as {players(1.8, ',tag=!rpg.whit')} at @s run function rpg:dragon/bhit_{v}",
             "scoreboard players remove #steps rpg.tmp 1",
             f"execute if score #steps rpg.tmp matches 1.. positioned ^ ^ ^0.8 run function rpg:dragon/bray_{v}",
         ])
-        fn(f"dragon/bhit_{v}", ["tag @s add rpg.dhit", *PLAYER_HIT[v]])
+        fn(f"dragon/bhit_{v}", ["tag @s add rpg.whit", *PLAYER_HIT[v]])
 
         fn(f"dragon/riding_{v}", [f"execute on vehicle if entity @s[tag=rpg.mc_dragon_{v}] run return 1", "return 0"])
         fn(f"dragon/mbreath_{v}", [  # as the rider
