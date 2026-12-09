@@ -101,7 +101,7 @@ Using a **different** emblem switches class. You lose your class, job and class 
 - **Warrior and Mage:** right-click with the class weapon to cast the selected skill.
 - **Hunter:** shoot normally. The selected skill powers up that shot. Hunters also have **permanent Speed I** at every job.
 - **Hunter's Evasive Roll:** select it and start drawing your bow to dash backwards.
-- **Mount Charm** (5s cooldown, no mana): when a flying mount you raised from an egg is fully grown, its charm becomes a Mount Charm (a **griffin**, an **arcane drake** or a **great hawk**, with flapping wings). Right-click it to call the mount and climb on; right-click again while it's out to send it away. Any class can ride any of them, and whoever holds the charm can call that mount. It flies twice as fast as a normal happy ghast. It stays while you ride it or stand within 8 blocks of it. Once you're farther away it leaves after 60 seconds, and you get Slow Falling for 15 seconds in case you're high up. The Sky Horn is gone: old horns still work, and players who had already raised mounts get a charm for each one.
+- **Mount Charm** (5s cooldown, no mana): when a flying mount you raised from an egg is fully grown, its charm becomes a Mount Charm (a **griffin**, an **arcane drake**, a **great hawk** or a **dragon**, with flapping wings). Right-click it to call the mount and climb on; right-click again while it's out to send it away. You sit just behind the creature's shoulders. **Dragons** (Ember, Blight or Frost, hatched from eggs found in [dragon lairs](#dragon-lairs)) are larger and 40% faster, and while you ride one, right-clicking its charm breathes fire (sets mobs alight), poison or frost along your line of sight (16 damage, every 2.5 seconds). Any class can ride any of them, and whoever holds the charm can call that mount. It flies twice as fast as a normal happy ghast. It stays while you ride it or stand within 8 blocks of it. Once you're farther away it leaves after 60 seconds, and you get Slow Falling for 15 seconds in case you're high up. The Sky Horn is gone: old horns still work, and players who had already raised mounts get a charm for each one.
 - **Charge and Blink grow with class level:** range goes from 6 to 12 blocks (Charge) and 12 to 24 blocks (Blink), and their cooldown drops to half at class Lv 30.
 - **F (swap hands)** with your class weapon cycles through your 3 equipped skills.
 - **Skills cost a little hunger** as well as mana: about ¼ of a hunger point for a 10-mana skill, up to about 1½ points for Meteor (60 mana).
@@ -419,6 +419,20 @@ Testing:
 ```
 The structures are `castle_keep`, `crypt`, `arcane_academy`, `bandit_fortress`, `sun_temple`, `jungle_ziggurat`, `frost_hall` and `witch_coven`; `admin/boss` spawns a boss 5 blocks in front of you (`castle`, `crypt`, `academy`, `fortress`, `temple`, `ziggurat`, `frost`, `coven`). The crypt digs 11 blocks down and the coven's stilts 3, so test those in a normal world, not a superflat one.
 
+### Dragon lairs
+
+Rare domed caves (about one every 700 blocks where their biome is), each with a wyrm asleep on a heap of gold. They are weaker than the Ender Dragon but still Lv 60 (about 700 health, more with friends).
+
+| Lair | Where | Wyrm | Breath |
+|---|---|---|---|
+| **Ember lair** (lava pools, basalt) | badlands, stony peaks, windswept hills | **Vharzul the Ember Wyrm** (red) | fire: heavy damage |
+| **Blight lair** (moss, mud, pools) | jungles, swamps, mangrove swamps | **Sythrax the Blight Wyrm** (green) | poison, and a lingering poison cloud |
+| **Frost lair** (packed ice) | snowy slopes, frozen and jagged peaks, ice spikes, snowy plains, groves | **Ysolde the Frost Wyrm** (white) | frost: Slowness and freezing |
+
+The wyrm wakes when you walk into its cave. It rises off its hoard and circles the chamber, breathing at whoever is nearest every few seconds. Every so often it dives at someone, and every third move it lands to bite whoever is in front of it and tail-swipe whoever is behind it. Hit it with bows and skills while it flies, and with everything you have when it lands. At half health it flies faster, lands for less time and breathes more often. The hoard chest always holds that lair's **dragon egg**; two smaller heaps have treasure chests. The wyrm drops scale mail (**Emberscale**, **Blightscale** or **Frostscale Mail**), maybe a fang weapon (**Emberfang**, **Blightstring**, **Rimefang**), gold, diamonds and a chance at a second egg.
+
+Testing: `/place structure rpg:dragon_lair_red ~ ~ ~` (or `_green`, `_white`) and `/function rpg:admin/dragon {v:"red"}` (spawns a wyrm 6 blocks ahead; it circles around where it appeared).
+
 ## Travel, rest and combat feedback
 
 - **Waystones:** right-click a waystone's obelisk to discover it. Waystones that generated before the shrine update are rebuilt into shrines the first time their area loads; your discovered list is kept. Right-click any waystone you've found to open a list of the others and travel to one. Each trip costs 1 XP level (free in creative), and waystones recharge for 30 seconds after you use one. Only waystones generated after this update can be clicked; `/function rpg:admin/waystone` builds a working one a few blocks in front of you.
@@ -523,7 +537,7 @@ The vanilla data path is only needed to regenerate the crop loot tables and chec
 
 ### Art
 
-The Sky Mount creatures are 3D models built from boxes in `mounts.py` (body + two wings each, with a palette texture). Edit the box lists there and rebuild. `python -c "import mounts; mounts.preview('preview.png')"` draws side, top and front views.
+The Sky Mount creatures are 3D models built from boxes in `mounts.py` (body + two wings each, with a palette texture; the dragons come from one function in three colours). Edit the box lists there and rebuild.
 
 
 The textures come from two sprite sheets in `art/`. Each sheet has a `.psp` (Pixel Studio project) and a `.png`:

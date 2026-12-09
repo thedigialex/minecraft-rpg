@@ -13,6 +13,7 @@ import charms
 import classes
 import comforts
 import dinos
+import dragons
 import extras
 import nursery
 import fx
@@ -382,6 +383,7 @@ def build():
           "function rpg:dino/load",
           "function rpg:nurse/load",
           "function rpg:boss/load",
+          "function rpg:dragon/load",
           "function rpg:stat/load",
           "function rpg:lvl/load",
           "function rpg:food/load",
@@ -401,6 +403,7 @@ def build():
         "function rpg:dino/tick",
         "function rpg:nurse/tick",
         "function rpg:boss/tick_all",
+        "function rpg:dragon/tick",
         "function rpg:lvl/tick",
         "scoreboard players add #timer rpg.tmp 1",
         "execute if score #timer rpg.tmp matches 10.. run function rpg:slow",
@@ -965,6 +968,7 @@ def build():
         "function rpg:dino/uninstall",
         "function rpg:nurse/uninstall",
         "function rpg:boss/uninstall",
+        "function rpg:dragon/uninstall",
         "function rpg:stat/uninstall",
         "function rpg:lvl/uninstall",
         "function rpg:food/uninstall",
@@ -1066,8 +1070,10 @@ def build():
     nursery.build(helpers)
     lore.build(helpers)
     great.register(structures)
+    dragons.register(structures)
     structures.build(helpers)
     great.build(helpers)
+    dragons.build(helpers)
     fx.build(helpers)
     comforts.build(helpers, SKILLS)
     pets.build(helpers)
@@ -1628,6 +1634,7 @@ def apply_art_sheets():
         for n, t in enumerate(minions.GOLEM_STAGE_FILES):
             sheet.crop((n * 64, 0, n * 64 + 64, 64)).save(os.path.join(out_dir, f"{minions.GOLEM_STAGE_FILES[t]}.png"))
     mounts.write_resourcepack(RP)
+    dragons.write_resourcepack(RP)
     dinos.write_resourcepack(RP)
     nursery.write_resourcepack(RP)
     eggs = sorted(e.split(":")[1] for e in REGISTRY["minecraft:item"]["entries"] if e.endswith("_spawn_egg")) if REGISTRY else []

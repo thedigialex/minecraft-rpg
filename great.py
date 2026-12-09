@@ -1106,6 +1106,8 @@ BOSSES = {
         "phase_adds": 0,
     },
 }
+# optional keys, used by dragons.py: tags (extra summon tags), glow (default on), nbt (extra summon NBT, ending in a
+# comma), on_spawn (lines after the boss is leveled), tick (a function run as the boss every tick)
 
 
 
@@ -1191,7 +1193,9 @@ def boss_summon(bid, b):
     lv = BOSS_LEVEL[bid]
     name = summon_nbt(["", {"text": f"[Lv {lv}] ", "color": mob_levels.BAND_COLOR[mob_levels.band_of(lv)]},
                        {"text": b["name"], "color": b["color"], "bold": True}])
-    return (f'summon minecraft:{b["mob"]} ~ ~ ~ {{Tags:["rpg.boss","rpg.boss_{bid}","rpg.lv","rpg.bnew"],PersistenceRequired:1b,Glowing:1b,'
+    tags = ",".join(f'"{t}"' for t in ["rpg.boss", f"rpg.boss_{bid}", "rpg.lv", "rpg.bnew", *b.get("tags", [])])
+    glow = "Glowing:1b," if b.get("glow", True) else ""
+    return (f'summon minecraft:{b["mob"]} ~ ~ ~ {{Tags:[{tags}],PersistenceRequired:1b,{glow}{b.get("nbt", "")}'
             f'CustomName:{name},DeathLootTable:"rpg:bosses/{bid}",Health:{b["hp"]}.0f,attributes:[{a}],'
             f'equipment:{{{eq}}},drop_chances:{{{dc}}}}}')
 
@@ -1230,6 +1234,7 @@ def build(h):
         fn(f"boss/spawn_{bid}", [
             boss_summon(bid, b),
             f"execute as @e[tag=rpg.bnew] run function rpg:boss/level {{level:{BOSS_LEVEL[bid]}}}",
+            *b.get("on_spawn", []),
             "tellraw @a[distance=..48] " + snbt([{"text": "⚔ ", "color": "red"}, {"text": b["name"], "color": b["color"], "bold": True},
                                                  {"text": f" {b['awake']}!", "color": "red"}]),
             "playsound minecraft:entity.wither.spawn hostile @a[distance=..48] ~ ~ ~ 0.5 1.2",
@@ -1239,6 +1244,7 @@ def build(h):
             "execute store result storage rpg:tmp bn.n int 1 run scoreboard players get @s rpg.bsn",
             "function rpg:boss/bar_val with storage rpg:tmp bn",
             "scoreboard players add @s rpg.btime 1",
+            *([f"function {b['tick']}"] if "tick" in b else []),
             f"execute if score @s rpg.btime matches 20.. run function rpg:boss/s_{bid}",
         ])
         fn(f"boss/s_{bid}", [

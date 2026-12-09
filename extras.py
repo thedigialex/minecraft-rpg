@@ -115,7 +115,10 @@ PETS_GUIDE = {  # page -> (button label, colour, [(heading, text)])
                     "Raptors and T-Rexes eat meat; triceratops and stegosaurus eat plants."),
     ]),
     "mounts": ("🪽 Flying mounts", "aqua", [
-        ("The mounts", "A griffin, an arcane drake or a great hawk. Any class can ride any of them."),
+        ("The mounts", "A griffin, an arcane drake, a great hawk, or one of three dragons. Any class can ride any of them."),
+        ("Dragons", "Each dragon lair holds an egg in its hoard chest: Ember (badlands, stony peaks), Blight (jungles, "
+                    "swamps) or Frost (snowy peaks). A grown dragon is bigger and faster than other mounts, and while you "
+                    "ride it, right-clicking its charm breathes fire, poison or frost."),
         ("Eggs", "Griffin eggs: warrior shrines, bandit camps, pillager outposts, woodland mansions. "
                  "Drake eggs: mage shrines, wizard towers, bastions, end cities, Nether fortresses. "
                  "Hawk eggs: hunter shrines, camps, jungle temples, fletcher houses. Ancient ruins can hold any of them."),

@@ -312,7 +312,6 @@ FOOD_MANA = {"sweet_berries": 5, "glow_berries": 10, "melon_slice": 5, "honey_bo
              "golden_carrot": 20, "suspicious_stew": 20, "golden_apple": 40, "enchanted_golden_apple": 100}
 GATHER_DIVISOR = 2                  # class XP = combat XP x2 + gathering XP / this + vanilla XP points
 BAR_COLOR = {"warrior": "red", "mage": "purple", "hunter": "green"}
-MOUNT_SPEED = 0.1                   # happy ghast default is 0.05
 MOUNT_SCALE = 0.6
 MOUNT_IDLE = 1200                   # ticks with the owner away (not riding, not within 8 blocks) before it leaves
 MOUNT_FALL_SECS = 15                # slow falling for the owner when the mount leaves
@@ -798,29 +797,41 @@ def build(h):
         "playsound minecraft:item.trident.thunder player @a ~ ~ ~ 0.6 1.6",
     ])
 
-    # Sky Mount (called by a Mount Charm): an invisible happy ghast does the flying, item displays draw the creature
-    def transform(angle=0.0, s=mounts.SCALE):
+    # Sky Mount (called by a Mount Charm): an invisible happy ghast does the flying, item displays draw the creature.
+    # While someone rides, the parts ride the ghast too (after the rider, who must stay its first passenger to steer):
+    # passengers move with it on every client, where parts teleported after it trailed a tick or two behind and
+    # left the rider sitting in the creature's head. Every passenger sits at one seat point, so each part's place
+    # on the creature is a translation in its transformation; a mount with no rider has its parts teleported there.
+    def transform(angle=0.0, s=mounts.SCALE, t=(0, 0, 0)):
         half = math.radians(angle) / 2
         return (f"{{left_rotation:[0f,0f,{math.sin(half):.4f}f,{math.cos(half):.4f}f],right_rotation:[0f,0f,0f,1f],"
-                f"translation:[0f,0f,0f],scale:[{s}f,{s}f,{s}f]}}")
+                f"translation:[{t[0]:.3f}f,{t[1]:.3f}f,{t[2]:.3f}f],scale:[{s}f,{s}f,{s}f]}}")
+
+    def part_tf(name, big, angle=0.0, grown=True):
+        s, off = mounts.part_offsets(big)
+        return transform(angle, s if grown else 0.05 if s else 0.0, off[name])
+
+    def sized(name):  # the selector for one part at one size
+        return [(f"@s[tag=rpg.m{name},tag=!rpg.mbig]", False), (f"@s[tag=rpg.m{name},tag=rpg.mbig]", True)]
 
     def part(name):
         return ('$summon minecraft:item_display ~ ~ ~ {Tags:["rpg.mpart","rpg.m' + name + '","rpg.newpart","rpg.mgrow"],'
                 'teleport_duration:2,interpolation_duration:' + str(mounts.FLAP_TICKS) + ',view_range:2f,'
                 'item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rpg:mount_$(creature)_' + name + '"}},'
-                'transformation:' + transform(s=0.05) + '}')
+                'transformation:' + part_tf(name, False, grown=False) + '}')
     fn("class/mount/mine", ["execute if score @s rpg.oid = #oid rpg.tmp run return 1", "return 0"])
-    fn("class/mount/summon", [
+    fn("class/mount/summon", [  # $(harness) $(creature) $(speed) $(big)
         "scoreboard players operation #oid rpg.tmp = @s rpg.id",
         # casting again while your mount is out sends it away (no mana spent)
         "execute as @e[type=minecraft:happy_ghast,tag=rpg.mount] if function rpg:class/mount/mine run tag @s add rpg.gone",
         "execute if entity @e[tag=rpg.gone] run return run function rpg:class/mount/dismiss",
-        '$summon minecraft:happy_ghast ~ ~0.5 ~ {Tags:["rpg.mount","rpg.new"],Invulnerable:1b,PersistenceRequired:1b,Silent:1b,'
+        '$summon minecraft:happy_ghast ~ ~0.5 ~ {Tags:["rpg.mount","rpg.new","rpg.mc_$(creature)"],Invulnerable:1b,PersistenceRequired:1b,Silent:1b,'
         'DeathLootTable:"minecraft:empty",drop_chances:{body:0f},'
         'equipment:{body:{id:"minecraft:$(harness)",count:1,components:{"minecraft:equippable":{slot:"body",asset_id:"rpg:mount_hidden"}}}},'
-        f'attributes:[{{id:"minecraft:flying_speed",base:{MOUNT_SPEED}d}},{{id:"minecraft:scale",base:{MOUNT_SCALE}d}}],'
+        f'attributes:[{{id:"minecraft:flying_speed",base:$(speed)d}},{{id:"minecraft:scale",base:{MOUNT_SCALE}d}}],'
         'active_effects:[{id:"minecraft:invisibility",duration:-1,amplifier:0b,show_particles:0b}]}',
         part("body"), part("wing_r"), part("wing_l"),
+        "$function rpg:class/mount/size_$(big)",
         "scoreboard players operation @n[type=minecraft:happy_ghast,tag=rpg.new] rpg.oid = @s rpg.id",
         "scoreboard players set @n[type=minecraft:happy_ghast,tag=rpg.new] rpg.life 0",
         "scoreboard players operation @e[type=minecraft:item_display,tag=rpg.newpart,distance=..2] rpg.oid = @s rpg.id",
@@ -832,6 +843,12 @@ def build(h):
         "particle minecraft:cloud ~ ~1 ~ 1 0.6 1 0.05 40",
         "playsound minecraft:entity.ender_dragon.flap player @a ~ ~ ~ 1 1.2",
         "return 1",
+    ])
+    fn("class/mount/size_0", ["return 0"])
+    fn("class/mount/size_1", [  # as the rider: their new parts are a dragon's, drawn larger
+        "tag @e[type=minecraft:item_display,tag=rpg.newpart,distance=..2] add rpg.mbig",
+        *[f"execute as @e[type=minecraft:item_display,tag=rpg.newpart,tag=rpg.m{n},distance=..2] run data merge entity @s "
+          f"{{transformation:{part_tf(n, True, grown=False)}}}" for n in ("body", "wing_r", "wing_l")],
     ])
     fn("class/mount/dismiss", [
         "execute as @e[tag=rpg.gone] at @s run function rpg:class/mount/vanish",
@@ -849,24 +866,39 @@ def build(h):
         "tp @s ~ -400 ~",
         "kill @s",
     ])
-    wx, wy, wz = mounts.WING_POS
-    fn("class/fx/mount_parts", [  # as the mount, at it: move its creature parts along (yaw only)
+    names = ("body", "wing_r", "wing_l")
+    fn("class/fx/mount_parts", [  # as the mount, at it: keep its creature parts on it (yaw only)
         "scoreboard players operation #oid rpg.tmp = @s rpg.oid",
-        f"execute rotated ~ 0 positioned ^ ^{mounts.BODY_Y} ^ as @e[type=minecraft:item_display,tag=rpg.mbody,distance=..24] if score @s rpg.oid = #oid rpg.tmp run function rpg:class/fx/place",
-        f"execute rotated ~ 0 positioned ^-{wx} ^{wy} ^{wz} as @e[type=minecraft:item_display,tag=rpg.mwing_r,distance=..24] if score @s rpg.oid = #oid rpg.tmp run function rpg:class/fx/place",
-        f"execute rotated ~ 0 positioned ^{wx} ^{wy} ^{wz} as @e[type=minecraft:item_display,tag=rpg.mwing_l,distance=..24] if score @s rpg.oid = #oid rpg.tmp run function rpg:class/fx/place",
+        "scoreboard players set #rid rpg.tmp 0",
+        "execute on passengers if entity @s[type=minecraft:player] run scoreboard players set #rid rpg.tmp 1",
+        "tag @s add rpg.mcur",
+        f"execute rotated ~ 0 positioned ~ ~{mounts.SEAT_Y} ~ as @e[type=minecraft:item_display,tag=rpg.mpart,distance=..24] "
+        "if score @s rpg.oid = #oid rpg.tmp run function rpg:class/fx/place",
+        "tag @s remove rpg.mcur",
     ])
+    fn("class/fx/place", [  # as a part, at the seat point, facing the mount's way
+        "scoreboard players set @s rpg.life 0",
+        "execute if score #rid rpg.tmp matches 1 run return run function rpg:class/fx/place_ride",
+        "execute if function rpg:class/fx/riding run ride @s dismount",
+        "tp @s ~ ~ ~ ~ ~",
+    ])
+    fn("class/fx/place_ride", [
+        "execute unless function rpg:class/fx/riding run ride @s mount @n[type=minecraft:happy_ghast,tag=rpg.mcur]",
+        "rotate @s ~ ~",
+    ])
+    fn("class/fx/riding", ["execute on vehicle run return 1", "return 0"])
     fn("class/fx/part_grow", [
         "tag @s remove rpg.mgrow",
-        f"data merge entity @s {{start_interpolation:0,interpolation_duration:8,transformation:{transform()}}}",
+        *[f"execute if entity {sel} run data merge entity @s {{start_interpolation:0,interpolation_duration:8,transformation:{part_tf(n, big)}}}"
+          for n in names for sel, big in sized(n)],
     ])
     fn("class/fx/part_fade", [
-        *[f"tag @s remove rpg.{t}" for t in ("mpart", "mbody", "mwing_r", "mwing_l", "mgrow")],
+        *[f"execute if entity {sel} run data merge entity @s {{start_interpolation:0,interpolation_duration:6,"
+          f"transformation:{transform(0, 0.0, mounts.part_offsets(big)[1][n])}}}" for n in names for sel, big in sized(n)],
+        *[f"tag @s remove rpg.{t}" for t in ("mpart", "mbody", "mwing_r", "mwing_l", "mgrow", "mbig")],
         "scoreboard players reset @s rpg.fxt",
         "tag @s add rpg.fx", "tag @s add rpg.fx_fade",
-        f"data merge entity @s {{start_interpolation:0,interpolation_duration:6,transformation:{transform(s=0.0)}}}",
     ])
-    fn("class/fx/place", ["tp @s ~ ~ ~ ~ ~", "scoreboard players set @s rpg.life 0"])
     fn("class/fx/mount", [  # as each mount, every tick
         "function rpg:class/fx/mount_parts",
         "execute if function rpg:class/fx/has_rider run return run scoreboard players set @s rpg.life 0",
@@ -893,10 +925,9 @@ def build(h):
         "scoreboard players set #flap rpg.tmp 0",
         "scoreboard players add #fdir rpg.tmp 1",
         "execute if score #fdir rpg.tmp matches 2.. run scoreboard players set #fdir rpg.tmp 0",
-        f"execute if score #fdir rpg.tmp matches 0 as @e[type=minecraft:item_display,tag=rpg.mwing_r] run data merge entity @s {{start_interpolation:0,transformation:{transform(up)}}}",
-        f"execute if score #fdir rpg.tmp matches 0 as @e[type=minecraft:item_display,tag=rpg.mwing_l] run data merge entity @s {{start_interpolation:0,transformation:{transform(-up)}}}",
-        f"execute if score #fdir rpg.tmp matches 1 as @e[type=minecraft:item_display,tag=rpg.mwing_r] run data merge entity @s {{start_interpolation:0,transformation:{transform(down)}}}",
-        f"execute if score #fdir rpg.tmp matches 1 as @e[type=minecraft:item_display,tag=rpg.mwing_l] run data merge entity @s {{start_interpolation:0,transformation:{transform(-down)}}}",
+        *[f"execute if score #fdir rpg.tmp matches {d} as @e[type=minecraft:item_display,tag=rpg.m{n},tag={'' if big else '!'}rpg.mbig,tag=!rpg.mgrow] "
+          f"run data merge entity @s {{start_interpolation:0,transformation:{part_tf(n, big, a if n == 'wing_r' else -a)}}}"
+          for d, a in ((0, up), (1, down)) for n in ("wing_r", "wing_l") for big in (False, True)],
     ])
 
     # Mage

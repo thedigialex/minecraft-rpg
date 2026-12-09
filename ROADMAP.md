@@ -16,6 +16,7 @@ What's done, what might come next, and what's known to be rough. Ideas and bug r
 - Class levels to 100 with stat points and Mastery at Lv 60 and 80; monster levels 1-80 by distance, biome, depth and dimension; class XP by monster level; fixed boss levels.
 - Elite monsters, loot and XP by monster level, maps to great structures, night and storm levels, food buffs, dig sites with lore pages.
 - Nursery: mount and dinosaur eggs, a fuelled Incubator, babies that follow you and grow when fed; grown flying mounts are called from their Mount Charm (the Sky Horn was retired). Pet charms show a gold medallion.
+- Dragon lairs: Ember, Blight and Frost wyrms (Lv 60) that circle, dive, breathe and land to fight over a gold hoard holding their egg; the eggs hatch dragon mounts that are bigger, faster and breathe. Mount parts now ride with the mount, so riders sit behind the shoulders instead of trailing into the head.
 
 ## Future plans (may or may not happen)
 
@@ -61,6 +62,6 @@ The first four are in (see the README). Next: **riding** the big ones, more spec
 - Waystone clicks, the Home Waystone, Well Rested and pets were tested with scripted stand-ins, not yet in a full multiplayer session.
 - A pet is its mob riding an invisible wolf, so it moves like a wolf, and some mobs may not animate their legs while it walks.
 - The great structures and their bosses were tested with scripted stand-ins and placed on a flat test world. How they sit on real hills, and how hard the fights feel, still need play-testing.
-- The Nursery was tested with scripted stand-ins. Clicking the Incubator and babies, feeding, and Mount Charms haven't been tried by a real player yet. Assist XP, party-scaled boss health and the mob-farm guard also need a real multiplayer session.
+- The Nursery was tested with scripted stand-ins. Clicking the Incubator and babies, feeding, and Mount Charms haven't been tried by a real player yet. Assist XP, party-scaled boss health and the mob-farm guard also need a real multiplayer session. The dragon wyrms' dives, bites and breath on players, and riding a dragon, have only been tested with stand-ins (no player on the test server).
 - Class levels 51-100, stats and monster levels were tested with scripted stand-ins. The XP curve and how hard Lv 60-80 monsters hit still need play-testing. World spawn is assumed to be near 0,0.
 - Dinosaurs were tested with scripted stand-ins only. Their models may sit a little high or low, or clip into the ground on slopes, until they've been looked at in game.

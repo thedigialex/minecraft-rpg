@@ -25,9 +25,14 @@ KINDS = {  # kind -> (index, name, diet, egg colours: shell, spots)
     "griffin": (5, "Griffin", "meat", "white", "gold"),
     "drake": (6, "Drake", "meat", "purple", "cyan"),
     "hawk": (7, "Hawk", "meat", "cream", "brown"),
+    "dragon_red": (8, "Ember Dragon", "meat", "egg_red", "egg_red_s"),
+    "dragon_green": (9, "Blight Dragon", "meat", "egg_green", "egg_green_s"),
+    "dragon_white": (10, "Frost Dragon", "meat", "egg_white", "egg_white_s"),
 }
-MOUNT_KINDS = ("griffin", "drake", "hawk")
-HARNESS = {"griffin": "red_harness", "drake": "purple_harness", "hawk": "lime_harness"}
+MOUNT_KINDS = ("griffin", "drake", "hawk", "dragon_red", "dragon_green", "dragon_white")
+HARNESS = {"griffin": "red_harness", "drake": "purple_harness", "hawk": "lime_harness",
+           "dragon_red": "red_harness", "dragon_green": "green_harness", "dragon_white": "white_harness"}
+BREATH = {"dragon_red": "fire", "dragon_green": "poison", "dragon_white": "frost"}
 HATCH_SECS = 600                    # seconds an egg must stay warm
 MAX_HEAT = 1200
 FUEL = [("coal_block", 600), ("blaze_rod", 150), ("dried_kelp_block", 120), ("coal", 60), ("charcoal", 60)]
@@ -49,6 +54,8 @@ PALETTE = {
     "cream": (238, 226, 196), "stone": (110, 108, 104), "stone_d": (74, 72, 70), "ember": (255, 128, 30),
     "hay": (214, 178, 70), "hay_d": (168, 132, 44), "copper": (196, 108, 72), "fossil": (200, 190, 160),
     "fossil_d": (140, 128, 100),
+    "egg_red": (150, 30, 26), "egg_red_s": (255, 170, 40), "egg_green": (52, 104, 46), "egg_green_s": (200, 222, 80),
+    "egg_white": (222, 232, 240), "egg_white_s": (90, 170, 230),
 }
 COLOR_INDEX = {n: i for i, n in enumerate(PALETTE)}
 
@@ -705,16 +712,20 @@ def build(h):
                 "minecraft:max_stack_size": 1, "minecraft:enchantment_glint_override": True,
                 "minecraft:rarity": "rare",
                 "minecraft:lore": [{"text": t, "color": "gray", "italic": False} for t in (
-                    f"Your grown {kind_name(c).lower()}.", "Right-click: call it and climb on,", "or send it away.")],
+                    f"Your grown {kind_name(c).lower()}.", "Right-click: call it and climb on,", "or send it away.",
+                    *([f"While riding it: right-click to breathe {BREATH[c]}."] if c in BREATH else []))],
                 **CASTABLE}}}]}]})
     fn("nurse/charm_read", [  # as the player, $(slot) holds a Mount Charm
         *[f'$execute if items entity @s $(slot) *[minecraft:custom_data~{{rpg_mount:"{c}"}}] run return run function rpg:nurse/charm_call_{c}'
           for c in MOUNT_KINDS]])
     for c in MOUNT_KINDS:
         fn(f"nurse/charm_call_{c}", [
+            # sneaking would get you off, so a click while riding your dragon is its breath (dragons.py)
+            *([f"execute if function rpg:dragon/riding_{c[7:]} run return run function rpg:dragon/mbreath_{c[7:]}"]
+              if c in BREATH else []),
             'execute if score @s rpg.cdw matches 1.. run return run function rpg:class/msg {text:"Your mount needs a moment",color:"gray"}',
             "scoreboard players set @s rpg.cdw 100",
-            f'function rpg:class/mount/summon {{harness:"{HARNESS[c]}",creature:"{c}"}}',
+            f"function rpg:class/mount/summon {mounts.summon_args(c, HARNESS[c])}",
         ])
 
     # ---------------- old Sky Horns (no longer craftable) still call your chosen mount
@@ -728,7 +739,7 @@ def build(h):
         "function rpg:nurse/horn_fix",
         'execute if score @s rpg.cdw matches 1.. run return run function rpg:class/msg {text:"Your mount needs a moment",color:"gray"}',
         "scoreboard players set @s rpg.cdw 100",
-        *[f'execute if score @s rpg.msel matches {i} run return run function rpg:class/mount/summon {{harness:"{HARNESS[c]}",creature:"{c}"}}'
+        *[f"execute if score @s rpg.msel matches {i} run return run function rpg:class/mount/summon {mounts.summon_args(c, HARNESS[c])}"
           for i, c in enumerate(MOUNT_KINDS, 1)],
     ])
     fn("nurse/horn_fix", [  # make sure the horn calls a mount you have
@@ -746,9 +757,9 @@ def build(h):
     ])
     fn("nurse/horn_step", [
         "scoreboard players add #i rpg.tmp 1",
-        "execute if score #i rpg.tmp matches 4.. run return 0",
+        f"execute if score #i rpg.tmp matches {len(MOUNT_KINDS) + 1}.. run return 0",
         "scoreboard players add @s rpg.msel 1",
-        "execute if score @s rpg.msel matches 4.. run scoreboard players set @s rpg.msel 1",
+        f"execute if score @s rpg.msel matches {len(MOUNT_KINDS) + 1}.. run scoreboard players set @s rpg.msel 1",
         *[f"execute if score @s rpg.msel matches {i} if score @s rpg.m_{c} matches 1 run return 0" for i, c in enumerate(MOUNT_KINDS, 1)],
         "function rpg:nurse/horn_step",
     ])

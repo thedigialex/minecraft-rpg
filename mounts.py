@@ -7,8 +7,12 @@ import json
 import os
 
 SCALE = 2.0                       # display scale: 1 model pixel = 1/8 block
+BIG_SCALE = 2.6                   # dragons
 BODY_Y = 1.9                      # body centre above the ghast's feet (rider sits just above)
-WING_POS = (0.62, 2.15, 0.25)     # shoulder: sideways, up, forward (blocks)
+SEAT_Y = 2.4                      # where a happy ghast of scale 0.6 seats every passenger
+SEAT_FWD = 0.3                    # creature drawn this far ahead of the rider, so they sit behind the shoulders
+HINGE_PX = (4.96, 2, 2)           # wing shoulder from the body centre: sideways, up, forward (model pixels)
+DRAGON_SADDLE_PX = 5.5            # top of a dragon's saddle above its body centre
 FLAP_DEG = 28
 FLAP_TICKS = 10
 CLASS_CREATURE = {"warrior": "griffin", "mage": "drake", "hunter": "hawk"}
@@ -22,7 +26,24 @@ PALETTE = {
     "brown": (120, 80, 44), "brown_d": (84, 54, 28), "brown_l": (164, 116, 70), "cream": (238, 226, 196),
     "amber": (240, 170, 30), "talon": (230, 190, 70), "leather": (140, 92, 50), "tipdark": (50, 38, 30),
 }
+DRAGON_COLORS = {  # variant -> (main, dark, belly, membrane, eyes)
+    "red": ((176, 36, 30), (104, 18, 20), (236, 168, 72), (206, 76, 44), (255, 214, 60)),
+    "green": ((62, 128, 54), (30, 72, 34), (196, 206, 98), (104, 158, 70), (230, 255, 90)),
+    "white": ((226, 234, 240), (138, 166, 192), (184, 222, 242), (168, 208, 236), (70, 200, 255)),
+}
+for _v, _cols in DRAGON_COLORS.items():
+    for _role, _rgb in zip(("main", "dark", "belly", "memb", "eye"), _cols):
+        PALETTE[f"d{_v}_{_role}"] = _rgb
 COLOR_INDEX = {name: i for i, name in enumerate(PALETTE)}
+
+
+def part_offsets(big):
+    """Display scale and each part's offset from the seat point (sideways, up, forward), in blocks."""
+    s = BIG_SCALE if big else SCALE
+    cy = (SEAT_Y + 0.1 - DRAGON_SADDLE_PX * s / 16) if big else BODY_Y
+    hx, hy, hz = (v * s / 16 for v in HINGE_PX)
+    up = cy - SEAT_Y
+    return s, {"body": (0, up, SEAT_FWD), "wing_r": (-hx, up + hy, hz + SEAT_FWD), "wing_l": (hx, up + hy, hz + SEAT_FWD)}
 
 
 def sym(x0, y0, z0, x1, y1, z1, c):
@@ -78,9 +99,9 @@ GRIFFIN = {
         *sym(1.8, -7.6, 7.4, 4.4, -6, 11, "tawny_d"), *sym(1.9, -7.7, 10.8, 4.3, -6.6, 11.5, "tipdark"),
         (-1.1, 0.2, 9, 1.1, 2.4, 16, "tawny", ("x", -22.5, (0, 1.3, 9))),  # tail
         (-0.9, 3.1, 15.3, 0.9, 4.9, 20, "tawny"), (-1.6, 2.6, 19.5, 1.6, 5.4, 23, "tawny_d"),
-        (-5, 3.8, -3, 5, 4.8, 4, "red"),                           # war saddle
-        *sym(4.95, 2.8, -3, 5.15, 4, 4, "gold"),
-        (-1.5, 4.8, -3.2, 1.5, 5.8, -2.4, "gold"), (-3, 4.8, 3.4, 3, 5.6, 4.2, "red_l"),
+        (-5, 3.8, -0.6, 5, 4.8, 6.4, "red"),                       # war saddle, behind the shoulders
+        *sym(4.95, 2.8, -0.6, 5.15, 4, 6.4, "gold"),
+        (-1.5, 4.8, -0.8, 1.5, 5.8, 0, "gold"), (-3, 4.8, 5.8, 3, 5.6, 6.6, "red_l"),
     ],
     "wing": [
         (0, -1, -5, 8, 1.5, 6, "tawny"),
@@ -121,8 +142,8 @@ DRAKE = {
         (-1, -0.2, 19, 1, 1.2, 23, "purple_d"), (-2.6, -0.1, 21.5, 2.6, 1.1, 24, "magenta"),
         (-0.4, 2.4, 9, 0.4, 3.4, 10.4, "magenta"), (-0.35, 1.8, 14.5, 0.35, 2.7, 15.7, "magenta"),
         (-0.3, 1.2, 19.3, 0.3, 2, 20.3, "magenta"),
-        (-5, 3.8, -2, 5, 4.8, 4, "lavender"),                      # arcane cushion
-        (-5.1, 4.2, -2.1, 5.1, 4.9, -1.6, "gold"), (-5.1, 4.2, 3.6, 5.1, 4.9, 4.1, "gold"),
+        (-5, 3.8, 0.4, 5, 4.8, 6.4, "lavender"),                   # arcane cushion
+        (-5.1, 4.2, 0.3, 5.1, 4.9, 0.8, "gold"), (-5.1, 4.2, 6, 5.1, 4.9, 6.5, "gold"),
     ],
     "wing": [
         (0, -0.5, -6, 22, 1, -4.5, "purple_d"),                   # arm bone
@@ -156,8 +177,8 @@ HAWK = {
         (-4.6, -1.05, 8.5, 4.6, 1.05, 9.3, "brown_d"), (-5.6, -1, 14.8, 5.6, 1, 15.8, "tipdark"),
         *sym(1, -5.5, -1, 3, -3, 2, "cream"),                       # feathered legs, talons tucked back
         *sym(1.1, -6.5, 1.5, 2.9, -5.3, 5, "talon"), *sym(1.2, -6.8, 4.8, 2.8, -5.8, 5.6, "black"),
-        (-5, 3.8, -3, 5, 4.8, 3, "leather"),                       # leather saddle
-        (-0.5, 4.6, -3.1, 0.5, 5.1, 3.1, "brown_d"),
+        (-5, 3.8, -0.6, 5, 4.8, 5.4, "leather"),                   # leather saddle
+        (-0.5, 4.6, -0.7, 0.5, 5.1, 5.5, "brown_d"),
     ],
     "wing": [
         (0, -1, -5, 8, 1.5, 5, "brown"),
@@ -169,7 +190,69 @@ HAWK = {
         (0, -1.2, -6, 18, 1.6, -4, "cream"),                       # leading edge
     ],
 }
-CREATURES = {"griffin": GRIFFIN, "drake": DRAKE, "hawk": HAWK}
+
+
+def dragon(v, saddle=True):
+    """A four-legged dragon: heavier than the drake, spined, with a bladed tail. The boss uses it without the saddle."""
+    m, d, b, w, e = (f"d{v}_{r}" for r in ("main", "dark", "belly", "memb", "eye"))
+    body = [
+        (-5, -4, -7, 5, 4.5, 7, m),                               # torso
+        (-5.5, -4.5, -10, 5.5, 4, -5, m),                          # chest
+        *[(-4, -5, z, 4, -4, z + 2.6, b) for z in (-9.5, -6.5, -3.5, -0.5, 2.5)],   # belly plates
+        (-3, -0.5, -14, 3, 4.5, -9, m, ("x", 22.5, (0, 2, -9))),   # neck
+        (-2.6, 3, -17.5, 2.6, 7.5, -13, m, ("x", 22.5, (0, 5.2, -13))),
+        (-2, 0.5, -13.5, 2, 2.5, -9.5, b, ("x", 22.5, (0, 2, -9))),   # throat
+        (-3.2, 6, -21, 3.2, 11, -16.5, m),                          # head
+        (-2.4, 6.4, -24, 2.4, 9.6, -21, m),                         # snout
+        (-2.6, 4.6, -23.8, 2.6, 6.4, -17, d),                       # jaw
+        (-2.3, 6.3, -23.6, 2.3, 6.6, -17.5, "red"),
+        *[bx for z in (-23.2, -21.6, -20) for bx in sym(1.9, 6, z, 2.4, 6.9, z + 0.5, "white")],   # teeth
+        *sym(0.9, 9.6, -23.6, 1.6, 9.7, -22.6, "black"),             # nostrils
+        *sym(3.2, 9, -19.6, 3.3, 9.9, -18, e),                       # eyes
+        *rsym(2.2, 9.8, -20.4, 3.3, 10.8, -17.2, d, ("x", -22.5)),   # brow
+        *rsym(1.6, 10.4, -18.5, 2.8, 11.8, -10, "horn", ("x", -22.5, (2.2, 11, -18.5))),   # long horns
+        *rsym(2.8, 8.8, -17.5, 3.8, 9.8, -13, "horn", ("x", -22.5, (3.3, 9.3, -17.5))),
+        *sym(3.2, 6.6, -19, 4.2, 7.4, -17, "horn"),                  # cheek spikes
+        *[(-0.6, 4.5, z, 0.6, 6.2, z + 1.6, d) for z in ((-4, -0.5, 3, 6.5) if not saddle else (-8.5, 7))],   # back spines
+        (-0.5, 7.4, -15.5, 0.5, 8.8, -14, d), (-0.5, 4.4, -11.5, 0.5, 5.8, -10, d),
+        *rsym(1.6, -7, -8, 4, -3, -4.8, d, ("x", -22.5, (2.8, -3.2, -6.4))),    # forelegs, tucked
+        *sym(1.4, -8.6, -7.6, 4.2, -7, -4.4, d), *sym(1.6, -8.9, -8.4, 4, -8, -7.4, "horn"),
+        *rsym(2.4, -7, 2.5, 5.4, -1, 7, d, ("x", -22.5, (3.9, -1, 4.8))),        # haunches
+        *sym(2.2, -8.6, 3.6, 5.4, -7, 8.2, d), *sym(2.4, -8.9, 2.8, 5.2, -8, 3.8, "horn"),
+        (-2.6, -1, 7, 2.6, 3, 13, m), (-2, -0.6, 13, 2, 2.4, 18, m),   # tail
+        (-1.3, -0.2, 18, 1.3, 1.7, 22, d),
+        (-3, 0, 20.5, 3, 1.2, 24, w), (-0.5, 1.2, 21, 0.5, 2.6, 23.5, d),   # tail blade
+        *[(-0.5, h, z, 0.5, h + 1.4, z + 1.4, d) for h, z in ((3, 9), (2.4, 14.5), (1.7, 19))],
+    ]
+    if saddle:
+        body += [(-5.6, 4.5, -2.6, 5.6, 5.5, 4.4, "leather"),     # riding saddle behind the shoulders
+                 *sym(5.5, 2.6, -2.6, 5.7, 4.6, 4.4, "gold"),
+                 (-1.6, 5.5, -2.8, 1.6, 6.5, -2, "gold"), (-3.2, 5.5, 3.8, 3.2, 6.3, 4.6, "leather"),
+                 *sym(5.6, -1, 0, 5.8, 2.6, 1, "brown_d")]          # straps
+    wing = [
+        (0, -0.6, -6.5, 23, 1, -4.8, d),                            # arm bone
+        (0, -0.25, -4.8, 21.5, 0.5, 8, w),                          # membrane
+        (7, -0.4, -4.8, 8, 0.6, 11.5, d),                           # fingers
+        (14, -0.4, -4.8, 15, 0.6, 10.5, d),
+        (21, -0.4, -4.8, 22, 0.6, 8.5, d),
+        (8, -0.25, 8, 14, 0.5, 11, w), (15, -0.25, 8, 21, 0.5, 9.5, w),
+        (1, -0.25, 8, 7, 0.5, 10, w),
+        (22, -0.5, -7.5, 24, 1, -5.5, "horn"),                      # thumb claw
+        (0, -1, -6.5, 4, 1.4, -2, m),                                # shoulder
+    ]
+    return {"body": body, "wing": wing}
+
+
+DRAGONS = ("red", "green", "white")
+CREATURES = {"griffin": GRIFFIN, "drake": DRAKE, "hawk": HAWK, **{f"dragon_{v}": dragon(v) for v in DRAGONS}}
+BIG = {f"dragon_{v}" for v in DRAGONS}                    # drawn at BIG_SCALE, fly faster, breathe
+SPEED, BIG_SPEED = 0.1, 0.14                                # flying_speed; a happy ghast's own is 0.05
+
+
+def summon_args(c, harness):
+    """Arguments for class/mount/summon."""
+    big = c in BIG
+    return f'{{harness:"{harness}",creature:"{c}",speed:{BIG_SPEED if big else SPEED},big:{int(big)}}}'
 
 
 def mirror(boxes):
