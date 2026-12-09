@@ -312,7 +312,6 @@ FOOD_MANA = {"sweet_berries": 5, "glow_berries": 10, "melon_slice": 5, "honey_bo
              "golden_carrot": 20, "suspicious_stew": 20, "golden_apple": 40, "enchanted_golden_apple": 100}
 GATHER_DIVISOR = 2                  # class XP = combat XP x2 + gathering XP / this + vanilla XP points
 BAR_COLOR = {"warrior": "red", "mage": "purple", "hunter": "green"}
-MOUNT_SCALE = 0.6
 MOUNT_IDLE = 1200                   # ticks with the owner away (not riding, not within 8 blocks) before it leaves
 MOUNT_FALL_SECS = 15                # slow falling for the owner when the mount leaves
 
@@ -798,10 +797,11 @@ def build(h):
     ])
 
     # Sky Mount (called by a Mount Charm): an invisible happy ghast does the flying, item displays draw the creature.
-    # While someone rides, the parts ride the ghast too (after the rider, who must stay its first passenger to steer):
-    # passengers move with it on every client, where parts teleported after it trailed a tick or two behind and
-    # left the rider sitting in the creature's head. Every passenger sits at one seat point, so each part's place
-    # on the creature is a translation in its transformation; a mount with no rider has its parts teleported there.
+    # The parts ride an invisible anchor (tag rpg.manc). While someone rides, the anchor rides the ghast too, after
+    # the rider, who must stay its first passenger to steer: passengers move with it on every client, where parts
+    # teleported after it trailed a tick or two behind. The ghast's seats differ per passenger (mounts.SEAT_REACH),
+    # so each part's place on the creature is a translation from the anchor; with no rider the anchor is
+    # teleported to where its seat would be.
     def transform(angle=0.0, s=mounts.SCALE, t=(0, 0, 0)):
         half = math.radians(angle) / 2
         return (f"{{left_rotation:[0f,0f,{math.sin(half):.4f}f,{math.cos(half):.4f}f],right_rotation:[0f,0f,0f,1f],"
@@ -828,7 +828,7 @@ def build(h):
         '$summon minecraft:happy_ghast ~ ~0.5 ~ {Tags:["rpg.mount","rpg.new","rpg.mc_$(creature)"],Invulnerable:1b,PersistenceRequired:1b,Silent:1b,'
         'DeathLootTable:"minecraft:empty",drop_chances:{body:0f},'
         'equipment:{body:{id:"minecraft:$(harness)",count:1,components:{"minecraft:equippable":{slot:"body",asset_id:"rpg:mount_hidden"}}}},'
-        f'attributes:[{{id:"minecraft:flying_speed",base:$(speed)d}},{{id:"minecraft:scale",base:{MOUNT_SCALE}d}}],'
+        f'attributes:[{{id:"minecraft:flying_speed",base:$(speed)d}},{{id:"minecraft:scale",base:{mounts.GHAST_SCALE}d}}],'
         'active_effects:[{id:"minecraft:invisibility",duration:-1,amplifier:0b,show_particles:0b}]}',
         part("body"), part("wing_r"), part("wing_l"),
         "$function rpg:class/mount/size_$(big)",
@@ -863,6 +863,7 @@ def build(h):
         f"execute as @a if score @s rpg.id = #oid rpg.tmp run effect give @s minecraft:slow_falling {MOUNT_FALL_SECS} 0",
         "execute as @e[type=minecraft:item_display,tag=rpg.mpart] if score @s rpg.oid = #oid rpg.tmp run function rpg:class/fx/part_fade",
         "execute on passengers run ride @s dismount",
+        "execute as @e[type=minecraft:item_display,tag=rpg.manc] if score @s rpg.oid = #oid rpg.tmp run kill @s",
         "tp @s ~ -400 ~",
         "kill @s",
     ])
@@ -872,20 +873,40 @@ def build(h):
         "scoreboard players set #rid rpg.tmp 0",
         "execute on passengers if entity @s[type=minecraft:player] run scoreboard players set #rid rpg.tmp 1",
         "tag @s add rpg.mcur",
-        f"execute rotated ~ 0 positioned ~ ~{mounts.SEAT_Y} ~ as @e[type=minecraft:item_display,tag=rpg.mpart,distance=..24] "
-        "if score @s rpg.oid = #oid rpg.tmp run function rpg:class/fx/place",
+        "scoreboard players set #anc rpg.tmp 0",
+        f"execute rotated ~ 0 positioned ^-{mounts.SEAT_REACH:.3f} ^{mounts.SEAT_Y:.3f} ^ as @e[type=minecraft:item_display,tag=rpg.manc,distance=..24] "
+        "if score @s rpg.oid = #oid rpg.tmp run function rpg:class/fx/anchor",
+        f"execute if score #anc rpg.tmp matches 0 rotated ~ 0 positioned ^-{mounts.SEAT_REACH:.3f} ^{mounts.SEAT_Y:.3f} ^ "
+        "run function rpg:class/fx/anchor_new",
+        "execute rotated ~ 0 as @e[type=minecraft:item_display,tag=rpg.mpart,distance=..24] "
+        "if score @s rpg.oid = #oid rpg.tmp run function rpg:class/fx/part_turn",
+        "tag @e[type=minecraft:item_display,tag=rpg.mcura] remove rpg.mcura",
         "tag @s remove rpg.mcur",
     ])
-    fn("class/fx/place", [  # as a part, at the seat point, facing the mount's way
+    fn("class/fx/anchor", [  # as the mount's anchor, at its seat
+        "scoreboard players set #anc rpg.tmp 1",
         "scoreboard players set @s rpg.life 0",
-        "execute if score #rid rpg.tmp matches 1 run return run function rpg:class/fx/place_ride",
+        "tag @s add rpg.mcura",
+        "execute if score #rid rpg.tmp matches 1 run return run function rpg:class/fx/anchor_ride",
         "execute if function rpg:class/fx/riding run ride @s dismount",
-        "tp @s ~ ~ ~ ~ ~",
+        "tp @s ~ ~ ~",
     ])
-    fn("class/fx/place_ride", [
-        "execute unless function rpg:class/fx/riding run ride @s mount @n[type=minecraft:happy_ghast,tag=rpg.mcur]",
+    fn("class/fx/anchor_ride", ["execute unless function rpg:class/fx/riding run ride @s mount @n[type=minecraft:happy_ghast,tag=rpg.mcur]",
+                                "return 1"])
+    fn("class/fx/anchor_new", [  # summoned with the mount, or again if it was lost
+        'summon minecraft:item_display ~ ~ ~ {Tags:["rpg.manc","rpg.mcura"],teleport_duration:2}',
+        "scoreboard players operation @n[type=minecraft:item_display,tag=rpg.mcura] rpg.oid = #oid rpg.tmp",
+        "scoreboard players set @n[type=minecraft:item_display,tag=rpg.mcura] rpg.life 0",
+        "execute if score #rid rpg.tmp matches 1 run ride @n[type=minecraft:item_display,tag=rpg.mcura] mount @n[type=minecraft:happy_ghast,tag=rpg.mcur]",
+    ])
+    fn("class/fx/part_turn", [  # as a part, facing the mount's way
+        "scoreboard players set @s rpg.life 0",
+        # parts from before anchors rode the ghast itself
+        "execute if function rpg:class/fx/riding unless function rpg:class/fx/on_anchor run ride @s dismount",
+        "execute unless function rpg:class/fx/riding run ride @s mount @n[type=minecraft:item_display,tag=rpg.mcura]",
         "rotate @s ~ ~",
     ])
+    fn("class/fx/on_anchor", ["execute on vehicle if entity @s[tag=rpg.manc] run return 1", "return 0"])
     fn("class/fx/riding", ["execute on vehicle run return 1", "return 0"])
     fn("class/fx/part_grow", [
         "tag @s remove rpg.mgrow",
@@ -915,6 +936,8 @@ def build(h):
         "scoreboard players add #flap rpg.tmp 1",
         f"execute if score #flap rpg.tmp matches {mounts.FLAP_TICKS}.. run function rpg:class/fx/flap",
         "scoreboard players add @e[type=minecraft:item_display,tag=rpg.mpart] rpg.life 1",
+        "scoreboard players add @e[type=minecraft:item_display,tag=rpg.manc] rpg.life 1",
+        "kill @e[type=minecraft:item_display,tag=rpg.manc,scores={rpg.life=40..}]",
         # parts spawn tiny and grow in once the client has seen them
         "scoreboard players add @e[type=minecraft:item_display,tag=rpg.mgrow] rpg.fxt 1",
         "execute as @e[type=minecraft:item_display,tag=rpg.mgrow,scores={rpg.fxt=2..}] run function rpg:class/fx/part_grow",

@@ -9,7 +9,11 @@ import os
 SCALE = 2.0                       # display scale: 1 model pixel = 1/8 block
 BIG_SCALE = 2.6                   # dragons
 BODY_Y = 1.9                      # body centre above the ghast's feet (rider sits just above)
-SEAT_Y = 2.4                      # where a happy ghast of scale 0.6 seats every passenger
+GHAST_SCALE = 0.6
+# A happy ghast seats passengers in order: front, right, back, left, 1.7 blocks out at scale 1 (EntityTypes).
+# The rider takes the front seat and the creature's anchor the right one.
+SEAT_Y = 4 * GHAST_SCALE
+SEAT_REACH = 1.7 * GHAST_SCALE
 SEAT_FWD = 0.3                    # creature drawn this far ahead of the rider, so they sit behind the shoulders
 HINGE_PX = (4.96, 2, 2)           # wing shoulder from the body centre: sideways, up, forward (model pixels)
 DRAGON_SADDLE_PX = 5.5            # top of a dragon's saddle above its body centre
@@ -38,12 +42,13 @@ COLOR_INDEX = {name: i for i, name in enumerate(PALETTE)}
 
 
 def part_offsets(big):
-    """Display scale and each part's offset from the seat point (sideways, up, forward), in blocks."""
+    """Display scale and each part's offset from the anchor (left, up, forward), in blocks: placed around the rider,
+    who sits SEAT_REACH ahead of the ghast while the anchor sits SEAT_REACH to its right."""
     s = BIG_SCALE if big else SCALE
     cy = (SEAT_Y + 0.1 - DRAGON_SADDLE_PX * s / 16) if big else BODY_Y
     hx, hy, hz = (v * s / 16 for v in HINGE_PX)
-    up = cy - SEAT_Y
-    return s, {"body": (0, up, SEAT_FWD), "wing_r": (-hx, up + hy, hz + SEAT_FWD), "wing_l": (hx, up + hy, hz + SEAT_FWD)}
+    up, x, z = cy - SEAT_Y, SEAT_REACH, SEAT_REACH + SEAT_FWD
+    return s, {"body": (x, up, z), "wing_r": (x - hx, up + hy, z + hz), "wing_l": (x + hx, up + hy, z + hz)}
 
 
 def sym(x0, y0, z0, x1, y1, z1, c):
