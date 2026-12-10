@@ -21,6 +21,7 @@ PET_MOBS = [
     "snow_golem", "spider", "squid", "strider", "sulfur_cube", "trader_llama", "tropical_fish", "turtle", "wolf",
     "zoglin", "zombie_horse", "zombie_nautilus",
 ]
+SHIELD = 1000            # absorption on a pet's brain (see pet/shield)
 TAME_HP_PCT = 30         # must be at or below this % of max health
 TAME_BASE = 30           # % chance, + TAME_PER_COMBAT per Combat level, + TAME_LOW_BONUS at 10% health or less
 TAME_PER_COMBAT = 4
@@ -57,6 +58,38 @@ def build(h):
     adv("honey", {"items": "minecraft:honey_bottle"}, "honey")
     adv("charm", {"predicates": {"minecraft:custom_data": "{rpg_charm:1b}"}}, "charm_use")
     adv("jelly", {"predicates": {"minecraft:custom_data": "{rpg_jelly:1b}"}}, "jelly_use")
+    # You can't hurt your own pet. A brain can't be brought back once a hit has killed it, so no hit reaches its
+    # health directly: a big absorption shield takes every hit, and each tick what the shield lost comes off its
+    # health, unless the hit was its owner's (they get tagged rpg.pohit here).
+    js("data/rpg/advancement/pet/hit_own.json", {
+        "criteria": {"hit": {"trigger": "minecraft:player_hurt_entity", "conditions": {
+            "entity": {"type": "minecraft:entity_properties", "entity": "this",
+                       "predicate": {"minecraft:entity_type": "minecraft:wolf", "minecraft:nbt": "{Tags:[\"rpg.pbrain\"]}"}}}}},
+        "rewards": {"function": "rpg:pet/hit_own"}})
+    fn("pet/hit_own", [  # as the player, at them
+        "advancement revoke @s only rpg:pet/hit_own",
+        "scoreboard players operation #oid rpg.tmp = @s rpg.id",
+        "execute as @e[type=minecraft:wolf,tag=rpg.pbrain,distance=..64] if score @s rpg.oid = #oid rpg.tmp run function rpg:pet/owner_hit",
+    ])
+    fn("pet/owner_hit", ["tag @s add rpg.pohit", "data merge entity @s {Motion:[0d,0d,0d],Fire:0s}"])
+    fn("pet/shield", [  # as the brain, every tick
+        "execute unless entity @s[tag=rpg.pshield] run return run function rpg:pet/shield_reset",
+        "execute store result score #lost rpg.tmp run data get entity @s AbsorptionAmount 100",
+        f"scoreboard players remove #lost rpg.tmp {SHIELD * 100}",
+        "execute if score #lost rpg.tmp matches 0.. run return run tag @s remove rpg.pohit",
+        "execute if entity @s[tag=rpg.pohit] run return run function rpg:pet/shield_reset",
+        "execute store result score #h rpg.tmp run data get entity @s Health 100",
+        "scoreboard players operation #h rpg.tmp += #lost rpg.tmp",
+        "execute if score #h rpg.tmp matches ..0 run data modify entity @s Health set value 0f",
+        "execute if score #h rpg.tmp matches 1.. store result entity @s Health float 0.01 run scoreboard players get #h rpg.tmp",
+        "function rpg:pet/shield_reset",
+    ])
+    fn("pet/shield_reset", [
+        "execute if entity @s[tag=rpg.pohit] run data modify entity @s Fire set value 0s",   # fire aspect lands after the hit
+        "tag @s remove rpg.pohit", "tag @s add rpg.pshield",
+        f"attribute @s minecraft:max_absorption base set {SHIELD}",
+        f"data modify entity @s AbsorptionAmount set value {SHIELD}f",
+    ])
     guard = lambda a: [f"advancement revoke @s only rpg:pet/{a}",  # noqa: E731  once per right-click
                        "execute if score @s rpg.tuse matches 1.. run return run scoreboard players set @s rpg.tuse 3",
                        "scoreboard players set @s rpg.tuse 3"]
@@ -228,6 +261,9 @@ def build(h):
         f"execute if score #el rpg.tmp matches 1..{REST_TICKS - 1} run function rpg:pet/rest_heal",
         "scoreboard players operation #hp rpg.tmp < #mh rpg.tmp",
         "execute store result storage rpg:tmp pr.hpf float 0.1 run scoreboard players get #hp rpg.tmp",
+        "scoreboard players operation #d rpg.tmp = #hp rpg.tmp",
+        "function rpg:pet/whole",
+        "execute store result storage rpg:tmp pr.hpi int 1 run scoreboard players get #d rpg.tmp",
         "scoreboard players add #pser rpg.const 1",
         "scoreboard players operation @s rpg.pser = #pser rpg.const",
         "scoreboard players operation @s rpg.puid = #pu rpg.tmp",
@@ -288,10 +324,16 @@ def build(h):
         "scoreboard players operation #dm rpg.tmp /= #100 rpg.const",
         "execute store result storage rpg:tmp pr.mhpf float 0.1 run scoreboard players get #mh rpg.tmp",
         "execute store result storage rpg:tmp pr.dmgf float 0.1 run scoreboard players get #dm rpg.tmp",
+        "scoreboard players operation #d rpg.tmp = #mh rpg.tmp",
+        "function rpg:pet/whole",
+        "execute store result storage rpg:tmp pr.mhpi int 1 run scoreboard players get #d rpg.tmp",
     ])
+    # tenths -> whole health shown to players, rounded up so a pet still standing never reads 0
+    fn("pet/whole", ["scoreboard players add #d rpg.tmp 9", "scoreboard players set #k rpg.tmp 10",
+                     "scoreboard players operation #d rpg.tmp /= #k rpg.tmp"])
     fn("pet/summon_msg", ["$title @s actionbar " + snbt([
         {"translate": "$(tkey)", "fallback": "$(fb)", "color": "gold"}, {"text": "  Lv $(lvl)", "color": "yellow"},
-        {"text": "  ♥ ", "color": "red"}, {"text": "$(hpf) / $(mhpf)", "color": "white"}])])
+        {"text": "  ♥ ", "color": "red"}, {"text": "$(hpi) / $(mhpi)", "color": "white"}])])
     fn("pet/still_fainted", [
         "scoreboard players operation #at rpg.tmp -= #now rpg.tmp",
         "scoreboard players operation #at rpg.tmp /= #20 rpg.const",
@@ -311,7 +353,7 @@ def build(h):
     fn("pet/info_show", ["$tellraw @s " + snbt([
         {"text": "✦ ", "color": "gold"}, {"translate": "$(tkey)", "fallback": "$(fb)", "color": "gold", "bold": True},
         {"text": "  Level $(lvl)  ·  XP $(xp)/$(need)\n", "color": "yellow", "bold": False},
-        {"text": "   Max health $(mhpf)  ·  Damage $(dmgf)", "color": "gray", "bold": False}]),
+        {"text": "   Max health $(mhpi)  ·  Damage $(dmgf)", "color": "gray", "bold": False}]),
         "execute if data storage rpg:tmp pr{fainted:1b} run tellraw @s " + snbt({"text": "   Fainted: resting until it recovers.", "color": "red"})])
 
     # dismissing: save health and when it went to rest, then remove both entities
@@ -342,7 +384,8 @@ def build(h):
     fn("pet/remove_one", ["tp @s ~ -400 ~", "kill @s"])
 
     # ---------------- every tick / every 10 ticks
-    fn("pet/brain_tick", ["execute rotated ~ 0 on passengers run rotate @s facing ^ ^ ^8",
+    fn("pet/brain_tick", ["function rpg:pet/shield",
+                          "execute rotated ~ 0 on passengers run rotate @s facing ^ ^ ^8",
                           "execute if entity @s[tag=rpg.dino] run function rpg:dino/pet_gait",
                           "execute if entity @s[tag=rpg.pbaby] run function rpg:nurse/follow"])
     fn("pet/slow", [
@@ -408,7 +451,7 @@ def build(h):
     fn("pet/levelup_msg", ["$tellraw @s " + snbt([
         {"text": "✦ Your ", "color": "gold"}, {"translate": "$(tkey)", "fallback": "$(fb)", "color": "gold"},
         {"text": " reached level $(lvl)! ", "color": "gold"},
-        {"text": "Max health $(mhpf), damage $(dmgf).", "color": "gray"}]),
+        {"text": "Max health $(mhpi), damage $(dmgf).", "color": "gray"}]),
         "playsound minecraft:entity.player.levelup neutral @s ~ ~ ~ 0.6 1.8"])
 
     fn("pet/body_slow", [  # as the body: still riding a live brain?

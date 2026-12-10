@@ -385,7 +385,7 @@ New places generate in **newly explored chunks** of the Overworld (areas you've 
 | Landmarks | Warrior Shrine, Mage Shrine, Hunter Shrine, Ancient Ruins | A chest with class loot: a chance of that class's emblem, recipe books, and a Tome of Forgetting. The ruins are crumbling and may hold a Seal of Paths. |
 | Camps | Hunter's Lodge, Wizard Tower, Market Stalls, Homestead | Villagers who live and trade there (fletcher, librarian, farmer, armorer and others), animals, and a chest or barrel of supplies. |
 | Danger | Bandit Camp, Graveyard, Monster Den | Pillagers and a vindicator guard the bandit camp and keep spawning there. Zombies and skeletons rise in the graveyard at night, and its crypt has a spawner. The den has a spider or skeleton spawner. Each has a loot chest. |
-| Dressing | Fallen Log, Standing Stones, Rest Spot, Well, Waystone | Small decorations. The rest spot has a lit campfire and a barrel with a few supplies. Waystones are fast-travel points (below): a round stone shrine with a tall obelisk crowned by a sea lantern, soul-lantern posts, and a column of light above it that shows from up to 96 blocks away. |
+| Dressing | Fallen Log, Standing Stones, Rest Spot, Well, Waystone | Small decorations. The rest spot has a lit campfire and a barrel with a few supplies. Waystones are spaced out on their own (about one every 450 blocks, never closer than about 220) and are fast-travel points (below): a round stone shrine with a tall obelisk crowned by a sea lantern, soul-lantern posts, and a column of light above it that shows from up to 96 blocks away. |
 
 Testing commands:
 ```
@@ -475,6 +475,7 @@ Almost any non-human mob can become a pet: animals, spiders, creepers, blazes, g
 - **Healing:** tap right-click on your pet with a honey bottle to heal half its health. A dismissed pet heals fully after resting for a minute.
 - **Fainting and reviving:** a pet that dies faints and returns to its charm. It recovers on its own after 3 minutes. **Royal Jelly** (2 honey bottles + a glistering melon slice, shapeless; the recipe unlocks when you tame your first pet) revives and fully heals your most recent pet at once.
 - **Levels:** pets gain XP from kills made while they're out, by you or by them, and level up to 20. Each level adds 5% health and 4% damage. Base health and damage come from the mob itself, so an iron golem hits much harder than a rabbit.
+- **Friendly fire:** you can't hurt your own pet. Your hits and arrows don't damage it, push it back or set it alight, and your skills already skip it.
 - **Travel:** your pet comes with you through waystones and `/trigger home`. If you log off or get far away, it goes back to its charm.
 
 Testing: `/function rpg:admin/give_pet_items` gives 8 honey bottles and 2 Royal Jelly.

@@ -598,7 +598,7 @@ STRUCTURES = {
     "standing_stones": (standing_stones, 4, "dressing", "land", -1, "none"),
     "rest_spot": (rest_spot, 2, "dressing", "land", -1, "beard_thin"),
     "well": (well, 2, "dressing", "open", -1, "beard_thin"),
-    "waystone": (waystone, 3, "dressing", "land", -1, "beard_thin"),
+    "waystone": (waystone, 3, "waystones", "land", -1, "beard_thin"),
 }
 PROCESSORS = {"ancient_ruins": "rpg:ruin_decay"}  # name -> processor list
 DIG_SITES = {"ancient_ruins": 3}   # name -> suspicious blocks per template (loot: extras.py)
@@ -627,7 +627,7 @@ def dig_sites(t, name, n):
               {"id": "minecraft:brushable_block", "LootTable": f"rpg:archaeology/{name}"})
 # group -> (spacing, separation in chunks, salt); about one RPG structure every ~300 blocks, dressing every ~150
 GROUPS = {"landmarks": (34, 12, 70114513), "camps": (32, 11, 70114527), "danger": (30, 10, 70114539),
-          "dressing": (10, 4, 70114541)}
+          "dressing": (10, 4, 70114541), "waystones": (28, 14, 70114597)}   # waystones: ~450 apart, never under ~220
 PLACEMENTS = {}   # group -> a placement other than random_spread (castle.py)
 DRY = set()       # structures whose blocks are never waterlogged where they replace underground water (castle.py)
 BIOMES = {
