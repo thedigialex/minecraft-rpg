@@ -533,6 +533,7 @@ def build(h):
         "execute if score @s rpg.class matches 2 run scoreboard players set #r rpg.tmp 2",
         "execute if score @s rpg.class matches 2 if score @s rpg.job matches 1.. run scoreboard players set #r rpg.tmp 3",
         "function rpg:kit/regen",
+        "function rpg:ench/regen",
         "scoreboard players operation @s rpg.mana += #r rpg.tmp",
         "execute if score @s rpg.mana > @s rpg.mana_max run scoreboard players operation @s rpg.mana = @s rpg.mana_max",
     ])

@@ -452,6 +452,43 @@ For later story work, invisible markers stand at the places a quest can use. Eac
 
 Finding it: `/locate structure rpg:ruined_castle`. Only new chunks get it: in an existing world it appears only if the area where it would go hasn't been explored yet. Testing: `/place structure rpg:ruined_castle ~ ~ ~`.
 
+## Backpacks
+
+A data pack can't open a chest screen from an item, so a pack **swaps** instead: right-click it and its contents trade places with the top rows of your inventory (never the hotbar). Right-click again to swap back. Whatever is in those rows when you swap is what the pack holds.
+
+| Pack | Slots | Swaps with | How to get it |
+|---|---|---|---|
+| Leather Pouch | 9 | your top inventory row | Crafted: string, leather, string / leather, gap, leather / three leather. You learn it the first time you pick up leather. |
+| Backpack | 18 | your top two rows | Upgrade a pouch: hold it, put 8 leather in your off hand, sneak + right-click. Also in camps, markets and bandit camps. |
+| Traveler's Pack | 27 | your whole inventory above the hotbar | Upgrade a backpack with 6 iron ingots the same way. Also in the castle treasury and crypt vaults. |
+
+- Contents are kept in the world's save, keyed to the pack, so they survive death and travel with the item: hand a full pack to a friend and they get what's inside. The pack's tooltip shows how many stacks it holds.
+- Sneak + right-click without the upgrade material shows what's inside.
+- Hold the pack in your main hand or off hand. Packs can go inside other packs.
+- `/function rpg:admin/give_packs` gives one of each.
+
+## RPG enchantments
+
+New enchantments in the vanilla style. They never show up at the enchanting table: enchanted books turn up in RPG structure chests (15% per chest), and every boss drops two. Apply them with an anvil as usual.
+
+| Enchantment | Max | Goes on | Effect |
+|---|---|---|---|
+| Lifesteal | III | swords, axes, maces, spears, bows, crossbows, tridents | 6% chance per level on hit to heal 2 hearts |
+| Bleed | III | same | Hits make the target bleed for 1 damage every half second, for 2-4 pulses |
+| Frostbite | II | same | Hits slow the target (Slowness I/II for 2/4 s). Not with Fire Aspect |
+| Stormcall | III | same | 7% chance per level for lightning to arc to up to 3 monsters within 5 blocks (4 damage each) |
+| Executioner | III | melee weapons | +2 damage per level against targets at 30% health or less. Not with Sharpness, Smite or similar |
+| Evasion | III | boots | 5% chance per level to dodge a hit from a mob or player |
+| Retaliation | III | chestplates | Melee attackers take 1-1.5 damage per level, every hit. Not with Thorns |
+| Ward | III | chestplates | After 8 seconds without taking damage, gain 2 absorption hearts per level |
+| Wellspring | III | helmets | +1 mana per regeneration pulse per level. Not with Clarity |
+| Clarity | III | helmets | -5% skill cooldowns per level. Not with Wellspring |
+| Packleader | III | leggings | Your pet deals +15% damage per level (applies when you summon it or it levels up) |
+| Forgefire | I | pickaxes | Raw iron, gold, copper and ancient debris drop already smelted. Not with Silk Touch |
+| Insight | III | tools, fishing rods | +20% gathering-skill XP per level |
+| Magnetism | II | leggings | Pulls dropped items to you from 5/8 blocks. Sneak to turn it off |
+| Curse of Bloodlust | II | melee weapons | +1.5 damage per level, but every hit makes you hungry |
+
 ## Travel, rest and combat feedback
 
 - **Waystones:** right-click a waystone's obelisk to discover it. Waystones that generated before the shrine update are rebuilt into shrines the first time their area loads; your discovered list is kept. Right-click any waystone you've found to open a list of the others and travel to one. Each trip costs 1 XP level (free in creative), and waystones recharge for 30 seconds after you use one. Only waystones generated after this update can be clicked; `/function rpg:admin/waystone` builds a working one a few blocks in front of you.

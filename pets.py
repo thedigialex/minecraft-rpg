@@ -322,6 +322,7 @@ def build(h):
         "execute store result score #dm rpg.tmp run data get storage rpg:tmp pr.bdmg",
         "scoreboard players operation #dm rpg.tmp *= #f rpg.tmp",
         "scoreboard players operation #dm rpg.tmp /= #100 rpg.const",
+        "function rpg:ench/pet_dmg",
         "execute store result storage rpg:tmp pr.mhpf float 0.1 run scoreboard players get #mh rpg.tmp",
         "execute store result storage rpg:tmp pr.dmgf float 0.1 run scoreboard players get #dm rpg.tmp",
         "scoreboard players operation #d rpg.tmp = #mh rpg.tmp",

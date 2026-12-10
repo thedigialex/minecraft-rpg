@@ -10,12 +10,14 @@ import sys
 import zipfile
 
 import anim
+import backpacks
 import castle
 import charms
 import classes
 import comforts
 import dinos
 import dragons
+import enchants
 import extras
 import nursery
 import fx
@@ -385,7 +387,7 @@ def build():
           "function rpg:dino/load",
           "function rpg:nurse/load",
           "function rpg:boss/load",
-          "function rpg:dragon/load", "function rpg:anim/load",
+          "function rpg:dragon/load", "function rpg:anim/load", "function rpg:ench/load",
           "function rpg:stat/load",
           "function rpg:lvl/load",
           "function rpg:food/load",
@@ -430,6 +432,7 @@ def build():
         "function rpg:lvl/slow",
         "function rpg:way/upgrade_all",
         "function rpg:way/beam",
+        "function rpg:ench/slow",
         "execute as @e[type=player] at @s run function rpg:player/slow",
         "execute if score #aura rpg.tmp matches 60.. run scoreboard players set #aura rpg.tmp 0",
     ])
@@ -460,6 +463,7 @@ def build():
         "function rpg:class/vxp",
         "function rpg:class/eat",
         "execute if score @s rpg.rested matches 1.. run function rpg:rested/boost",
+        "function rpg:ench/player_tick",
         "execute if score @s rpg.class matches 1.. run function rpg:class/gain",
         "execute if score @s rpg.ctrig matches 1.. run function rpg:class/trigger",
         "function rpg:comforts/tick",
@@ -970,7 +974,7 @@ def build():
         "function rpg:dino/uninstall",
         "function rpg:nurse/uninstall",
         "function rpg:boss/uninstall",
-        "function rpg:dragon/uninstall", "function rpg:anim/uninstall",
+        "function rpg:dragon/uninstall", "function rpg:anim/uninstall", "function rpg:ench/uninstall", "function rpg:pack/uninstall",
         "function rpg:stat/uninstall",
         "function rpg:lvl/uninstall",
         "function rpg:food/uninstall",
@@ -1074,10 +1078,14 @@ def build():
     great.register(structures)
     dragons.register(structures)
     castle.register(structures)
+    enchants.register(structures, great)
+    backpacks.register(structures)
     structures.build(helpers)
     great.build(helpers)
     dragons.build(helpers)
     anim.build(helpers)
+    enchants.build(helpers)
+    backpacks.build(helpers)
     fx.build(helpers)
     comforts.build(helpers, SKILLS)
     pets.build(helpers)

@@ -372,6 +372,7 @@ def build(h):
         "$scoreboard players set #c rpg.tmp $(cd)",
         "function rpg:class/cd_rank",
         "function rpg:kit/cd_mods",
+        "function rpg:ench/cd",
         "execute if score #cdo rpg.tmp matches 0.. run scoreboard players operation #c rpg.tmp = #cdo rpg.tmp",
         "$scoreboard players operation @s rpg.cd$(code) = #c rpg.tmp",
         "execute if score @s rpg.class matches 2 run function rpg:class/staff_wear",

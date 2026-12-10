@@ -16,6 +16,8 @@ What's done, what might come next, and what's known to be rough. Ideas and bug r
 - Class levels to 100 with stat points and Mastery at Lv 60 and 80; monster levels 1-80 by distance, biome, depth and dimension; class XP by monster level; fixed boss levels.
 - Elite monsters, loot and XP by monster level, maps to great structures, night and storm levels, food buffs, dig sites with lore pages.
 - Nursery: mount and dinosaur eggs, a fuelled Incubator, babies that follow you and grow when fed; grown flying mounts are called from their Mount Charm (the Sky Horn was retired). Pet charms show a gold medallion.
+- Backpacks, first version: Leather Pouch, Backpack and Traveler's Pack (9/18/27 slots) that swap with your top inventory rows, upgraded in place; contents stay with the pack.
+- RPG enchantments, first batch: 15 enchantments (on-hit, defence, class-themed, utility and one curse), found as books in RPG chests and boss drops.
 - Dragon lairs: Ember, Blight and Frost wyrms (Lv 60) that circle, dive, breathe and land to fight over a gold hoard holding their egg; the eggs hatch dragon mounts that are bigger, faster and breathe. Mount parts now ride with the mount, so riders sit behind the shoulders instead of trailing into the head.
 
 ## Future plans (may or may not happen)
@@ -46,16 +48,10 @@ The first version is in (see the README). Next: a special ability per mob family
 The first four are in (see the README). Next: **riding** the big ones, more species (pterosaurs, ankylosaurus, brachiosaurus), rare "lost world" structures with nests, and a lab station that revives fossils dug up with Excavation.
 
 ### 8. Backpacks
-Wearable bags that add extra storage: a small pouch early on, then larger leather, reinforced and enchanted packs crafted or found as loot. You open one from the hotbar, or while it's worn on your back, without placing a block. Contents stay with the item, so you can hand a full pack to a friend. Possible extras: a dyeable colour and a pickup filter that sends chosen items straight into the pack.
+The first version is in (see the README). Next: wearing a pack on your back, a dyeable colour, a pickup filter that sends chosen items straight into the pack, and an enchanted pack tier.
 
 ### 9. RPG enchantments
-New enchantments in the vanilla style, found in RPG structure loot, on boss drops and in recipe books:
-- **On hit:** lifesteal, bleed, chain lightning, frost slow, execute (bonus damage on low-health enemies).
-- **Defence:** thorns-style reflects, dodge chance, a shield that absorbs the first hit after a while out of combat.
-- **Class-themed:** more mana regeneration, shorter skill cooldowns, stronger pet damage.
-- **Utility:** auto-smelt for mining, more gathering-skill XP, magnet pickup.
-
-Some would be exclusive to one class's gear. A few would be curses with an upside.
+The first batch is in (see the README). Next: enchantments only one class's gear can take, more curses with an upside, damage numbers for bleed and chain lightning, and recipe-book pages that point to where each one is found.
 
 ### Other ideas
 - **Discovery XP:** XP and a title card the first time you enter each biome or find each RPG structure.
@@ -79,3 +75,4 @@ Some would be exclusive to one class's gear. A few would be curses with an upsid
 - The Nursery was tested with scripted stand-ins. Clicking the Incubator and babies, feeding, and Mount Charms haven't been tried by a real player yet. Assist XP, party-scaled boss health and the mob-farm guard also need a real multiplayer session. The dragon wyrms' dives, bites and breath on players, and riding a dragon, have only been tested with stand-ins (no player on the test server).
 - Class levels 51-100, stats and monster levels were tested with scripted stand-ins. The XP curve and how hard Lv 60-80 monsters hit still need play-testing. World spawn is assumed to be near 0,0.
 - Dinosaurs were tested with scripted stand-ins only. Their models may sit a little high or low, or clip into the ground on slopes, until they've been looked at in game.
+- Backpacks and RPG enchantments were tested with scripted stand-ins (mobs wearing the gear, minecarts in place of a player's inventory). Right-clicking a pack, Ward, Wellspring, Clarity, Insight and Packleader on a real player still need a play-test. Monsters killed by Bleed or Stormcall don't count as your kill for skill XP.
