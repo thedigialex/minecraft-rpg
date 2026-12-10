@@ -45,6 +45,18 @@ The first version is in (see the README). Next: a special ability per mob family
 ### 7. More dinosaurs
 The first four are in (see the README). Next: **riding** the big ones, more species (pterosaurs, ankylosaurus, brachiosaurus), rare "lost world" structures with nests, and a lab station that revives fossils dug up with Excavation.
 
+### 8. Backpacks
+Wearable bags that add extra storage: a small pouch early on, then larger leather, reinforced and enchanted packs crafted or found as loot. You open one from the hotbar, or while it's worn on your back, without placing a block. Contents stay with the item, so you can hand a full pack to a friend. Possible extras: a dyeable colour and a pickup filter that sends chosen items straight into the pack.
+
+### 9. RPG enchantments
+New enchantments in the vanilla style, found in RPG structure loot, on boss drops and in recipe books:
+- **On hit:** lifesteal, bleed, chain lightning, frost slow, execute (bonus damage on low-health enemies).
+- **Defence:** thorns-style reflects, dodge chance, a shield that absorbs the first hit after a while out of combat.
+- **Class-themed:** more mana regeneration, shorter skill cooldowns, stronger pet damage.
+- **Utility:** auto-smelt for mining, more gathering-skill XP, magnet pickup.
+
+Some would be exclusive to one class's gear. A few would be curses with an upside.
+
 ### Other ideas
 - **Discovery XP:** XP and a title card the first time you enter each biome or find each RPG structure.
 - **Titles:** earned for milestones (max a skill, beat a boss, find every waystone), shown before your name in chat and the tab list.
