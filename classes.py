@@ -816,7 +816,7 @@ def build(h):
 
     def part(name):
         return ('$summon minecraft:item_display ~ ~ ~ {Tags:["rpg.mpart","rpg.m' + name + '","rpg.newpart","rpg.mgrow"],'
-                'teleport_duration:2,interpolation_duration:' + str(mounts.FLAP_TICKS) + ',view_range:2f,'
+                'teleport_duration:2,interpolation_duration:8,view_range:2f,'
                 'item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rpg:mount_$(creature)_' + name + '"}},'
                 'transformation:' + part_tf(name, False, grown=False) + '}')
     fn("class/mount/mine", ["execute if score @s rpg.oid = #oid rpg.tmp run return 1", "return 0"])
@@ -847,6 +847,7 @@ def build(h):
     fn("class/mount/size_0", ["return 0"])
     fn("class/mount/size_1", [  # as the rider: their new parts are a dragon's, drawn larger
         "tag @e[type=minecraft:item_display,tag=rpg.newpart,distance=..2] add rpg.mbig",
+        "tag @n[type=minecraft:happy_ghast,tag=rpg.new] add rpg.mbig",
         *[f"execute as @e[type=minecraft:item_display,tag=rpg.newpart,tag=rpg.m{n},distance=..2] run data merge entity @s "
           f"{{transformation:{part_tf(n, True, grown=False)}}}" for n in ("body", "wing_r", "wing_l")],
     ])
@@ -872,6 +873,7 @@ def build(h):
         "scoreboard players operation #oid rpg.tmp = @s rpg.oid",
         "scoreboard players set #rid rpg.tmp 0",
         "execute on passengers if entity @s[type=minecraft:player] run scoreboard players set #rid rpg.tmp 1",
+        "function rpg:anim/mount",
         "tag @s add rpg.mcur",
         "scoreboard players set #anc rpg.tmp 0",
         f"execute rotated ~ 0 positioned ^-{mounts.SEAT_REACH:.3f} ^{mounts.SEAT_Y:.3f} ^ as @e[type=minecraft:item_display,tag=rpg.manc,distance=..24] "
@@ -905,6 +907,7 @@ def build(h):
         "execute if function rpg:class/fx/riding unless function rpg:class/fx/on_anchor run ride @s dismount",
         "execute unless function rpg:class/fx/riding run ride @s mount @n[type=minecraft:item_display,tag=rpg.mcura]",
         "rotate @s ~ ~",
+        "execute if score #apply rpg.tmp matches 1 unless entity @s[tag=rpg.mgrow] run function rpg:anim/apply with storage rpg:tmp anim",
     ])
     fn("class/fx/on_anchor", ["execute on vehicle if entity @s[tag=rpg.manc] run return 1", "return 0"])
     fn("class/fx/riding", ["execute on vehicle run return 1", "return 0"])
@@ -932,9 +935,7 @@ def build(h):
     ])
     fn("class/fx/has_rider", ["execute on passengers if entity @s[type=minecraft:player] run return 1",
                               "execute on passengers if entity @s[type=minecraft:armor_stand] run return 1", "return 0"])
-    fn("class/fx/mount_tick", [  # once per tick: flap wings, clean up parts whose mount is gone
-        "scoreboard players add #flap rpg.tmp 1",
-        f"execute if score #flap rpg.tmp matches {mounts.FLAP_TICKS}.. run function rpg:class/fx/flap",
+    fn("class/fx/mount_tick", [  # once per tick: clean up parts whose mount is gone
         "scoreboard players add @e[type=minecraft:item_display,tag=rpg.mpart] rpg.life 1",
         "scoreboard players add @e[type=minecraft:item_display,tag=rpg.manc] rpg.life 1",
         "kill @e[type=minecraft:item_display,tag=rpg.manc,scores={rpg.life=40..}]",
@@ -942,15 +943,6 @@ def build(h):
         "scoreboard players add @e[type=minecraft:item_display,tag=rpg.mgrow] rpg.fxt 1",
         "execute as @e[type=minecraft:item_display,tag=rpg.mgrow,scores={rpg.fxt=2..}] run function rpg:class/fx/part_grow",
         "kill @e[type=minecraft:item_display,tag=rpg.mpart,scores={rpg.life=40..}]",
-    ])
-    up, down = mounts.FLAP_DEG, -mounts.FLAP_DEG * 0.6
-    fn("class/fx/flap", [
-        "scoreboard players set #flap rpg.tmp 0",
-        "scoreboard players add #fdir rpg.tmp 1",
-        "execute if score #fdir rpg.tmp matches 2.. run scoreboard players set #fdir rpg.tmp 0",
-        *[f"execute if score #fdir rpg.tmp matches {d} as @e[type=minecraft:item_display,tag=rpg.m{n},tag={'' if big else '!'}rpg.mbig,tag=!rpg.mgrow] "
-          f"run data merge entity @s {{start_interpolation:0,transformation:{part_tf(n, big, a if n == 'wing_r' else -a)}}}"
-          for d, a in ((0, up), (1, down)) for n in ("wing_r", "wing_l") for big in (False, True)],
     ])
 
     # Mage

@@ -17,8 +17,6 @@ SEAT_REACH = 1.7 * GHAST_SCALE
 SEAT_FWD = 0.3                    # creature drawn this far ahead of the rider, so they sit behind the shoulders
 HINGE_PX = (4.96, 2, 2)           # wing shoulder from the body centre: sideways, up, forward (model pixels)
 DRAGON_SADDLE_PX = 5.5            # top of a dragon's saddle above its body centre
-FLAP_DEG = 28
-FLAP_TICKS = 10
 CLASS_CREATURE = {"warrior": "griffin", "mage": "drake", "hunter": "hawk"}
 
 PALETTE = {

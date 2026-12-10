@@ -523,6 +523,10 @@ Nearby players can see these too.
 | Minion asleep | Little "z"s drift up from the golem |
 | Minion assigned | A ring of copper sparks |
 | Sky Mount | The creature grows in when summoned and shrinks away when it leaves |
+| Sky Mount flying | Hovers with slow wingbeats, flaps harder to climb, glides on a dive, banks into turns and tips its nose up or down (`anim.py`) |
+| Lair wyrm | Flaps and glides while it circles, banking into the turn; tucks its wings to dive; folds them and breathes slowly on its hoard |
+| Dinosaurs | Head and tail swing and the body rocks with each step; standing still, it breathes slowly |
+| Winged hatchling | Now and then stretches its folded wings out and folds them again |
 
 The animations are display entities that remove themselves after a few seconds (`fx.py`; `/function rpg:admin/uninstall` clears any left over). The item a minion drops is for show; what lands in the barrel still comes from the station's loot table.
 

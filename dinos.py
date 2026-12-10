@@ -12,6 +12,7 @@ import os
 import shutil
 import sys
 
+import anim
 from mounts import rsym, sym
 
 PALETTE = {
@@ -26,6 +27,9 @@ COLOR_INDEX = {n: i for i, n in enumerate(PALETTE)}
 # brain mob: (passenger height at scale 1, measured in-game)
 ATTACH = {"wolf": 0.81875, "zoglin": 1.49375, "polar_bear": 1.4, "ravager": 2.2625}
 SWING_DEG = 24
+SWAY = {2: (6, 3), 4: (2.5, 1.5)}   # legs -> body yaw, roll (degrees) each step: two-legged ones swing more
+BREATH_DEG = 2
+IDLE_TICKS = 40
 
 # Leg models hang from the hip at (0, 0, 0); the feet reach y = -hip height. Theropod legs bend like a bird's:
 # thigh angled forward from the hip, shin back from the knee, then a near-upright foot bone.
@@ -230,7 +234,20 @@ def leg_pose(sp, ctx, i, angle):
     s = model_scale(sp, ctx)
     k = s / 16
     (hx, hy, hz), _, _ = d["legs"][i]
-    return transformation((hx * k, hy * k - attach(sp, ctx), hz * k), s, angle)
+    # a display draws its model turned half a turn (head, at model -z, faces forward), so model x and z flip
+    return transformation((-hx * k, hy * k - attach(sp, ctx), -hz * k), s, angle)
+
+
+def body_pose(sp, ctx, yaw=0.0, roll=0.0, pitch=0.0):
+    """The body turned about its hips: yaw swings head and tail, roll rocks it, pitch (nose up) lifts the head."""
+    d = SPECIES[sp]
+    s = model_scale(sp, ctx)
+    k = s / 16
+    hips = [hip for hip, _, _ in d["legs"]]
+    pivot = (0, sum(h[1] for h in hips) / len(hips) * k, -sum(h[2] for h in hips) / len(hips) * k)
+    q = anim.qmul(anim.qaxis("y", yaw), anim.qmul(anim.qaxis("x", -pitch), anim.qaxis("z", roll)))
+    turned = anim.qrot(q, pivot)
+    return anim.tf(q, (pivot[0] - turned[0], pivot[1] - turned[1] - attach(sp, ctx), pivot[2] - turned[2]), s)
 
 
 def part_nbt(sp, ctx, part, tags):
@@ -514,25 +531,40 @@ def build(h):
             f"data modify storage rpg:tmp pt merge value {snbt(rec)}",
             f"data modify storage rpg:tmp pt.nbt set value {part_nbt(sp, 'pet', 'body', [])}",
         ])
-        # gait: two poses swing opposite pairs of legs, rest when standing still
+        # gait: two poses swing opposite pairs of legs while the body sways with them; standing still, it
+        # rests (0) and breathes (3)
+        yaw, roll = SWAY[len(d["legs"])]
         for ctx in CONTEXTS:
-            for ph in (0, 1, 2):
+            for ph in (0, 1, 2, 3):
                 pose = []
                 for i, (_, _, group) in enumerate(d["legs"]):
-                    ang = 0 if ph == 0 else (SWING_DEG if (ph == 1) == (group == 0) else -SWING_DEG)
+                    ang = 0 if ph in (0, 3) else (SWING_DEG if (ph == 1) == (group == 0) else -SWING_DEG)
                     pose.append(f"execute on passengers if entity @s[tag=rpg.dl{i}] run data merge entity @s "
                                 f"{{start_interpolation:0,interpolation_duration:{d['gait']},transformation:{leg_pose(sp, ctx, i, ang)}}}")
+                sign = {1: -1, 2: 1}.get(ph, 0)
+                body = body_pose(sp, ctx, yaw * sign, roll * sign, BREATH_DEG if ph == 3 else 0)
+                pose.append(f"execute on passengers if entity @s[type=minecraft:item_display,tag=!rpg.dleg,tag=!rpg.pextra] run data merge entity @s "
+                            f"{{start_interpolation:0,interpolation_duration:{d['gait'] if sign else IDLE_TICKS},transformation:{body}}}")
                 fn(f"dino/pose/{ctx}_{sp}_{ph}", pose)
+            fn(f"dino/idle/{ctx}_{sp}", [
+                f"execute if score @s rpg.dph matches 1..2 run scoreboard players set @s rpg.dstep {IDLE_TICKS - 1}",
+                "scoreboard players add @s rpg.dstep 1",
+                f"execute if score @s rpg.dstep matches ..{IDLE_TICKS - 1} run return 0",
+                "scoreboard players set @s rpg.dstep 0",
+                f"execute if score @s rpg.dph matches 0 run function rpg:dino/pose/{ctx}_{sp}_3",
+                "execute if score @s rpg.dph matches 0 run return run scoreboard players set @s rpg.dph 3",
+                f"function rpg:dino/pose/{ctx}_{sp}_0",
+                "scoreboard players set @s rpg.dph 0",
+            ])
             fn(f"dino/gait/{ctx}_{sp}", [
                 "execute store result score #mx rpg.tmp run data get entity @s Motion[0] 1000",
                 "execute store result score #mz rpg.tmp run data get entity @s Motion[2] 1000",
                 "scoreboard players operation #mx rpg.tmp *= #mx rpg.tmp",
                 "scoreboard players operation #mz rpg.tmp *= #mz rpg.tmp",
                 "scoreboard players operation #mx rpg.tmp += #mz rpg.tmp",
-                f"execute if score #mx rpg.tmp matches ..30 if score @s rpg.dph matches 1.. run function rpg:dino/pose/{ctx}_{sp}_0",
-                "execute if score #mx rpg.tmp matches ..30 run return run scoreboard players set @s rpg.dph 0",
+                f"execute if score #mx rpg.tmp matches ..30 run return run function rpg:dino/idle/{ctx}_{sp}",
                 "scoreboard players add @s rpg.dstep 1",
-                f"execute if score @s rpg.dstep matches ..{d['gait'] - 1} if score @s rpg.dph matches 1.. run return 0",
+                f"execute if score @s rpg.dstep matches ..{d['gait'] - 1} if score @s rpg.dph matches 1..2 run return 0",
                 "scoreboard players set @s rpg.dstep 0",
                 "execute if score @s rpg.dph matches 1 run return run function rpg:dino/step_b",
                 f"function rpg:dino/pose/{ctx}_{sp}_1",

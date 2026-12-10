@@ -240,36 +240,22 @@ def write_resourcepack(rp):
 
 def build(h):
     fn = h["fn"]
-    hx, hy, hz = (c * BOSS_SCALE / 16 for c in mounts.HINGE_PX)
     def players(r, extra=""):
         return f"@a[distance=..{r},gamemode=!spectator,gamemode=!creative{extra}]"
     me = "@n[tag=rpg.wme]"
 
-    def tf(angle=0.0, s=BOSS_SCALE):
-        import math
-        half = math.radians(angle) / 2
-        return (f"{{left_rotation:[0f,0f,{math.sin(half):.4f}f,{math.cos(half):.4f}f],right_rotation:[0f,0f,0f,1f],"
-                f"translation:[0f,0f,0f],scale:[{s}f,{s}f,{s}f]}}")
+    rest = (f"{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],"
+            f"scale:[{BOSS_SCALE}f,{BOSS_SCALE}f,{BOSS_SCALE}f]}}")
 
     fn("dragon/load", [f"scoreboard objectives add {o} dummy" for o in OBJS])
     fn("dragon/uninstall", ["kill @e[type=minecraft:item_display,tag=rpg.wpart]", *[f"scoreboard objectives remove {o}" for o in OBJS]])
     fn("dragon/tick", [
         "scoreboard players remove @a[scores={rpg.dbcd=1..}] rpg.dbcd 1",
         "execute unless entity @e[type=minecraft:item_display,tag=rpg.wpart,limit=1] run return 0",
-        "scoreboard players add #dflap rpg.tmp 1",
-        "execute if score #dflap rpg.tmp matches 8.. run function rpg:dragon/flap",
         # parts whose wyrm died (or went out of reach) crumble
         "scoreboard players add @e[type=minecraft:item_display,tag=rpg.wpart] rpg.life 1",
         "execute as @e[type=minecraft:item_display,tag=rpg.wbody,scores={rpg.life=4..}] at @s run function rpg:dragon/fall",
         "kill @e[type=minecraft:item_display,tag=rpg.wpart,scores={rpg.life=4..}]",
-    ])
-    fn("dragon/flap", [
-        "scoreboard players set #dflap rpg.tmp 0",
-        "scoreboard players add #dfdir rpg.tmp 1",
-        "execute if score #dfdir rpg.tmp matches 2.. run scoreboard players set #dfdir rpg.tmp 0",
-        *[f"execute if score #dfdir rpg.tmp matches {d} as @e[type=minecraft:item_display,tag=rpg.wwing_{side}] run data merge entity @s "
-          f"{{start_interpolation:0,transformation:{tf(a if side == 'r' else -a)}}}"
-          for d, a in ((0, 32), (1, -22)) for side in ("r", "l")],
     ])
     fn("dragon/fall", [
         "particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1",
@@ -288,7 +274,7 @@ def build(h):
 
     # ---- every tick, as the wyrm
     for v in VARIANTS:
-        fn(f"dragon/t_{v}", ["function rpg:dragon/fly",
+        fn(f"dragon/t_{v}", ["function rpg:dragon/fly", "function rpg:anim/wyrm",
                              "execute at @s run function rpg:dragon/place",
                              f"execute if score #dfound rpg.tmp matches 0 at @s run function rpg:dragon/parts_{v}"])
     fn("dragon/fly", [
@@ -313,6 +299,8 @@ def build(h):
     fn("dragon/goto", [
         '$execute positioned $(x) $(y) $(z) rotated $(a) 0 positioned ^ ^$(h) ^$(r) run summon minecraft:marker ~ ~ ~ {Tags:["rpg.wgoal"]}',
         "$execute store success score #arr rpg.tmp if entity @n[type=minecraft:marker,tag=rpg.wgoal,distance=..$(sp)]",
+        # reaching it still turns toward it, or a wyrm on its circle would slide round it sideways
+        "execute if score #arr rpg.tmp matches 1 facing entity @n[type=minecraft:marker,tag=rpg.wgoal] feet run tp @s ~ ~ ~ ~ ~",
         "execute if score #arr rpg.tmp matches 1 at @n[type=minecraft:marker,tag=rpg.wgoal] run tp @s ~ ~ ~",
         "$execute if score #arr rpg.tmp matches 0 facing entity @n[type=minecraft:marker,tag=rpg.wgoal] feet run tp @s ^ ^ ^$(sp) ~ ~",
         "kill @e[type=minecraft:marker,tag=rpg.wgoal]",
@@ -428,24 +416,23 @@ def build(h):
     fn("dragon/place", [  # as the wyrm, at it
         "scoreboard players operation #oid rpg.tmp = @s rpg.bsn",
         "scoreboard players set #dfound rpg.tmp 0",
-        f"execute rotated ~ 0 positioned ^ ^{BODY_UP} ^ as @e[type=minecraft:item_display,tag=rpg.wbody,distance=..32] "
-        "if score @s rpg.oid = #oid rpg.tmp run function rpg:dragon/place_part",
-        f"execute rotated ~ 0 positioned ^-{hx:.3f} ^{BODY_UP + hy:.3f} ^{hz:.3f} as @e[type=minecraft:item_display,tag=rpg.wwing_r,distance=..32] "
-        "if score @s rpg.oid = #oid rpg.tmp run function rpg:dragon/place_part",
-        f"execute rotated ~ 0 positioned ^{hx:.3f} ^{BODY_UP + hy:.3f} ^{hz:.3f} as @e[type=minecraft:item_display,tag=rpg.wwing_l,distance=..32] "
+        # every part stands at the body; its pose (anim.py) carries the wing shoulders
+        f"execute rotated ~ 0 positioned ~ ~{BODY_UP} ~ as @e[type=minecraft:item_display,tag=rpg.wpart,distance=..32] "
         "if score @s rpg.oid = #oid rpg.tmp run function rpg:dragon/place_part",
     ])
-    fn("dragon/place_part", ["tp @s ~ ~ ~ ~ ~", "scoreboard players set @s rpg.life 0", "scoreboard players set #dfound rpg.tmp 1"])
+    fn("dragon/place_part", ["tp @s ~ ~ ~ ~ ~", "scoreboard players set @s rpg.life 0", "scoreboard players set #dfound rpg.tmp 1",
+                             "execute if score #apply rpg.tmp matches 1 run function rpg:anim/apply with storage rpg:tmp anim"])
     for v in VARIANTS:
         fn(f"dragon/parts_{v}", [  # as the wyrm: draw it (on waking, or again if its parts were lost)
             *[f'summon minecraft:item_display ~ ~{BODY_UP} ~ {{Tags:["rpg.wpart","rpg.w{p}","rpg.wnewp"],teleport_duration:3,'
               f'interpolation_duration:8,view_range:4f,item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"{model}"}}}},'
-              f"transformation:{tf()}}}"
+              f"transformation:{rest}}}"
               for p, model in (("body", f"rpg:dragon_{v}_body"), ("wing_r", f"rpg:mount_dragon_{v}_wing_r"),
                                ("wing_l", f"rpg:mount_dragon_{v}_wing_l"))],
             "scoreboard players operation @e[type=minecraft:item_display,tag=rpg.wnewp] rpg.oid = @s rpg.bsn",
             "scoreboard players set @e[type=minecraft:item_display,tag=rpg.wnewp] rpg.life 0",
             "tag @e[type=minecraft:item_display,tag=rpg.wnewp] remove rpg.wnewp",
+            "scoreboard players set @s rpg.akey -1",
             "function rpg:dragon/place",
         ])
 

@@ -84,16 +84,24 @@ def mount_body_nbt(c, stage):
             f'scale:[{fl(m)},{fl(m)},{fl(m)}]}}}}'), ty
 
 
-def mount_wing(c, stage, side):
-    """A folded wing for a hatchling: the flying wing turned back along its body."""
+FOLD_DEG, STRETCH_DEG = 75, 30     # a hatchling's wing turned back this far: folded, and stretched out now and then
+
+
+def wing_tf(c, stage, side, back):
+    """A hatchling's wing: the flying wing turned back along its body by `back` degrees."""
     m, _ = MOUNT_STAGE[stage]
     _, ty = mount_body_nbt(c, stage)
     sx = 1 if side == "r" else -1
-    t = (sx * 4.96 * m / 16, ty + 2 * m / 16, -2 * m / 16)
-    return ('summon minecraft:item_display ~ ~ ~ {Tags:["rpg.pextra","rpg.ally","rpg.pnew"],teleport_duration:2,view_range:3f,'
-            f'item_display:"none",item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"rpg:mount_{c}_wing_{side}"}}}},'
-            f'transformation:{{left_rotation:{quat_y(-75 * sx)},right_rotation:[0f,0f,0f,1f],'
-            f'translation:[{fl(t[0])},{fl(t[1])},{fl(t[2])}],scale:[{fl(m)},{fl(m)},{fl(m)}]}}}}')
+    t = (-sx * 4.96 * m / 16, ty + 2 * m / 16, -2 * m / 16)   # display +x is the creature's left
+    return (f'{{left_rotation:{quat_y(-back * sx)},right_rotation:[0f,0f,0f,1f],'
+            f'translation:[{fl(t[0])},{fl(t[1])},{fl(t[2])}],scale:[{fl(m)},{fl(m)},{fl(m)}]}}')
+
+
+def mount_wing(c, stage, side):
+    return (f'summon minecraft:item_display ~ ~ ~ {{Tags:["rpg.pextra","rpg.ally","rpg.pnew","rpg.pw_{c}_{stage}_{side}"],'
+            'teleport_duration:2,view_range:3f,item_display:"none",'
+            f'item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"rpg:mount_{c}_wing_{side}"}}}},'
+            f'transformation:{wing_tf(c, stage, side, FOLD_DEG)}}}')
 
 
 def stage_entry(k, stage):
@@ -493,7 +501,21 @@ def build(h):
         "execute as @e[type=minecraft:item_display,tag=rpg.pextra,tag=rpg.pnew] run ride @s mount @n[type=minecraft:wolf,tag=rpg.pnew]",
         "scoreboard players set @s rpg.nhung 0",
     ])
-    fn("nurse/wings_for", ["$function rpg:nurse/wings/$(kind)_$(stage)"])
+    fn("nurse/wings_for", ["$function rpg:nurse/wings/$(kind)_$(stage)", "tag @s add rpg.pwing"])
+    # now and then a winged hatchling stretches its wings out and folds them again
+    fn("nurse/flutter", [  # as the hatchling, every 10 ticks
+        "execute if entity @s[tag=rpg.pflut] run return run function rpg:nurse/fold_wings",
+        "execute unless predicate rpg:nurse_flutter run return 0",
+        "tag @s add rpg.pflut",
+        "execute on passengers if entity @s[tag=rpg.pextra] run function rpg:nurse/wing_open",
+        "playsound minecraft:entity.parrot.fly neutral @a[distance=..12] ~ ~ ~ 0.6 1.3",
+    ])
+    fn("nurse/fold_wings", ["tag @s remove rpg.pflut", "execute on passengers if entity @s[tag=rpg.pextra] run function rpg:nurse/wing_fold"])
+    for name, back, dur in (("open", STRETCH_DEG, 4), ("fold", FOLD_DEG, 8)):
+        fn(f"nurse/wing_{name}", [f"execute if entity @s[tag=rpg.pw_{c}_{s}_{side}] run data merge entity @s "
+                                  f"{{start_interpolation:0,interpolation_duration:{dur},transformation:{wing_tf(c, s, side, back)}}}"
+                                  for c in MOUNT_KINDS for s in (1, 2) for side in "rl"])
+    js("data/rpg/predicate/nurse_flutter.json", {"type": "minecraft:random_chance", "chance": 0.06})
     # no distance limit: a hatchling that teleports to catch up with you used to leave its box behind for good
     fn("nurse/follow", [  # as a hatchling's brain, every tick: keep its click box on it, or make a new one
         "scoreboard players operation #ps rpg.tmp = @s rpg.pser",
@@ -659,6 +681,7 @@ def build(h):
         "execute as @e[type=minecraft:interaction,tag=rpg.incu] if data entity @s attack at @s run function rpg:nurse/incu_hit",
         "execute as @e[type=minecraft:interaction,tag=rpg.pfeed] at @s run function rpg:nurse/orphan_feed",
         "execute as @e[type=minecraft:item_display,tag=rpg.pextra] run function rpg:nurse/orphan_extra",
+        "execute as @e[type=minecraft:wolf,tag=rpg.pbaby,tag=rpg.pwing] at @s run function rpg:nurse/flutter",
     ])
     fn("nurse/orphan_feed", ["scoreboard players operation #ps rpg.tmp = @s rpg.pser",
                              "scoreboard players set #r rpg.tmp 0",

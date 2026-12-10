@@ -9,6 +9,7 @@ import shutil
 import sys
 import zipfile
 
+import anim
 import charms
 import classes
 import comforts
@@ -383,7 +384,7 @@ def build():
           "function rpg:dino/load",
           "function rpg:nurse/load",
           "function rpg:boss/load",
-          "function rpg:dragon/load",
+          "function rpg:dragon/load", "function rpg:anim/load",
           "function rpg:stat/load",
           "function rpg:lvl/load",
           "function rpg:food/load",
@@ -968,7 +969,7 @@ def build():
         "function rpg:dino/uninstall",
         "function rpg:nurse/uninstall",
         "function rpg:boss/uninstall",
-        "function rpg:dragon/uninstall",
+        "function rpg:dragon/uninstall", "function rpg:anim/uninstall",
         "function rpg:stat/uninstall",
         "function rpg:lvl/uninstall",
         "function rpg:food/uninstall",
@@ -1074,6 +1075,7 @@ def build():
     structures.build(helpers)
     great.build(helpers)
     dragons.build(helpers)
+    anim.build(helpers)
     fx.build(helpers)
     comforts.build(helpers, SKILLS)
     pets.build(helpers)
