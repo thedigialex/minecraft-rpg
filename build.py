@@ -10,6 +10,7 @@ import sys
 import zipfile
 
 import anim
+import castle
 import charms
 import classes
 import comforts
@@ -1072,6 +1073,7 @@ def build():
     lore.build(helpers)
     great.register(structures)
     dragons.register(structures)
+    castle.register(structures)
     structures.build(helpers)
     great.build(helpers)
     dragons.build(helpers)

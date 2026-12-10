@@ -628,6 +628,8 @@ def dig_sites(t, name, n):
 # group -> (spacing, separation in chunks, salt); about one RPG structure every ~300 blocks, dressing every ~150
 GROUPS = {"landmarks": (34, 12, 70114513), "camps": (32, 11, 70114527), "danger": (30, 10, 70114539),
           "dressing": (10, 4, 70114541)}
+PLACEMENTS = {}   # group -> a placement other than random_spread (castle.py)
+DRY = set()       # structures whose blocks are never waterlogged where they replace underground water (castle.py)
 BIOMES = {
     "wooded": ["forest", "birch_forest", "old_growth_birch_forest", "dark_forest", "flower_forest", "taiga", "snowy_taiga",
                "old_growth_pine_taiga", "old_growth_spruce_taiga", "windswept_forest", "cherry_grove", "dappled_forest",
@@ -741,9 +743,11 @@ def build(h):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as f:
                 f.write(t.nbt(valid))
-            elements.append({"weight": 1, "element": {
-                "element_type": "minecraft:single_pool_element", "location": f"rpg:{name}/{v}",
-                "processors": PROCESSORS.get(name, {"processors": []}), "projection": "rigid"}})
+            element = {"element_type": "minecraft:single_pool_element", "location": f"rpg:{name}/{v}",
+                       "processors": PROCESSORS.get(name, {"processors": []}), "projection": "rigid"}
+            if name in DRY:
+                element["override_liquid_settings"] = "ignore_waterlogging"
+            elements.append({"weight": 1, "element": element})
         js(f"data/rpg/worldgen/template_pool/{name}.json", {"elements": elements, "fallback": "minecraft:empty"})
         spawns = {}
         if name in DANGER_MONSTERS:
@@ -756,7 +760,7 @@ def build(h):
             "terrain_adaptation": adapt, "use_expansion_hack": False})
 
     for group, (spacing, sep, salt) in GROUPS.items():
-        placement = {"type": "minecraft:random_spread", "salt": salt, "separation": sep, "spacing": spacing}
+        placement = PLACEMENTS.get(group) or {"type": "minecraft:random_spread", "salt": salt, "separation": sep, "spacing": spacing}
         if group in ("camps", "landmarks", "great"):
             placement["exclusion_zone"] = {"chunk_count": 4, "other_set": "minecraft:villages"}
         js(f"data/rpg/worldgen/structure_set/{group}.json", {

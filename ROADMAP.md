@@ -37,6 +37,8 @@ A **bounty board** in villages and at camps with daily jobs ("kill 10 spiders", 
 ### 5. Story
 A storyline that ties the bosses together: lore books, tablets in ruins and villager dialogue that slowly reveal who the bosses are and why they're here. Each boss is a chapter; beating one points you toward the next. The ending unlocks a final boss and a special reward.
 
+*Started:* the **ruined castle** near spawn (one per world) is the story's home. Story markers (`rpg.castle_<spot>`) stand at its throne, hall, chapel, library, dungeon and other spots, ready for NPCs, dialogue and quest triggers.
+
 ### 6. More for pets
 The first version is in (see the README). Next: a special ability per mob family (spiders web enemies, blazes throw fire, bears roar), a Pets page in the RPG menu, renaming, a second pet slot, and utility pets (a fox that finds treasure, a parrot that marks nearby ores).
 

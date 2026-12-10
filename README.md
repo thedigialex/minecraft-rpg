@@ -433,6 +433,25 @@ The wyrm wakes when you walk into its cave. It rises off its hoard and circles t
 
 Testing: `/place structure rpg:dragon_lair_red ~ ~ ~` (or `_green`, `_white`) and `/function rpg:admin/dragon {v:"red"}` (spawns a wyrm 6 blocks ahead; it circles around where it appeared).
 
+### The ruined castle
+
+Every world has exactly one, about 100 to 250 blocks from the world's centre, so it's a short walk from spawn. It's the future home of the story, so nothing hostile is placed in it. It's large (72 × 72 blocks):
+
+- **Curtain walls** you can walk along, with four round corner towers (the north-east one has fallen), two square towers on the side walls, and breaches with rubble spilled through.
+- **Gatehouse** with a raised portcullis. The road runs from the gate up to the great hall.
+- **Outer bailey:** barracks with old bunks, stables, a smithy (anvil, blast furnaces, grindstone), a training yard and a well.
+- **Inner ward,** through a second gate:
+  - **Great hall:** a throne on a dais, pillars, long tables and a half-collapsed upper floor.
+  - **Cellar dungeon** under the hall, down a stair in its corner, with a row of barred cells.
+  - **Chapel** with stained glass and an altar.
+  - **Library** full of bookshelves and lecterns.
+
+A few chests hold supplies, lore and a chance at a tome.
+
+For later story work, invisible markers stand at the places a quest can use. Each is tagged `rpg.story` plus `rpg.castle_<spot>`, where the spot is `gate`, `courtyard`, `well`, `hall`, `throne`, `chapel`, `library`, `dungeon`, `barracks` or `watchtower`. For example, `execute at @e[type=minecraft:marker,tag=rpg.castle_throne] run …` runs something at the throne.
+
+Finding it: `/locate structure rpg:ruined_castle`. Only new chunks get it: in an existing world it appears only if the area where it would go hasn't been explored yet. Testing: `/place structure rpg:ruined_castle ~ ~ ~`.
+
 ## Travel, rest and combat feedback
 
 - **Waystones:** right-click a waystone's obelisk to discover it. Waystones that generated before the shrine update are rebuilt into shrines the first time their area loads; your discovered list is kept. Right-click any waystone you've found to open a list of the others and travel to one. Each trip costs 1 XP level (free in creative), and waystones recharge for 30 seconds after you use one. Only waystones generated after this update can be clicked; `/function rpg:admin/waystone` builds a working one a few blocks in front of you.
